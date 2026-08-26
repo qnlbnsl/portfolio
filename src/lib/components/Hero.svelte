@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
 	import { onMount, onDestroy } from 'svelte';
-	import { theme } from '$lib/stores/theme.js';
 	import { useMotionValue } from 'svelte-motion';
 
 	import EvervaultCard from './EvervaultCard.svelte';
@@ -62,17 +61,18 @@
 				class="pointer-events-none relative order-1 flex items-center justify-center md:order-2"
 				in:fade={{ duration: 1200, delay: 500 }}
 			>
-				<div class="relative mx-auto aspect-square w-full max-w-[250px] md:max-w-[350px]">
+				<div class="relative mx-auto mb-2.5 w-full max-w-[240px] md:max-w-[340px]">
 					<div
-						class="blob-shape from-accent to-accent-focus animate-blob absolute top-[-5%] left-[-5%] h-[110%] w-[110%] rounded-[60%_40%_30%_70%_/_60%_30%_70%_40%] bg-gradient-to-br opacity-40"
+						aria-hidden="true"
+						class="bg-accent absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-2xl"
 					></div>
 					<div
-						class="image-frame relative h-full w-full overflow-hidden rounded-3xl shadow-xl will-change-transform backface-hidden"
+						class="image-frame ring-accent/50 relative aspect-[4/5] overflow-hidden rounded-2xl shadow-xl ring-1 will-change-transform backface-hidden"
 					>
 						<img
-							src={$theme === 'dark' ? '/images/profile_dark.png' : '/images/profile_light.png'}
+							src="/images/profile.png"
 							alt="Kunal Bansal"
-							class="pointer-events-auto h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-105"
+							class="pointer-events-auto h-full w-full object-cover object-center transition-transform duration-500 ease-out hover:scale-105"
 						/>
 					</div>
 				</div>
@@ -118,22 +118,3 @@
 		</div>
 	{/if}
 </section>
-
-<style>
-	/* Blob animation */
-	@keyframes blob {
-		0% {
-			border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-		}
-		50% {
-			border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
-		}
-		100% {
-			border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-		}
-	}
-
-	.animate-blob {
-		animation: blob 8s ease-in-out infinite;
-	}
-</style>
