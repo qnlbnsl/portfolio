@@ -1,44 +1,56 @@
 <script>
 	import { onMount } from 'svelte';
-	import { theme } from '$lib/stores/theme';
+	import { initializeTheme } from '$lib/stores/theme';
 	import Navbar from '$lib/components/Navbar.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import '../app.css';
 
-	onMount(() => {
-		const savedTheme = localStorage.getItem('theme');
-		let currentTheme = 'light'; // Default to light theme initially
+	let { children } = $props();
 
-		if (savedTheme) {
-			currentTheme = savedTheme;
-		} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-			currentTheme = 'dark';
-		}
-		theme.set(currentTheme);
-
-		// Apply the theme attribute initially
-		// Always set the attribute now
-		document.documentElement.setAttribute('data-theme', currentTheme);
-
-		// Update attribute when theme store changes
-		const unsubscribe = theme.subscribe((value) => {
-			// Always set the attribute to the current theme value
-			document.documentElement.setAttribute('data-theme', value);
-
-			// Still save preference to localStorage
-			localStorage.setItem('theme', value);
-		});
-
-		return () => {
-			unsubscribe();
-		};
-	});
+	onMount(initializeTheme);
 </script>
 
-<div class="app flex min-h-screen flex-col">
+<svelte:head>
+	<link
+		rel="preload"
+		href="/fonts/overpass-100-900.woff2"
+		as="font"
+		type="font/woff2"
+		crossorigin="anonymous"
+	/>
+	<link rel="alternate" type="application/rss+xml" title="Kunal Bansal — Blog" href="/rss.xml" />
+</svelte:head>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
 	<Navbar />
-	<main class="mx-auto w-full max-w-[1280px] flex-1">
-		<slot />
-	</main>
+	<main id="main" tabindex="-1">{@render children()}</main>
 	<Footer />
 </div>
+
+<style>
+	.app {
+		display: flex;
+		flex-direction: column;
+		min-height: 100dvh;
+	}
+	main {
+		flex: 1;
+		min-width: 0;
+	}
+	main:focus {
+		outline: none;
+	}
+	.skip-link {
+		position: absolute;
+		top: -8rem;
+		left: var(--space-4);
+		z-index: 100;
+		padding: var(--space-4);
+		border-radius: var(--radius-sm);
+		background: var(--color-surface);
+	}
+	.skip-link:focus {
+		top: var(--space-4);
+	}
+</style>

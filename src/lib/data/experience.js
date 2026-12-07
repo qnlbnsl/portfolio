@@ -1,97 +1,90 @@
+/**
+ * The résumé. The Experience page renders this file as it stands, in this order.
+ *
+ * @typedef {object} Role
+ * @property {string} id
+ * @property {string} title
+ * @property {string} [qualifier] - Shown beside the period, even when the role is collapsed.
+ * @property {string} period
+ * @property {string[]} achievements
+ * @property {string[]} technologies
+ * @property {string | null} link - A post about this work, when there is one.
+ *
+ * @typedef {object} Company
+ * @property {string} name
+ * @property {string} displayName
+ * @property {string} location
+ * @property {string} duration
+ * @property {string} about - One sentence: what the company does.
+ * @property {Role[]} roles
+ *
+ * @typedef {object} Area
+ * @property {string} id
+ * @property {string} name
+ * @property {string} summary - One or two sentences, drawn from the roles below.
+ * @property {string[]} tools - Each one is named in a role's `technologies`.
+ * @property {string} role - The id of the role that shows this work best.
+ */
+
+/** @type {Company[]} */
 export const experience = [
 	{
 		name: 'Immersive Tech, Inc.',
+		displayName: 'Immertec',
 		location: 'Tampa, FL',
-		duration: 'Jan 2019 - Present',
+		duration: 'Dec 2018 - Present',
+		about:
+			'Streams live surgical cases, so a physician can learn from a procedure without traveling to it.',
 		roles: [
 			{
 				id: 'systems-engineer',
 				title: 'Systems Engineer',
 				period: 'Oct 2025 - Present',
 				achievements: [
-					'Lead full-stack development of AR/VR/XR healthcare training systems using JavaScript, TypeScript, Python, Go, and C++, including hardware integration for 4K/8K video streaming carts',
-					'Architect and manage complete infrastructure using Terraform, GCP, and containerized services, leading successful AWS-to-GCP migration that reduced annual cloud costs by $50,000',
-					'Implement comprehensive DevOps practices with 20+ GitHub Actions CI/CD workflows, Zero Trust Architecture, and enterprise security solutions (IAM, Active Directory, LDAPS, SSO)',
-					'Ensure SOC2 Type II and HIPAA compliance across all systems while providing technical leadership and mentorship to engineering teams'
+					'Develop software and integrate hardware for immersive healthcare training and live medical video systems.',
+					'Manage cloud infrastructure with Terraform, Google Cloud, and containerized services.',
+					'Connect application development with deployment automation, observability, identity, and access management.',
+					'Provide technical guidance across software, infrastructure, and security work.'
 				],
-				technologies: [
-					'JavaScript',
-					'TypeScript',
-					'Python',
-					'Go',
-					'C++',
-					'Terraform',
-					'GCP',
-					'Docker',
-					'Cloud Run',
-					'GitHub Actions',
-					'Firebase',
-					'Kubernetes',
-					'AR/VR/XR',
-					'Systems Architecture',
-					'Zero Trust Security'
-				],
+				technologies: ['TypeScript', 'Python', 'Go', 'C++', 'Terraform', 'Google Cloud', 'Docker'],
 				link: null
 			},
 			{
 				id: 'program-manager',
-				title: 'Program Manager, R&D (Part-time Post Oct 2025)',
+				title: 'Program Manager, R&D',
+				qualifier: 'Part-time since Oct 2025',
 				period: 'Jan 2023 - Present',
 				achievements: [
-					'Managed R&D projects for AR/VR/XR healthcare training solutions, collaborating with CTO and cross-functional teams',
-					'Led patent application process and grant writing initiatives, securing $2.5M+ in funding',
-					'Successfully secured NIH Grant in 2023 for evaluating VR training efficacy in rural healthcare environments',
-					'Directed research initiatives that resulted in Patent #11734789, achieving 98x performance improvement in 4K VR video transmission and rendering'
+					'Manage research and development projects for immersive healthcare training with the CTO and cross-functional teams.',
+					'Coordinate patent applications and grant-writing initiatives.',
+					'Support research into virtual reality training in rural healthcare settings.'
 				],
-				technologies: [
-					'Program Management',
-					'Grant Writing',
-					'AR/VR/XR',
-					'Patent Applications',
-					'NIH Grants',
-					'Healthcare Technology'
-				],
-				link: '/projects/patent'
-			},
-			{
-				id: 'devops',
-				title: 'DevOps & Infrastructure Engineer',
-				period: 'Jan 2021 - Oct 2025',
-				achievements: [
-					'Designed and implemented comprehensive infrastructure as code using Terraform for all company systems',
-					'Led successful migration from AWS to GCP as sole engineer, completed in 6 months, reducing annual cloud costs by $50,000',
-					'Implemented Zero Trust Architecture with secure Cloud Run functions, Docker containers, and comprehensive IAM policies',
-					'Developed 20+ GitHub Actions CI/CD workflows for automated deployments, infrastructure synchronization, and application management'
-				],
-				technologies: [
-					'Terraform',
-					'AWS',
-					'GCP',
-					'GitHub Actions',
-					'Docker',
-					'Cloud Run',
-					'Zero Trust Architecture',
-					'Infrastructure as Code'
-				],
-				link: null
+				technologies: ['Program Management', 'Grant Writing', 'AR/VR/XR', 'Research Coordination'],
+				link: '/blog/patent'
 			},
 			{
 				id: 'compliance',
 				title: 'Compliance and Security Officer',
 				period: 'Jan 2022 - Present',
 				achievements: [
-					'Led SOC2 Type II and HIPAA compliance initiatives, ensuring 100% regulatory adherence across all systems',
-					'Successfully completed SOC2 Type II audits with HIPAA certification in 2022 and 2024',
-					'Maintained zero security incidents record while implementing comprehensive privacy and security frameworks',
-					'Developed and enforced security policies and procedures aligned with healthcare industry standards'
+					'Coordinate SOC 2 Type II audit preparation and healthcare privacy and security programs.',
+					'Develop security policies, collect audit evidence, and manage remediation work.',
+					'Work with engineering and operations to put access controls and privacy practices into day-to-day systems.'
 				],
-				technologies: [
-					'SOC2',
-					'HIPAA',
-					'Security Auditing',
-					'Privacy Compliance',
-					'Risk Assessment'
+				technologies: ['SOC 2', 'HIPAA', 'Security Auditing', 'Privacy', 'Risk Assessment'],
+				link: null
+			},
+			{
+				id: 'devops',
+				title: 'DevOps & Infrastructure Engineer',
+				period: 'Jan 2021 - Oct 2025',
+				achievements: [
+					'Designed and maintained infrastructure as code using Terraform.',
+					'Led the migration of company cloud infrastructure from AWS to Google Cloud.',
+					'Managed Cloud Run services, containers, networking, and service-account access.',
+					'Built GitHub Actions workflows for deployments and infrastructure management.'
 				],
+				technologies: ['Terraform', 'AWS', 'Google Cloud', 'GitHub Actions', 'Docker', 'Cloud Run'],
 				link: null
 			},
 			{
@@ -99,22 +92,11 @@ export const experience = [
 				title: 'Full-Stack Software Developer',
 				period: 'Aug 2020 - Oct 2025',
 				achievements: [
-					'Developed full-stack applications using modern technologies including JavaScript, TypeScript, Go, C++, and Python',
-					'Architected and implemented NoSQL database solutions using Firebase for cross-platform application communication',
-					'Designed and built responsive front-end interfaces and robust back-end services for AR/VR training systems',
-					'Engineered hardware-software integration systems, including a mobile cart capable of real-time 8K video streaming'
+					'Developed applications and backend services for immersive healthcare training.',
+					'Used Firebase to connect data and application behavior across platforms.',
+					'Built interfaces and integrated software with medical video hardware.'
 				],
-				technologies: [
-					'JavaScript',
-					'TypeScript',
-					'Go',
-					'C++',
-					'Python',
-					'NoSQL',
-					'Firebase',
-					'Full-Stack Development',
-					'Hardware Integration'
-				],
+				technologies: ['JavaScript', 'TypeScript', 'Go', 'C++', 'Python', 'Firebase'],
 				link: null
 			},
 			{
@@ -122,30 +104,29 @@ export const experience = [
 				title: 'Product Manager, Medoptic',
 				period: 'Jan 2020 - Aug 2020',
 				achievements: [
-					'Ensured FDA and HIPAA regulatory compliance throughout product development lifecycle',
-					'Led design and development of Medoptic V1 cart system, deployed across all contracted healthcare locations',
-					'Conducted user research in live operating room environments, gathering physician feedback to prioritize product features',
-					'Managed multinational development team to deliver Medoptic mobile application, successfully launched in app stores'
+					'Led design and development work on the Medoptic V1 cart system.',
+					'Gathered physician feedback in operating rooms and used it to prioritize product features.',
+					'Coordinated an international development team working on the Medoptic mobile application.',
+					'Worked with healthcare regulatory requirements throughout product development.'
 				],
 				technologies: [
 					'Product Management',
-					'FDA Compliance',
-					'HIPAA',
 					'User Research',
-					'Mobile App Development',
-					'Healthcare Technology'
+					'Hardware Integration',
+					'Mobile Applications'
 				],
 				link: null
 			},
 			{
 				id: 'network-security',
 				title: 'Network Security Engineer',
-				period: 'Jan 2019 - Jan 2022',
+				qualifier: 'Intern from Dec 2018',
+				period: 'Jul 2019 - Jan 2022',
 				achievements: [
-					'Designed and implemented comprehensive enterprise user management system including RADIUS servers, Azure Active Directory, LDAPS, and Single Sign-On integration for all business applications',
-					'Configured and managed device deployment policies for MacBooks and Windows PCs using Mosyle Business and Microsoft Intune, enabling SOC2 Type II certification',
-					'Provided technical support to IT Director for security and asset management of deployed infrastructure',
-					'Developed and maintained security policies ensuring compliance with SOC2 Type II, HIPAA, and HITRUST standards'
+					'Designed and implemented user-management systems using RADIUS, Azure Active Directory, LDAPS, and single sign-on.',
+					'Managed Mac and Windows device deployment policies with Mosyle Business and Microsoft Intune.',
+					'Supported security and asset management for deployed infrastructure.',
+					'Developed and maintained policies supporting security and compliance programs.'
 				],
 				technologies: [
 					'RADIUS',
@@ -153,9 +134,6 @@ export const experience = [
 					'Azure AD',
 					'LDAPS',
 					'Microsoft Intune',
-					'SOC2',
-					'HIPAA',
-					'HITRUST',
 					'Network Security'
 				],
 				link: null
@@ -164,13 +142,50 @@ export const experience = [
 	}
 ];
 
-// {
-//   id: 'role-id',
-//   title: 'Role Title',
-//   achievements: [
-//     'Achievement 1',
-//     'Achievement 2'
-//   ],
-//   technologies: ['Tech 1', 'Tech 2'],
-//   link: '/optional/link/to/project'
-// }
+/**
+ * The work, grouped by kind instead of by title. Home shows the first four
+ * tools of each area; the Experience page shows them all.
+ *
+ * @type {Area[]}
+ */
+export const areas = [
+	{
+		id: 'software',
+		name: 'Software',
+		summary:
+			'Applications and backend services for immersive healthcare training, and the software that connects to medical video hardware.',
+		tools: ['TypeScript', 'Go', 'C++', 'Python', 'JavaScript', 'Firebase'],
+		role: 'systems-engineer'
+	},
+	{
+		id: 'infrastructure',
+		name: 'Cloud infrastructure',
+		summary:
+			'The cloud platform written as code, with its deployments, identity and access. I led the company’s move from AWS to Google Cloud.',
+		tools: ['Terraform', 'Google Cloud', 'Docker', 'GitHub Actions', 'Cloud Run', 'AWS'],
+		role: 'devops'
+	},
+	{
+		id: 'security',
+		name: 'Security and compliance',
+		summary:
+			'SOC 2 Type II audit preparation, healthcare privacy and security programs, and the access controls that put them into day-to-day systems.',
+		tools: ['SOC 2', 'HIPAA', 'Risk Assessment', 'SSO', 'Azure AD', 'RADIUS', 'Microsoft Intune'],
+		role: 'compliance'
+	},
+	{
+		id: 'research',
+		name: 'Research and product',
+		summary:
+			'Research and development projects with the CTO, patent applications and grant writing. Earlier, product manager for the Medoptic cart, taking physician feedback in operating rooms.',
+		tools: [
+			'Program Management',
+			'Grant Writing',
+			'AR/VR/XR',
+			'User Research',
+			'Product Management',
+			'Hardware Integration'
+		],
+		role: 'program-manager'
+	}
+];

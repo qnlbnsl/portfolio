@@ -1,35 +1,18 @@
 ---
-title: 'Patent #11734789: AR/VR Performance Improvements'
-shortDescription: 'Patented technology for enhancing performance in AR/VR applications'
-categories:
-  - ar-vr
-thumbnail: '/placeholder.svg?height=300&width=400'
-github: null
-highlight: true
-publishedDate: '2023-08-15' # Approximate date patent was granted/published
-technologies:
-  - AR/VR
-  - Performance Optimization
-  - Patent
+title: 'Immersive video research and patent work'
+description: 'Earlier research and patent-process work around immersive video at Immertec.'
+project: 'immertec'
+archive: true
 ---
 
-## Abstract
+## The work
 
-This patent covers innovative techniques for improving performance in augmented and virtual reality applications. The technology addresses key challenges in rendering efficiency, latency reduction, and user experience enhancement.
+My earlier R&D responsibilities at Immertec included research coordination and work around the patent application process for immersive video technology. The patent reference retained from that work is US11734789.
 
-## Technical Deep Dive
+## My contribution
 
-### Performance Optimization
+The work connected engineering, research, and the preparation of material for the patent process. It formed part of my broader role supporting the development of immersive medical education systems.
 
-The patented technology includes novel approaches to optimize rendering pipelines, reduce motion-to-photon latency, and improve overall system performance in AR/VR environments.
+## What I took forward
 
-### Implementation Impact
-
-When implemented in production systems, these techniques have demonstrated significant improvements in frame rates, reduced latency, and enhanced user comfort during extended AR/VR sessions.
-
-## Outcomes & Lessons Learned
-
-- Successfully patented as US Patent #11734789
-- Implemented in commercial AR/VR training applications
-- Demonstrated 30% improvement in rendering performance
-- Reduced motion-to-photon latency by 15ms, significantly improving user comfort
+Research coordination requires making a technical idea understandable across disciplines. That experience continues to inform how I document a system, explain an engineering decision, and connect implementation details to the experience the product needs to deliver.

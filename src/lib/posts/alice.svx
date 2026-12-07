@@ -1,45 +1,22 @@
 ---
-title: 'ALICE: Adaptive Linguistic Interpreter & Command Executor'
-shortDescription: 'NLP-driven system for processing general statements, questions, and executable tasks'
-categories:
-  - ai
-thumbnail: '/placeholder.svg?height=300&width=400'
-github: 'https://github.com/qnlbnsl/A.L.I.C.E'
-highlight: true # Example: Highlighting this project
-publishedDate: '2024-03-10' # Example Date
-technologies:
-  - LlamaIndex
-  - Qdrant
-  - RAG
-  - Mixtral 8x7b
-  - Python
+title: 'The first ALICE, from 2023'
+description: 'The first ALICE: local language models, document retrieval, and natural-language commands.'
+project: 'alice'
+archive: true
 ---
 
-## Abstract
+## The experiment
 
-ALICE (Adaptive Linguistic Interpreter and Command Executor) is an advanced NLP system designed to understand and process natural language inputs ranging from general statements to executable commands. The system prioritizes privacy by performing all processing locally.
+ALICE explored a local workflow for interpreting natural-language questions and commands. Its design combined document retrieval with a locally hosted language model so relevant material could be supplied alongside a request.
 
-## Technical Deep Dive
+## The architecture
 
-### RAG Pipeline
+LlamaIndex provided the document-processing and retrieval layer. Qdrant stored vector representations used to find relevant material. A local Mixtral model formed the language-model component.
 
-ALICE implements a sophisticated Retrieval-Augmented Generation (RAG) pipeline using LlamaIndex for document processing and Qdrant as the vector database. This allows the system to retrieve relevant information from its knowledge base to inform responses.
+Keeping model execution local was a design choice intended to reduce reliance on external inference services.
 
-```python
-from llama_index import VectorStoreIndex, SimpleDirectoryReader
-from llama_index.vector_stores import QdrantVectorStore
+## What I took forward
 
-documents = SimpleDirectoryReader("data").load_data()
-index = VectorStoreIndex.from_documents(documents)
-```
+The project was an early place to explore retrieval pipelines and the boundaries between a model, its tools, and its source material.
 
-### Local Model Execution
-
-To ensure privacy, ALICE runs the Mixtral 8x7b QMoE model locally. This approach eliminates the need to send user data to external services while still providing high-quality language understanding and generation capabilities.
-
-## Outcomes & Lessons Learned
-
-- Fully local processing ensures complete privacy of user data and queries
-- Successfully handles a wide range of natural language inputs with high accuracy
-- Extensible architecture allows for easy addition of new capabilities and knowledge domains
-- Open-source implementation encourages community contributions and improvements
+It stalled on the reply: knowing when I had stopped speaking, whether I was talking to it, and which device should answer. The second attempt starts by removing the reply. That story is in [A voice assistant that only listens](/blog/alice-only-listens).

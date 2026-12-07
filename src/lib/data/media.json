@@ -1,0 +1,10 @@
+{
+	"lgtm-studio/board": { "width": 2400, "height": 1500, "widths": [480, 960, 1600, 2400] },
+	"lgtm-studio/conversation": { "width": 2400, "height": 1500, "widths": [480, 960, 1600, 2400] },
+	"lgtm-studio/requests": { "width": 2400, "height": 1500, "widths": [480, 960, 1600, 2400] },
+	"playwright-human/pointer-trail": {
+		"width": 2400,
+		"height": 1500,
+		"widths": [480, 960, 1600, 2400]
+	}
+}

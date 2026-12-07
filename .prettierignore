@@ -4,3 +4,13 @@ pnpm-lock.yaml
 yarn.lock
 bun.lock
 bun.lockb
+
+# Owner source material and harness/editor settings are not application source.
+analysis/
+.claude/
+.codex/
+.agents/
+.aws/
+.vscode/
+/personal.md
+/autobiography.md

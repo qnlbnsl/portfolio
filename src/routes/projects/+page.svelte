@@ -1,87 +1,54 @@
 <script>
-	import { onMount } from 'svelte';
-	import { fade } from 'svelte/transition';
-	// Removed: import { projects } from '$lib/data/projects';
-	import CardLarge from '$lib/components/CardLarge.svelte';
-	import { categories } from '$lib/data/categories'; // Keep categories for filtering buttons
+	import ProjectList from '$lib/components/ProjectList.svelte';
+	import Seo from '$lib/components/Seo.svelte';
 
-	/** @type {import('./$types').PageData} */
-	export let data; // Received from +page.server.js
-
-	let visible = false;
-	let activeFilter = 'all';
-
-	// Reactive statement to initialize and update filteredProjects when data changes
-	/** @type {import('$lib/types/project.js').ProjectData[]} */
-	let filteredProjects = [];
-	$: filteredProjects = data?.projects || [];
-
-	onMount(() => {
-		visible = true;
-		// Initialize filter based on initial data
-		filterProjects(activeFilter);
-	});
-
-	/**
-	 * Filters the projects based on the selected category.
-	 * @param {string} filter The category id to filter by ('all' shows all).
-	 */
-	function filterProjects(filter) {
-		activeFilter = filter;
-
-		if (!data?.projects) return; // Guard against data not being ready
-
-		if (filter === 'all') {
-			filteredProjects = [...data.projects];
-		} else {
-			filteredProjects = data.projects.filter((project) => project.categories.includes(filter));
-		}
-	}
+	/** @type {{data: import('./$types').PageData}} */
+	let { data } = $props();
 </script>
 
-<svelte:head>
-	<title>Projects & Blog | Kunal Bansal</title>
-	<meta
-		name="description"
-		content="Explore Kunal Bansal's projects and technical writings across various domains including AI, AR/VR, healthcare tech, and DevOps."
-	/>
-</svelte:head>
+<Seo
+	title="Projects"
+	description="Work and personal projects by Kunal Bansal: what each one is, where it stands, and what it taught him."
+/>
 
-<section class="projects px-4 py-12 md:py-16">
-	<div class="projects-header mx-auto mb-12 max-w-2xl text-center">
-		<h1 class="font-secondary mb-4 text-4xl md:text-5xl">Projects & Blog</h1>
-		<p class="text-base-content/80 text-lg md:text-xl">
-			Explore my work and technical writings across various domains
-		</p>
-	</div>
+<header class="container page-head">
+	<h1 class="display">Things I’ve built, and what they taught me.</h1>
+	<p class="lede">
+		Every project here has a page: what it is, where it stands today, and the lessons I paid for.
+	</p>
+</header>
 
-	<div class="filters mb-12 flex flex-wrap justify-center gap-3">
-		{#each categories as category}
-			<button
-				class="filter-button btn btn-sm rounded-full {activeFilter === category.id
-					? 'btn-accent'
-					: 'btn-neutral'}"
-				on:click={() => filterProjects(category.id)}
-			>
-				{category.name}
-			</button>
-		{/each}
-	</div>
-
-	{#if visible}
-		<div
-			class="projects-grid mx-auto grid max-w-screen-xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
-			in:fade={{ duration: 800 }}
-		>
-			{#each filteredProjects as project (project.id)}
-				<CardLarge
-					image={project.thumbnail || '/placeholder.svg'}
-					title={project.title}
-					description={project.shortDescription}
-					link={`/projects/${project.id}`}
-					extraClasses="bg-base-200"
-				/>
-			{/each}
+{#each data.groups as group (group.id)}
+	<section class="container group" aria-labelledby="group-{group.id}">
+		<div class="group-head">
+			<h2 id="group-{group.id}">{group.title}</h2>
+			<p class="muted">{group.intro}</p>
 		</div>
-	{/if}
-</section>
+		<ProjectList projects={group.projects} />
+	</section>
+{/each}
+
+<style>
+	.page-head {
+		padding-block: var(--space-7) var(--space-8);
+	}
+	h1 {
+		max-width: 16ch;
+	}
+	.page-head .lede {
+		margin-top: var(--space-5);
+	}
+	.group {
+		padding-bottom: var(--space-8);
+	}
+	.group-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2) var(--space-5);
+		margin-bottom: var(--space-4);
+	}
+	.group-head h2 {
+		font-size: var(--text-xl);
+	}
+</style>
