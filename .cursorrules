@@ -3,7 +3,7 @@ You are working on Kunal Bansal's personal site: a SvelteKit application with a 
 ## Read first
 
 - `README.md` explains the pages, the content files, and the commands.
-- `design/DESIGN.md` is the design contract. `design/tokens.css` holds every colour, size, radius and duration.
+- `design/DESIGN.md` is the design contract, when present (it is git-ignored). `design/tokens.css` holds every colour, size, radius and duration.
 
 ## Technology stack
 

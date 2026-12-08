@@ -80,7 +80,7 @@ Write `##` headings for sections. A post with three or more gets a table of cont
 
 The blog is meant to stay short: something worth showing, or a guide someone can follow. A day-by-day account of what broke belongs in a draft until it becomes one of those. To publish a draft, move its file from `src/lib/posts/drafts/` up into `src/lib/posts/` and delete its `draft: true` line. The drafts folder is listed in `.gitignore`: drafts stay on the machine they were written on until they are published.
 
-Immertec and Enkra are covered by non-disclosure agreements. Posts and project pages describe them in general terms only. See "Content rules" in `design/DESIGN.md`.
+Immertec and Enkra are covered by non-disclosure agreements. Posts and project pages say what you would put on a résumé (roles, dates, outcomes and figures) and leave out how the work was done.
 
 `yarn test` checks every post: the fields above, that its project exists, that links inside it lead somewhere, and that it contains no network addresses.
 
@@ -117,7 +117,7 @@ Look at every new picture before committing it. The scripts check that a screen 
 
 ## How it is put together
 
-- `design/tokens.css` holds every colour, size, radius and duration. `design/DESIGN.md` is the design contract that explains them.
+- `design/tokens.css` holds every colour, size, radius and duration. `design/DESIGN.md`, the design contract that explains them, is kept on the owner's machine and is not in the repository.
 - `src/app.css` holds the shared classes: layout, type, buttons, status chips, rows, article prose.
 - `src/lib/components/` holds the parts used on more than one page.
 - `src/lib/utils/posts.js` turns compiled posts into the catalog every listing reads. `src/lib/server/posts.js` loads the files.

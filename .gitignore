@@ -42,3 +42,10 @@ media/
 # Private background from the owner. Never commit, never publish.
 /personal.md
 /autobiography.md
+
+# Working notes: the design contract, build logs and review records. They
+# name private paths and unreleased work, so they stay on this machine.
+# tokens.css is the one design file the site imports.
+/docs/
+/design/*
+!/design/tokens.css
