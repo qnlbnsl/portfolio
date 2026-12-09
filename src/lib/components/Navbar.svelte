@@ -8,7 +8,7 @@
 		{ href: '/experience', label: 'Experience' },
 		{ href: '/projects', label: 'Projects' },
 		{ href: '/blog', label: 'Blog' },
-		{ href: '/about', label: 'About' }
+		{ href: '/story', label: 'Story' }
 	];
 	/** @param {string} href */
 	const current = (href) => {

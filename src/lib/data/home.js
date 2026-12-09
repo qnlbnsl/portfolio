@@ -112,7 +112,7 @@ export const beliefs = [
 
 export const more = [
 	{
-		href: '/about',
+		href: '/story',
 		name: 'My story',
 		text: 'How I got here, from a turtle on a school computer to an operating room at six in the morning.'
 	},
