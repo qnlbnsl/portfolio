@@ -84,7 +84,7 @@
 		{#each chapters as chapter, i (chapter.id)}
 			<section class="chapter" id={chapter.id} aria-labelledby="{chapter.id}-title">
 				<p class="meta index">
-					{pad(i + 1)} / {pad(total)}{' · '}{chapter.place}{' · '}{chapter.when}
+					{pad(i + 1)} / {pad(total)} · {chapter.place} · {chapter.when}
 				</p>
 				<h2 class="heading" id="{chapter.id}-title">{chapter.title}</h2>
 				<div class="text">
