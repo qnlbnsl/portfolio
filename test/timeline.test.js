@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { areas, experience } from '../src/lib/data/experience.js';
+import { areas, contract, experience, skills } from '../src/lib/data/experience.js';
 import { buildTimeline, monthIndex, parsePeriod, yearByYear } from '../src/lib/utils/timeline.js';
 
 const today = new Date(Date.UTC(2026, 10, 14));
@@ -53,17 +53,16 @@ test('every period in the résumé can be drawn', () => {
 	}
 });
 
-test('the areas of work name only roles and tools the résumé records', () => {
-	const roles = experience.flatMap((company) => company.roles);
-	const recorded = new Set(roles.flatMap((role) => role.technologies));
+test('every tool an area of work names comes from its résumé lines or the skills', () => {
+	const skilled = skills.map((group) => group.items.toLowerCase()).join(' ');
 	assert.equal(new Set(areas.map((area) => area.id)).size, areas.length);
-	for (const area of areas) {
-		assert.ok(
-			roles.some((role) => role.id === area.role),
-			`${area.id}: role exists`
-		);
-		assert.ok(area.tools.length >= 4, `${area.id}: Home shows four tools`);
-		for (const tool of area.tools) assert.ok(recorded.has(tool), `${area.id}: ${tool}`);
+	for (const area of [...areas, { id: 'contract', ...contract }]) {
+		assert.ok(area.work.length > 0, `${area.id}: has work`);
+		const said = area.work.join(' ').toLowerCase();
+		for (const tool of area.tools) {
+			const name = tool.toLowerCase();
+			assert.ok(said.includes(name) || skilled.includes(name), `${area.id}: ${tool}`);
+		}
 	}
 });
 

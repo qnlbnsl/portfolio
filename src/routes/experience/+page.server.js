@@ -1,4 +1,14 @@
-import { areas, experience } from '$lib/data/experience.js';
+import {
+	areas,
+	contract,
+	education,
+	experience,
+	highlights,
+	patents,
+	publication,
+	skills,
+	summary
+} from '$lib/data/experience.js';
 import { buildTimeline } from '$lib/utils/timeline.js';
 
 /** @type {import('./$types').PageServerLoad} */
@@ -6,15 +16,17 @@ export function load() {
 	// The page is built once at deploy time, so "today" is the day of the build.
 	const today = new Date();
 	return {
+		summary,
+		highlights,
 		areas,
-		companies: experience.map((company) => {
-			const timeline = buildTimeline(company.roles, today);
-			return {
-				...company,
-				timeline,
-				current: timeline.rows.filter((role) => role.current),
-				earlier: timeline.rows.filter((role) => !role.current)
-			};
-		})
+		contract,
+		patents,
+		publication,
+		education,
+		skills,
+		companies: experience.map((company) => ({
+			...company,
+			timeline: buildTimeline(company.roles, today)
+		}))
 	};
 }
