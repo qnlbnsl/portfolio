@@ -1,6 +1,7 @@
 ---
 title: 'Exploring synthetic ultrasound imagery'
 description: 'A prototype exploring image generation and queued processing for synthetic ultrasound imagery.'
+project: 'ultrasound'
 archive: true
 ---
 

@@ -41,6 +41,17 @@
 		</div>
 	</dl>
 
+	{#if project.figures?.length}
+		<ul class="figures" aria-label="In numbers">
+			{#each project.figures as item (item.figure)}
+				<li>
+					<span class="figure">{item.figure}</span>
+					<span class="figure-label">{item.label}</span>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
 	{#if lead}
 		<figure class="lead">
 			<Picture
@@ -77,13 +88,24 @@
 			{/if}
 		</section>
 
-		<section aria-labelledby="learned-title">
-			<h2 id="learned-title">What it taught me</h2>
-			<ol class="learned">
-				{#each project.learned as lesson (lesson)}<li>{lesson}</li>{/each}
-			</ol>
-		</section>
+		{#if project.learned.length}
+			<section aria-labelledby="learned-title">
+				<h2 id="learned-title">What it taught me</h2>
+				<ol class="learned">
+					{#each project.learned as lesson (lesson)}<li>{lesson}</li>{/each}
+				</ol>
+			</section>
+		{/if}
 	</div>
+
+	{#if project.built?.length}
+		<section class="built" aria-labelledby="built-title">
+			<h2 id="built-title">What I built</h2>
+			<ul>
+				{#each project.built as line (line)}<li>{line}</li>{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if more.length}
 		<ul class="pictures" aria-label="More pictures of {project.name}">
@@ -226,6 +248,50 @@
 		padding-bottom: var(--space-8);
 	}
 
+	/* The numbers, in one band under the facts. */
+	.figures {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		gap: var(--space-5) var(--space-6);
+		padding-block: var(--space-6);
+		list-style: none;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.figures li {
+		display: grid;
+		align-content: start;
+		gap: var(--space-2);
+	}
+	.figure {
+		font-family: var(--font-mono);
+		font-size: var(--text-3xl);
+		font-weight: var(--weight-medium);
+		line-height: 1.1;
+		color: var(--color-accent);
+		font-variant-numeric: tabular-nums;
+	}
+	.figure-label {
+		max-width: 30ch;
+		font-size: var(--text-sm);
+		line-height: 1.45;
+		color: var(--color-muted);
+	}
+
+	/* What I built: résumé lines, under the two columns. */
+	.built {
+		padding-bottom: var(--space-8);
+	}
+	.built ul {
+		display: grid;
+		gap: var(--space-4);
+		max-width: 76ch;
+		padding-left: 1.1em;
+		line-height: 1.6;
+	}
+	.built li::marker {
+		color: var(--color-accent);
+	}
+
 	.next {
 		display: grid;
 		gap: var(--space-2);
@@ -258,6 +324,12 @@
 		.body,
 		.pictures {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.figures {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.figure {
+			font-size: var(--text-2xl);
 		}
 		/* Status and dates share a row; the role gets the full width under them. */
 		.facts-main {

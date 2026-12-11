@@ -1,0 +1,144 @@
+---
+title: 'A refund that came undone'
+description: 'Two copies of one Apple renewal could undo a refund, and 8,042 passing tests did not notice. So before trusting the app again, I wrote down what “works” means: 134 outcomes, 18 journeys, and the money each one should show.'
+date: '2026-09-18'
+project: 'enkra'
+kind: 'build'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	const severities = ['Blocker', 'Major', 'Minor'];
+	/** @param {string} title @param {number[]} values */
+	const round = (title, values) => ({
+		title,
+		rows: severities.map((label, index) => ({ label, value: values[index] }))
+	});
+	const review = [round('Round 1', [0, 8, 1]), round('Round 2', [0, 0, 1])];
+</script>
+
+Enkra is an iPhone app I build. It reads your bank activity, and when a budget is blown it locks the apps you spend in, using Apple's Screen Time. Access to it is a subscription, so the server has to know, at every moment, whether an account is entitled.
+
+This post is about a day when that answer turned out to be wrong in two ways, and about the plan I wrote afterwards for proving the app works as a whole.
+
+## It started as a documentation audit
+
+I asked Codex to compare the docs against the code and tell me what had gone stale. It deleted four documents that had been overtaken by events, and logged eight real gaps it found along the way.
+
+Then I merged five pending branches. Before the merge, the full test suite passed: 2,969 tests on the server functions and 4,970 on the mobile app. After it, I asked for a fresh correctness scan of the combined tree. Three reviewer agents each took one area, read-only, and the lead checked their strongest claims itself.
+
+They came back with six findings. Five were bugs in code, and one was a broken docs link. The two worst were in the code that handles Apple's subscription messages.
+
+## How Apple tells the server
+
+When a subscription renews, lapses or is refunded, Apple sends the server a signed message. This is a webhook: Apple calls you, rather than you asking Apple.
+
+Webhooks come with two habits you have to design for. If the server does not answer with success, Apple sends the message again. And the same message can arrive more than once, sometimes at the same moment.
+
+So the handler keeps a replay marker for each message, keyed by the message's ID. The marker says whether that message's effect has already been applied. A second copy of a message that was applied should change nothing.
+
+## A fix that opened a race
+
+The replay logic was new. One of the five branches had just rewritten it to fix an older bug.
+
+In the old version, the marker was written first, before any of the real work. If anything failed after that point, Apple's retry would hit the marker, see "already seen", and return success. The work was lost for good, while the server reported that everything was fine.
+
+The rewrite added an `applied` flag to the marker. It is flipped in the same database transaction that writes the new status, so "applied" can only be true if the work landed. A transaction is a group of reads and writes that the database commits all together or not at all.
+
+That part was right. The race was in the step before it. The handler read the marker in one transaction, decided "not applied yet", and then used that decision later, in a second transaction, without reading the marker again.
+
+Here is what that allows:
+
+1. Two copies of the same renewal arrive together. Both read the marker. Both see "not applied".
+2. The faster copy applies the renewal. The account is active.
+3. A refund arrives. The account is revoked, as it should be.
+4. The slower copy finally reaches its write. It still believes its old answer, so it sets the account back to active and tells the locking system that access is restored.
+
+Both copies answer Apple with success. Nothing looks wrong from the outside.
+
+## Reproduced, not inferred
+
+A finding like this is easy to argue with. Reviewers sometimes describe races that cannot happen. So the claim had to be shown.
+
+The scan ran the real handler code against an isolated, in-memory stand-in for the database, with the signature checks and the outgoing signals stubbed out. It played out exactly that sequence: two copies of one renewal, one slower than the other, and a refund landing in between. The account went active, then revoked, then active. Both copies got a 200, the code for success.
+
+That is a probe, not a test against Apple's live service. But it used the real decision code, which is where the bug lived.
+
+## The second bug: markers older than the flag
+
+Markers written before the rewrite have no `applied` field at all. The new code treated a missing field as "not applied". The comment explained why: re-running a write that does the same thing twice beats losing it.
+
+That reasoning holds only if nothing has happened in between. Take an old renewal that was already applied, then a newer refund. If Apple replays the old renewal, the handler sees a marker with no flag, treats it as unfinished, and writes "active" again. The refund is undone.
+
+A second probe showed it: revoked, then active, response 200.
+
+This is a different bug from the race, and the difference matters. Reading the marker again inside the transaction fixes the race. It does nothing here, because rereading an old marker still finds no flag. This one needed a rule about time: an older event must never overwrite a newer one.
+
+## A third, smaller one: a date that moved
+
+The scan found one more that I like because it is so quiet.
+
+The debt screen lets you record a promotional interest rate and when it ends. When the sheet opens, it shows the time left as a number of months. On save, it sent that number back to the server, even if you never touched it.
+
+The scan proved it with a real component test. Open the sheet on September 30, with a promotion ending in December. That is 3 months away. Come back on October 1 and change only the normal interest rate. Save sends `months: 3` again. The server counts 3 months from the current month, and the end date silently becomes January.
+
+A relative number that gets recomputed from "now" is a value that changes when nobody changes it.
+
+## Why the tests missed all three
+
+After the merge the full suite passed again: 8,042 tests. That is 28 for the admin tools, 3,028 for the server functions and 4,986 for the mobile app.
+
+None of them covered these cases. That was not a failure of effort. Each test checked one piece doing its job. The bugs were in the order things happened, and in what a value meant a month later.
+
+## Writing down what "works" means
+
+I had already decided the app would not go out again until I could prove it works end to end. After this, I asked for a list of everything the app should do, and a plan for testing it.
+
+The plan lists 134 outcomes across 14 areas: signing in, connecting a bank, setting budgets, correcting purchases, locks, rewards and breaks, the subscription, privacy, and leaving the app. Each one has a stable name and a result you can see.
+
+The key choice was to write the tests in money, not screens. The first journey is this:
+
+- The dining budget is $100, with $60 already spent.
+- A $45 dining purchase arrives. Dining shows $105, and iOS locks the dining apps on a real iPhone.
+- I move that purchase to shopping. Dining drops back to $60, shopping goes from $20 to $65, and the dining lock clears.
+- Looking at July, closing the app, or receiving the same bank event twice must not change any of that.
+
+There are 18 journeys like this. Two rules sit under all of them.
+
+**The expected answers are written by hand, in cents.** They are never produced by running the code under test. A test whose answer comes from the code can only confirm the code agrees with itself.
+
+**A saved flag saying "locked" is not proof.** The plan says it plainly: a screenshot of Enkra saying "locked" is not evidence that iOS blocked the other app. The test has to open the other app and see the lock.
+
+Eight more obligations are kept apart from the screen checks: who can read whose data, how the deployed services check identity, which billing environment a purchase went through, and whether test evidence survives. A screen can look perfect while any of those is broken.
+
+The plan also maps every existing piece it builds on: the 67 behaviors and 10 rules already written down for locking, and all 62 screen files in the app. Nothing is silently dropped.
+
+## Two rounds of review
+
+Three reviewer agents attacked the plan, each in a separate role: a critic, an architect and a security reviewer. None saw the others' reports.
+
+<Bars
+	groups={review}
+	caption="Findings from the three reviewers on each round of the test plan. One of round 1's eight major findings was raised by two reviewers. One scale for both rounds."
+/>
+
+Round 1 found real gaps. The plan had left out how income and pay dates are set up. It allowed money outcomes to be waived as "noncritical", which contradicted its own purpose, so every money outcome is now critical. It had nothing on one account reading another's data, which became the eight separate obligations. And it pointed at test recordings that are deleted after 14 days, so evidence now goes into a separate, hashed archive, and a missing file fails the check.
+
+Round 2 found one imprecise sentence about pay dates. All three reviewers said ship.
+
+## What it decided
+
+The bar for the next release is evidence, on the exact build, for every critical outcome and all eight obligations. A large count of passing unit tests does not meet it. Anything that cannot be tested, because a device or a policy answer is missing, stays visible as blocked. It is never counted as a pass.
+
+The bugs went into the one defect list, with the commands that reproduce them. That was my instruction from the start of the audit: record what you find, do not fix it on the spot.
+
+## What came next
+
+Both webhook bugs were fixed in one change, which also reworked replay handling for the other billing provider's webhook.
+
+The fix reads the marker and the account together, inside the same transaction, on every attempt. If another copy commits first, the transaction retries and sees the new state. Each Apple message carries the time Apple signed it, and the account now stores the time of the last event it accepted. An older event is recorded and ignored. A marker with no `applied` field is treated as history, and can never grant access again.
+
+The regression test is named for the exact story above: a slow duplicate, retried after a renewal and a refund, cannot undo the refund. It uses a fake database that holds writes until commit and retries when two transactions collide, and it pauses one delivery halfway through.
+
+The promotion date was fixed the simple way. The sheet now sends the months only if you changed them.

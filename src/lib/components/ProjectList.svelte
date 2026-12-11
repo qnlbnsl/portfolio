@@ -18,7 +18,15 @@
 			<svelte:element this={`h${headingLevel}`} class="project-name">
 				<a href="/projects/{project.id}">{project.name}</a>
 			</svelte:element>
-			<p class="project-tagline muted">{project.tagline}</p>
+			<div class="project-text">
+				<p class="project-tagline muted">{project.tagline}</p>
+				{#if status && project.figures?.length}
+					<p class="project-figure">
+						<span class="meta">{project.figures[0].figure}</span>
+						{project.figures[0].label}
+					</p>
+				{/if}
+			</div>
 			{#if pictures}
 				<div class="project-picture" class:none={!project.media?.length}>
 					{#if project.media?.length}
@@ -75,6 +83,18 @@
 		max-width: 56ch;
 		line-height: 1.5;
 	}
+	.project-figure {
+		max-width: 56ch;
+		margin-top: var(--space-2);
+		font-size: var(--text-sm);
+		line-height: 1.45;
+	}
+	.project-figure .meta {
+		margin-right: var(--space-2);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		color: var(--color-accent);
+	}
 	.project-arrow {
 		display: grid;
 		color: var(--color-muted);
@@ -95,7 +115,7 @@
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: start;
 		}
-		.project-tagline {
+		.project-text {
 			grid-column: 1 / -1;
 			grid-row: 2;
 		}

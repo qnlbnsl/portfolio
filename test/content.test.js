@@ -83,7 +83,7 @@ test('a draft is marked as one and kept in the drafts folder, and a published po
 
 test('the blog stays short, and has both builds and guides', () => {
 	const current = published.filter(({ fields }) => fields.archive !== 'true');
-	assert.ok(current.length <= 12, 'the blog is a few good things, not a feed');
+	assert.ok(current.length <= 16, 'the blog is a set of chosen challenges, not a feed');
 	for (const kind of ['build', 'guide'])
 		assert.ok(
 			current.some(({ fields }) => fields.kind === kind),
@@ -111,7 +111,9 @@ test('projects have unique addresses, a known group, and complete pages', () => 
 		assert.match(project.id, /^[a-z0-9][a-z0-9-]*$/);
 		assert.ok(groups.includes(project.group), project.id);
 		assert.ok(project.tagline && project.role && project.period && project.statusLabel, project.id);
-		assert.ok(project.summary.length && project.learned.length && project.stack.length, project.id);
+		assert.ok(project.summary.length && project.stack.length, project.id);
+		// A page says what the work taught, what was built, or both.
+		assert.ok(project.learned.length || project.built?.length, project.id);
 	}
 	for (const group of groups) assert.ok(projects.some((project) => project.group === group));
 	assert.ok(projects.some((project) => project.home));

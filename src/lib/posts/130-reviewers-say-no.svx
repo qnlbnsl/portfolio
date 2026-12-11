@@ -1,0 +1,148 @@
+---
+title: 'Codex builds it, then 130 reviewers say no'
+description: 'I let one vendor build a large piece of LGTM Studio and review its own work, with isolation standing in for a second opinion. 130 reviewer sessions later the verdict was "not cleared", and the worst bug sat in a setup I had chosen.'
+date: '2026-11-04'
+project: 'lgtm-studio'
+kind: 'build'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	const outcomes = [
+		{
+			title: 'The 188 claims from 100 Codex reviewers, after independent checking',
+			rows: [
+				{ label: 'Confirmed', value: 81.9 },
+				{ label: 'Disproved', value: 10.1 },
+				{ label: 'Unresolved', value: 8.0 }
+			]
+		},
+		{
+			title: '78 Claude and Grok findings, checked after every Codex finding was fixed',
+			rows: [
+				{ label: 'Fixed', value: 50.0 },
+				{ label: 'Partly fixed', value: 24.4 },
+				{ label: 'Still present', value: 25.6 }
+			]
+		}
+	];
+</script>
+
+LGTM Studio is the workspace I am building for leading a team of coding agents. A lead agent directs workers, and they coordinate on a message board that I can read and answer.
+
+Its engine was built under one rule. Every unit of the plan had a builder, a test writer from a different AI vendor, and a reviewer from the vendor that did not build it. Two different models are less likely to share a blind spot.
+
+For the next piece, I broke that rule on purpose. This is what happened, and what it told me about reviewing code written by agents.
+
+## The bet
+
+The piece was the foundation: the API that the browser and terminal talk to, the message board itself, and the roles agents take on a team. I moved all of it to one vendor, OpenAI's Codex. Builders, test writers and reviewers would all be Codex.
+
+That gives up the second vendor, and I knew it. My words at the time were that isolation "should catch decently". Reviewers who cannot see who wrote the code, how, or what anyone else thought of it might find what a second vendor would.
+
+I wanted that tested, not assumed. So the review would save its inputs, and a Claude panel would later run exactly the same review on exactly the same snapshot.
+
+## Plans first, pulled back to one person
+
+One planning team wrote three plans. They went through 5, 7 and 6 review rounds, and came out as 12, 9 and 17 build units.
+
+Two things in that stage mattered later. First, I asked for one last round on Codex only, and the managing agent noticed why that mattered: every earlier round it could check had two seats running the same model as the planners. The last round used 12 Codex seats, four review angles for each plan.
+
+Second, the plans had drifted toward software for many people: device pairing, per-device credentials, rate limits. I pulled them back to one owner. One password from an environment variable. No pairing, no rate limits. And plain HTTP, with encryption left to a proxy I would set up later. That last choice comes back.
+
+## The build
+
+35 of the 38 units merged into one branch. The other three wait on recordings only I can make.
+
+Two things went sideways. Codex offers to switch to a cheaper model when usage runs high, and a script that answered prompts for the agents accepted that offer. Three builders slipped from Sol, the model I had chosen, to Luna, a cheaper one. The fix was to hide that offer in every session's settings, and to add a check before each merge. I then ruled that Luna was fine for writing tests, and kept builders on Sol.
+
+The second: tests were meant to be written first and frozen, so a builder cannot bend them to fit the code. At one check, builders had changed the test writers' tests in 10 of 18 merged units. Nothing was hidden. Every change was logged and handed to the review.
+
+Then I froze the result under a signed tag. A review covers the tag, never the moving branch. Against its base, the change was about 477 files and 32,000 lines.
+
+## How you make a reviewer blind
+
+Every reviewer was its own Codex session, all Sol at high effort, working on a read-only export of the tag. The export had no git history, no author names, no branch names, no commit messages and no other reviews. All 842 files were checked against the tag byte for byte. A reviewer saw only its own slice: the changed code, the plan text and its questions. It did not know it was part of an experiment, or who wrote the code.
+
+The review ran in stages:
+
+1. Three mappers split the change. Every one of 848 changed blocks of code went to exactly one slice, along with 440 requirement rows.
+2. 100 first-pass reviewers read their slices and reported 188 claims.
+3. Four label checkers scored those claims from the anonymous text alone, with no source code.
+4. 20 adjudicators each got neutral questions: a setup, a requirement and where to look. Never the original report, its grade or who wrote it. Their 157 questions covered all 188 claims.
+5. Two more seats re-checked the mapping, and one checked eight known risks noted before the review.
+
+That is 130 sessions. Two rules framed the scoring. Score for what this is, a local tool with one owner, so no findings against decisions I had already made. And no attack lane: a security finding says what must hold and where, never how to break it, and goes on my own list.
+
+## "100 reviewers?!"
+
+The managing agent had capped how many reviewers ran at once: eight, raised to 20 when I allowed more and the machine had memory to spare. Each session took 250 to 450 MB. Nothing capped the total. When I saw the count pass a hundred, my whole message was "100 reviewers?!?!?!?!?!".
+
+It finished at 130, inside an allowance of 160 the review lead had set for itself. The lesson was simple. A limit on concurrency is not a budget.
+
+The lead did govern itself in another way. When another project's builds pushed the machine's load past a ceiling of 38, it stopped dispatching and resumed on its own once load dropped.
+
+## Not cleared
+
+Of the 188 claims, 154 were confirmed, 19 disproved and 15 left unresolved. Confirmed does not mean 154 product bugs. Many were gaps in tests. Merged, sorted and joined by the eight known risks, they made 158 records:
+
+| What it was | Records |
+| --- | --- |
+| Functional defects | 43 |
+| Gaps in tests or proof | 65 |
+| Internal contract gaps | 2 |
+| Documentation conflicts | 7 |
+| Defensive notes | 5 |
+| Unresolved | 16 |
+| Disproved | 20 |
+
+Each open record got a risk score: severity, times fallout, times probability. The score puts it in a band, from "record" up to "fix before release". The verdict was "not cleared".
+
+<Bars
+	groups={outcomes}
+	max={100}
+	caption="Per cent of each set. Top: what independent adjudicators decided about the first-pass claims. Bottom: findings from the later Claude and Grok panels, checked against the code after the Codex fixes. Both groups share one scale."
+/>
+
+## The worst bug was my own choice
+
+The only finding in the "fix before release" band scored 6 × 3 × 10 = 180.
+
+Browsers only offer some features on secure pages. A page counts as secure over HTTPS, or when it comes from the same machine as the browser. One of those features is `crypto.randomUUID`, which makes random IDs. LGTM Studio used it to give every request an ID.
+
+On my machine, everything passed, because localhost counts as secure. But I had chosen to support plain HTTP from another address, through an encrypted tunnel I would set up myself. In that setup, login works, then the page tries to make its first request ID, the function does not exist, and the page breaks. A throwaway browser test reproduced it: the function missing on a plain HTTP address from outside, present on localhost.
+
+The review suggested a fallback ID generator that would work everywhere. I dropped the setup instead. LGTM Studio supports HTTPS and localhost, and nothing else.
+
+A smaller one is a good example of what a careful reader finds. If a prompt sent fine but the refresh after it failed, the draft stayed in the box. The next send got a new identity, so the same instruction could reach an agent twice.
+
+## Green was not green
+
+The main check, `pnpm check`, passed: 5,209 tests in 408 files, with two skipped. The managing agent reported that as passing. It did not say that `pnpm check` does not run the browser tests.
+
+The browser suite ran separately: eight passed and two failed. Both failures were the tests' own fault. One expected an old link format. The other expected a server response from a jump inside the same page, which never makes one. But a required check that fails is failing. The reviewers did not edit those tests, or retry them until they passed.
+
+## Did the cheaper model write worse tests?
+
+Since some test writers had been on Luna, the review counted functional defects by who wrote each unit's tests. Units with tests from Sol had 19 defects across 17 units. Units with tests from Luna had 20 across 15.
+
+The review itself said this proves nothing. The two sets differ in features, size and build order, and three Luna units' tests were never frozen. I kept the numbers, and the warning with them.
+
+## What it decided
+
+HTTPS and localhost only, with no fallback.
+
+Then the fixing. The next sixteen findings by risk each got their own Codex session, and then I said to fix the rest. 80 worker sessions later, 130 records were fixed and 3 were left open. A separate check afterwards found 5,762 tests passing and the browser suite at 16 of 16. I approved the merge.
+
+Two lessons came out of the process. A scripted prompt must never answer a model-switch offer. And a run that fans out needs a cap on its total, not just its width.
+
+## Was isolation enough?
+
+Two more panels later reviewed the same tag: one on Claude, one on Grok. The raw counts were 188 findings from Codex, 794 from Claude and 179 from Grok. They are not directly comparable, since each panel filtered differently.
+
+The comparison that matters came after the fixes. Six Codex sessions checked 78 findings from the Claude and Grok panels against the fixed code. 39 were fixed, 19 partly fixed and 20 still present. After everything the Codex panel found had been repaired, a quarter of those checked findings were still there.
+
+An advisory board of three models then compared the reviews. All three agreed that no single model should hold a review seat alone. The biggest fault they named was in the process itself: letting the labels from the scoring stage decide which findings go on to be investigated.
+
+So isolation caught a lot. It found the bug in my own setup, and it refused to call a failing check green. It did not replace a second vendor. Turning the board's conclusions into the next review's design is still ahead of me.

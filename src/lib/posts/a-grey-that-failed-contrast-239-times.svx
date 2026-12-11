@@ -1,0 +1,150 @@
+---
+title: 'A grey that failed contrast 239 times'
+description: 'The first real run of a visual test on Enkra found one colour failing accessibility across the whole app. Getting the test to tell the truth took more work than finding the colour.'
+date: '2026-09-17'
+project: 'enkra'
+kind: 'build'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	const contrast = [
+		{
+			title: 'Muted grey text, 239 uses',
+			rows: [
+				{ label: 'Before, on white', value: 2.54 },
+				{ label: 'Before, on cream', value: 2.38 },
+				{ label: 'After, hardest ground', value: 4.5027 }
+			]
+		},
+		{
+			title: 'Amber warning text, 107 uses',
+			rows: [
+				{ label: 'Before, on white', value: 2.15 },
+				{ label: 'Before, on cream', value: 2.01 },
+				{ label: 'After, hardest ground', value: 4.5097 }
+			]
+		},
+		{
+			title: 'Secondary grey, already in the app',
+			rows: [
+				{ label: 'On white', value: 4.83 },
+				{ label: 'On cream', value: 4.52 }
+			]
+		}
+	];
+</script>
+
+Enkra is an iPhone app I build that locks the apps you spend in when a budget is blown. I wanted a test that drives it on the iOS simulator, takes a screenshot of each main screen, and has a model judge the pictures against a written rubric: contrast, cut-off text, overlapping elements, tap targets that are too small, and alignment.
+
+The first report it produced found one colour failing accessibility across the whole app. Getting the test to where I could believe that report was the harder job.
+
+## Five blockers before the first green run
+
+The simulator is driven by Maestro, a tool that taps and types on screen elements and takes screenshots. Signing in took five fixes. Each blocker only became visible once the one before it was fixed.
+
+- The submit button sat under the keyboard. Maestro taps by screen position, so the tap hit a key. Maestro logged the step as completed.
+- The "Save Password?" sheet from iOS only appears after a real, successful sign-in. A failing run never sees it.
+- A success screen looked like success and was not. It needed one more tap.
+- The test account had never finished the app's setup.
+- The sign-in survived a full reset. Maestro's reset wipes the app's storage, but not the iOS keychain, where the sign-in lives. So the same tests pass on a simulator that has never signed in, and fail on one that has. Nothing in the app or the test changes.
+
+Two more blockers came after sign-in. The tests swiped the tab bar the wrong way, toward the tab that was already open. And the code that collects screenshots looked only at the top folder of Maestro's output. Maestro puts each named screenshot three folders down.
+
+That last one mattered beyond this app. The screenshot list had been `{}` for every Maestro test the tool had ever run, and the run then crashed whether the tests passed or not. For three runs it looked like a side effect of failing tests. The fix made the search recursive, with a test that pins Maestro's real folder layout.
+
+Then four of four tests went green.
+
+## A judge that scored from memory
+
+In an earlier attempt, the judge could not find its rubric and scored from memory. It happened to be right, which was luck. It now gets the rubric's exact path.
+
+The judge also writes its own result file, stamped with a one-time code. Once it could not save the file, and asked the agent running the test to write it instead. The agent refused. A result written by anyone else is the forgery the code exists to prevent.
+
+## What the judge found
+
+Contrast is how far apart two colours are in brightness, written as a ratio. Black on white is 21 to 1. A colour on itself is 1 to 1. The accessibility standard most apps follow, WCAG AA, asks for at least 4.5 to 1 for normal text, and 3 to 1 for large text.
+
+The contrast check failed on all four screens. Three of the four failures were the same design token: the muted grey used for quieter text, like dates and amounts. It measured 2.54 to 1 on white and 2.38 to 1 on the app's cream background. It failed even the large-text allowance. It was used 239 times.
+
+A model's reading of pixels is a claim, so the ratios were recomputed from the colour values in the code, using the standard formula. They matched the judge's numbers.
+
+The fourth failure was the amber used for the over-budget warning, and it was worse: 2.15 to 1, across 107 uses. In an app whose whole point is telling you that you have overspent, the overspend warning was the least legible text on screen.
+
+The app already had a grey that passed. Its secondary text colour measured 4.83 to 1 on white.
+
+## A screenshot shows a symptom, never a cause
+
+Five things in the pictures looked wrong. Checked against the code, three were not defects and one was already on a known list.
+
+A safe-to-spend figure of $0 was correct, because the test account had no bank connected. A strip of empty space on the budgets screen was deliberate: it holds the icons of locked apps, and Screen Time cannot be authorised on a simulator, so it is always empty there. And one screen that looked dimmed all over had a debug menu open on top of it.
+
+## A colour that does not exist
+
+On one screen the judge sampled the text as `#B2B7BF`, at 1.84 to 1. That colour exists nowhere in the source.
+
+The guess was that it was the muted grey, seen through the menu's translucent white overlay. That guess can be tested. A white layer with opacity a, over a colour c, shows c + a × (255 − c) in each of the red, green and blue channels. Solve for a in each channel. If the guess is right, all three give nearly the same answer. They gave 0.222, 0.217 and 0.200. One colour, under one even veil. The true ratio on that screen was the same 2.38 as everywhere else.
+
+Two floating buttons sat in the corner of the tab bar: the app's own debug button and Expo's developer-tools button. They swallowed taps meant for the tabs, and Maestro reported those taps as completed. The tab bar scrolls and settles wherever its momentum leaves it, so one run would pass and the next would fail with no code change at all.
+
+## Every fix broke something else
+
+The app's debug menu has a "Hide chrome" action that hides both its button and its version badge. I pointed the agent at it. But that setting lives only in memory, and every test starts with a reset, so the tests had to tap it themselves on every run.
+
+The first tap missed. The menu row's accessibility label had an icon fused in front of the words, and Maestro matches the whole label, not part of it.
+
+So the tests got a check that the button was gone afterwards. That check then passed while everything was still on screen. Expo's own menu had opened instead, and while it is open it takes over the accessibility tree, so the app's button vanished from the tree without vanishing from the screen. The check moved to the version badge, which no menu can hide.
+
+The recovery step for Expo's menu was first written to run every time. On the normal path it tapped the app's menu a second time and closed it. All four tests failed.
+
+The way out was to remove the cause. One build setting, `toolsButton: false`, removes Expo's button from the app at the native layer. The first build reported success and changed nothing, because the build skips the step that applies that setting when the native project already exists. I only trusted it after reading the setting out of the compiled app itself. Then about 38 lines of recovery logic were deleted.
+
+When a test needs defensive machinery, first ask whether the thing it defends against can simply be removed.
+
+## A green run over a blank screen
+
+The next run was four of four green. The Transactions screenshot was blank: a tab bar on a cream background, nothing else.
+
+It passed because that test only checked that the tab bar pointed at Transactions. Nothing checked that the screen had drawn.
+
+Nothing malfunctioned. The check was simply weaker than the green tick implied. And if that run had been saved as the reference image, every correct run after it would have been flagged as a change. The suite lies in both directions at once, and no screenshot review catches it, because a blank screen looks like a deliberate empty state.
+
+The test now checks for the search field. It is there whenever the screen draws, with or without data, so it separates "drew, and empty" from "never drew". A screenshot test must check for content that only exists when the screen rendered, never for the navigation that got you there.
+
+## Dark mode hides the defect
+
+The first fully trustworthy run was a rebuilt app with no debug buttons, in dark mode. The judge returned 16 passes and 4 failures. Contrast passed on all four screens.
+
+Both readings were right. On dark backgrounds the grey is readable. But judge the app only in dark mode and its worst accessibility defect disappears. Light mode stays the main target.
+
+## The merge rule
+
+Alongside this, I merged a pull request that I believed held 7 files of fixes. It held 149, with 8,774 lines added and 1,582 removed.
+
+The working copy had branched from a feature branch carrying 8 unmerged commits, not from the development branch. That work was finished and green, so the result was probably fine. But it was not the change I had approved.
+
+Since then, the real diff size is checked before every merge. On the very next pull request it said one file, 15 lines added and 35 removed, before anyone pressed merge. A description is a claim about a change. The diff is the change.
+
+## What happened to the grey
+
+The fix waited for a decision from me. Darkening a token used 239 times changes the look of the whole app.
+
+The fix that landed separates words from drawings. Muted text went from `#9CA3AF` to `#58606D`. Bars, rings and chart lines keep the old grey under their own token, so the drawings look the same. The amber warning got its own dark text colour, `#7E5005`, while the bright amber stays on the bars.
+
+The fix also showed that my first measurement was too kind. The app's page colour is darker than its cream background, and some text sits on translucent layers over it. So the new colours were checked against the hardest backgrounds actually in use, with those layers blended in.
+
+<Bars
+	groups={contrast}
+	caption="Contrast ratio, rounded to one decimal. Normal text needs 4.5. “Before” is the original colour on white and on cream. “After” is the new text colour on the hardest background it was tested against, with translucent layers blended in. All groups share one scale."
+/>
+
+A regression test now computes those ratios from the tokens. It also checks that main text has more contrast than secondary, then subtle, then muted, in both themes. These are computed numbers, not readings off a screen.
+
+## What I took away
+
+The colour was the smallest part. It took one decision and a regression test.
+
+The rest was making the test honest. A tap that missed and reported success. A check that passed while the thing it checked was still there. A build that succeeded and changed nothing. A green run over a blank page.
+
+A visual test earns its place the first time it finds something nobody was looking for. It keeps its place only if someone reads the pictures, including the ones from runs that passed.

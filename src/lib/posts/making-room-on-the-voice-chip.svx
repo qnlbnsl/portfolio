@@ -1,0 +1,138 @@
+---
+title: 'Making room on the voice chip'
+description: 'Direction finding would not fit in the memory of the audio chip. An unreleased voice library from XMOS made room, after a test told me it cancelled nothing at all.'
+date: '2026-10-23'
+project: 'alice'
+kind: 'build'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	/** @param {string} title @param {number} before @param {number} after */
+	const pair = (title, before, after) => ({
+		title,
+		rows: [
+			{ label: 'Old library', value: before },
+			{ label: 'New library', value: after }
+		]
+	});
+	const memory = [
+		pair('Echo canceller state', 211.2, 116.7),
+		pair('Tile 0, debug build', 406.1, 387.1),
+		pair('Tile 1, debug build', 495.8, 412.9),
+		pair('Tile 1, with direction finding', 527.5, 444.6)
+	];
+</script>
+
+The room device for Alice, my voice assistant, is a Raspberry Pi with a FutureProofHomes Satellite1 board on top. The board has four microphones and an XMOS audio chip. In [the last post](/blog/four-microphones-one-voice) I found that steering the microphones toward a voice pays off in one situation: talking over the device while it speaks. That post ended with a design for cancelling the TV.
+
+All of that has to run on the chip, not on the Pi. The chip did not have room. This is how I made room, the change that was meant to do nothing and did something, and the test that told me nothing worked.
+
+## Two halves of 512 KiB
+
+The XMOS chip is split into two halves, called tiles. Each tile has 512 KiB of memory, which is 524,288 bytes, and that memory holds both the code and the data. There is nowhere else to spill into.
+
+The chip runs XMOS's voice pipeline. In order:
+
+- an echo canceller, which removes the device's own speaker from the microphones. It can, because it has a copy of what the speaker is playing;
+- an interference canceller, which uses one microphone to predict the noise in another and subtract it;
+- noise suppression and gain control, which clean up what is left and set the level;
+- a small neural model that scores how much each moment sounds like a voice. XMOS calls it VNR, for voice-to-noise ratio. Other stages use its score to decide when to learn.
+
+My plan is to build each new piece in Python on the Pi first, then port it to the chip. The first piece to move was direction finding, so the chip itself can tell where the voice is.
+
+With direction finding switched on, tile 1 needed 540,132 bytes. That is 15,844 bytes over.
+
+## The build that has to fit
+
+There was an easy way out on paper. The build I flash is a debug build. It carries an echo capture of 19,200 bytes, which records what the canceller sees, and a pool of 11,520 bytes that lets me feed recorded audio in place of the microphones. Strip both, and the overflow goes away.
+
+I ruled that both stay and both count. The debug build is the one on the device, so the debug build is the one that has to fit. A release build that fits is a number about a device I do not run.
+
+I also stopped looking at free space. A line that says how much is left tells you nothing about what to cut. I listed every component with what it takes. One item stood out: the echo canceller's working memory, 216,288 bytes.
+
+## An unreleased library
+
+XMOS has a newer voice library, lib_voice. Its development branch had merged a change that cut the echo canceller's memory by 34 percent in XMOS's own table. No release had that change in it.
+
+So I took the development branch at one commit and pinned it. It needs two more pieces that are not released either: a newer build of XMOS's maths library, and a development build of their AI tools, which the VNR model links against. I pinned those too.
+
+Pinning unreleased code is a trade. Nobody has shipped this exact combination. In return, it went straight at that one item.
+
+Two problems came up in the build itself. The old framework brought its own copy of the maths library, version 2.4.0, and only one copy can link. I now add the framework one module at a time, so its copy is left out. And the old setup had copied XMOS's example glue code into the firmware. That is gone. The canceller's size is now one line of build settings: two microphones, two speaker references, and 10 + 5 filter phases. The library generates its own configuration from that line.
+
+## A swap that was meant to change nothing
+
+The goal was the same pipeline on a smaller library, with no change in behaviour. It did not stay that way on its own.
+
+The new library quietly dropped one output from the interference canceller: the voice score on its output. The gain control used that score to decide whether someone was talking. The new gain control also takes the score as a number, where the old one took a yes-or-no flag.
+
+Nothing failed to build. The gain control would simply have started behaving differently, with no error anywhere. I rebuilt the missing score by hand, the way the old canceller made it: one run of the model on the canceller's error signal, smoothed the same way. It goes to the gain control, which cuts it at 0.5 as before.
+
+## Testing it off the chip
+
+Before flashing anything, I wanted the old and new libraries side by side on the same audio. I wrote a small harness that builds both on a PC, inside a container, and runs them over the same clips.
+
+The clips come in two kinds. Echo-only scenes: TV dialogue played through a simulated room, with nobody talking. And six takes recorded on the device during the steering test, where I talk the whole time.
+
+The score is how much echo the canceller removes once it has settled, in decibels. Its formal name is echo return loss enhancement. The harness fails if the two libraries differ by more than 1 dB. The voice model is switched off in both builds, so only the cancellers are compared.
+
+## The test said neither library worked
+
+On the first run, neither library cancelled anything for 30 seconds.
+
+That looked like a broken port. It was a broken test. I had built the simulated echo with a 48 millisecond delay, copied from recordings made on the Pi. That figure includes the time the Pi spends buffering audio before it plays it. The chip does not see that buffering. Its real delay is about 10 milliseconds.
+
+The delay matters because of how XMOS's canceller learns. It runs two filters. A short shadow filter, 75 milliseconds long, learns quickly. The main filter does not learn until the shadow filter is winning. With 48 milliseconds of delay, that did not happen in 30 seconds. At the chip's real delay, both libraries converged in seconds.
+
+48 was a real measurement. It was a measurement of a different path.
+
+## The numbers
+
+<Bars
+	groups={memory}
+	caption="Memory in KiB, with XMOS's old voice library and the new one. Each tile holds 512 KiB for code and data, and only the last old bar is over it. All groups share one scale."
+/>
+
+On three echo-only scenes, both libraries settled at 33.2 to 35.2 dB of echo removed. The worst difference between them was 0.92 dB, inside the 1 dB rule. The new library was slower on one scene: it reached 20 dB three seconds later, at 7 seconds where the old one took 4.
+
+On the six recorded takes, the two outputs differ by −3.4 to +1.5 dB. Close, not identical.
+
+The memory is the point. The echo canceller's state went from 216,288 bytes to 119,456. XMOS's table said 34 percent. With this board's settings it came out at 45. The interference canceller went from 59,960 bytes to 43,800.
+
+With direction finding on, tile 1 now uses 455,268 bytes and has 69,020 to spare.
+
+## On the chip
+
+Then I flashed it. The version reads back. Both control services on the chip answer. The LED ring draws and clears. The audio link to the Pi locks, with zero relocks. Tile 1's heap peaked at 101,080 bytes, 1,736 more than with the old library.
+
+Two things got in the way, and neither was the chip. My SSH agent had died without my noticing. And a leftover loop on the Pi never ended, because the `pgrep` inside it matched the loop itself.
+
+I first flashed it under the 9.9.0 version number my debug builds had carried, then rebuilt it as v1.2.0-alpha and flashed it again.
+
+## Keep their maths, own the top
+
+Making room was half of it. The other half was deciding what to write myself.
+
+The design from the last post needs a canceller for each beam that learns only at the right moments. A review of the plan had replaced XMOS's interference canceller with one I would write from scratch in C. I pulled that back. XMOS's low-level code does the FFTs, the filter update, the error, the normalising, the learning-rate control, leakage and reset. It is tested. I keep all of it and write only the top level: the state, saving and loading a filter, and a gate on direction.
+
+Reading their learning-rate control closely showed the one real conflict. It holds learning whenever the voice model hears speech. The voice model cannot tell TV dialogue from me. So as shipped, the canceller would stop learning exactly when the TV talks, and the TV is what it is there to learn.
+
+The fix on the table makes the hold depend on direction: freeze only when the speech comes from inside the beam. It has to show at least 3 dB in a test, or it comes out. On the way I also found a small bug upstream. Forcing learning off and then forcing it on leaves the learning rate at zero, so learning never resumes.
+
+## What it decided
+
+Direction finding fits on the chip, in the build I actually flash, with room to spare. The rule about the debug build cost me an easy answer and gave me a true one.
+
+The swap also showed me what "no behaviour change" is worth on its own. The library dropped one output and changed one input, and nothing failed. Reading what the code did is what caught it. The test that said nothing worked was the same lesson from the other side: the number in it was real, and it belonged somewhere else.
+
+## What came next
+
+The next changes spent some of that room and found more.
+
+Every FFT in this firmware is 512 points, but the maths library shipped its lookup tables for 1,024. I generated 512-point tables instead. They match, byte for byte, the part of the bigger tables that a 512-point FFT reads. That saved 8,192 bytes on each tile. The microphone code had also been compiled onto the tile that does not own the microphones, and taking it off saved 5,824 bytes there. Direction finding now builds by default.
+
+Then the echo canceller moved to all four microphones, against one speaker reference: the average of left and right, which is what the amplifier plays. Its state came out at 112,312 bytes, smaller than the two-microphone version it replaced.
+
+After that came four beams on the chip, each with its own copy of XMOS's interference canceller. It is built. The room test that will say whether it helps has not run yet.
