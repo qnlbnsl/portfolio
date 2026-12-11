@@ -78,7 +78,7 @@ export const proof = [
 		label: 'Funding',
 		figure: '$2.5M+',
 		count: { to: 2.5, decimals: 1, prefix: '$', suffix: 'M+' },
-		text: 'I wrote the grants that brought in more than $2.5 million from the NIH, and my technical work backed more than $30 million in fundraising.'
+		text: 'I co-wrote the NIH proposals that brought in more than $2.5 million, from the budget to the commercialization plan, and my technical work backed more than $30 million in fundraising.'
 	},
 	{
 		label: 'Research',

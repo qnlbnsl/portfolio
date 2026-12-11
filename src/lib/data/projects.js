@@ -49,7 +49,7 @@ export const projects = [
 			'The platform is a team effort, and the code is the company’s. Below is my part of it, at the level of my résumé; the roles and the rest are on the Experience page.'
 		],
 		figures: [
-			{ figure: '98×', label: 'faster 4K VR video, from my patent work' },
+			{ figure: '98×', label: 'faster 4K VR video, from a patent built on my idea' },
 			{ figure: '100+', label: 'viewers on one live surgery stream' },
 			{ figure: '1,200+', label: 'cloud resources, all in Terraform' },
 			{ figure: '0', label: 'incidents across two SOC 2 Type II audits' }
@@ -61,7 +61,7 @@ export const projects = [
 			'The move of every cloud system from AWS to Google Cloud, alone, in six phases, holding 99.9% uptime.',
 			'SOC 2 Type II and HIPAA, end to end: the policies, the identity stack, the device management and the audits, in 2022 and 2024.',
 			'The Medoptic V1 cart that brings the cameras into the operating room, in every contracted location.',
-			'The research behind three granted patents, and grant proposals that brought in more than $2.5M from the NIH.'
+			'The ideas behind three granted patents, and the grant proposals I co-wrote that brought in more than $2.5M from the NIH.'
 		],
 		learned: [
 			'Technology is easier to judge when you are standing in the room where it is used.',

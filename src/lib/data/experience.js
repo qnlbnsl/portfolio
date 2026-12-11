@@ -88,13 +88,13 @@ export const experience = [
 ];
 
 export const summary =
-	'For eight years I’ve been the engineering org of a medical VR startup: building the product, running the infrastructure, passing the audits, writing the grants and filing the patents, often all at once. I took the company from no cloud presence to SOC 2 certified, HIPAA compliant production on Google Cloud.';
+	'For eight years I’ve been the engineering org of a medical VR startup: building the product, running the infrastructure, passing the audits, co-writing the grant proposals, coming up with the patents, often all at once. I took the company from no cloud presence to SOC 2 certified, HIPAA compliant production on Google Cloud.';
 
 /** The numbers, before the detail. */
 export const highlights = [
-	{ figure: '$2.5M+', label: 'in NIH funding, from grants I wrote' },
+	{ figure: '$2.5M+', label: 'in NIH funding, on proposals I co-wrote' },
 	{ figure: '$30M+', label: 'raised across funding rounds, backed by my technical work' },
-	{ figure: '98×', label: 'faster 4K VR video, from my patent work' },
+	{ figure: '98×', label: 'faster 4K VR video, from a patent built on my idea' },
 	{ figure: '0', label: 'incidents across SOC 2 Type II audits, 2022 and 2024' },
 	{ figure: '99.9%', label: 'uptime through a solo AWS to Google Cloud migration' },
 	{ figure: '11 → 1', label: 'engineers, with AI agents and LGTM Studio doing the rest' }
@@ -181,13 +181,14 @@ export const areas = [
 		summary:
 			'The research program with the CTO, and the grants, patents and proposals that fund it.',
 		work: [
-			'Directed R&D for AR/VR/XR healthcare training; authored patent applications and grant proposals that secured $2.5M+ in NIH funding; my technical deliverables supported $30M+ raised across funding rounds.',
-			'Led the research behind US Patent 11,734,789, which made 4K VR video transmission and rendering 98 times faster.',
-			'Closed out an NIH Phase II SBIR ($1.6M), including the final RPPR and Federal Financial Report; now writing U.S. government contract proposals and NIH R&D grants.',
-			'Secured a 2023 NIH grant evaluating how well VR training works in rural healthcare.',
+			'Directed R&D for AR/VR/XR healthcare training; co-invented the patents and co-wrote the grant proposals that secured $2.5M+ in NIH funding; my technical deliverables supported $30M+ raised across funding rounds.',
+			'Co-inventor on three granted patents: the ideas were mine, and a colleague worked out the mathematics. One of them, US Patent 11,734,789, made 4K VR video transmission and rendering 98 times faster.',
+			'Closed out an NIH Phase II SBIR ($1.8M), including the final RPPR and Federal Financial Report; now helping write U.S. government contract proposals and NIH R&D grants.',
+			'On the 2023 NIH Phase II resubmission, on VR training in rural healthcare: rewrote the specific aims from the reviewers’ feedback, built the budget and its justification with the COO, and drafted the 12-page commercialization plan, the timeline, the recruitment and data safety plans, and the research-strategy sections on how the VR streaming works.',
+			'In the funded study a partner university ran the research and I built the metrics dashboard. It showed that VR training through Immertec was non-inferior to in-person training for medical residents learning to manage postpartum hemorrhage and shoulder dystocia.',
 			'Designed AI-assisted engineering workflows across development, testing and deployment. The engineering team peaked at eleven (five QA, three frontend, three backend); today it’s me and AI agents, with LGTM Studio covering QA, and no loss in platform output.'
 		],
-		tools: ['Grant writing (NIH SBIR)', 'Patent authoring', 'Government proposals', 'AR/VR/XR']
+		tools: ['Grant writing (NIH SBIR)', 'Patents (co-inventor)', 'Government proposals', 'AR/VR/XR']
 	}
 ];
 
@@ -275,7 +276,7 @@ export const skills = [
 	{
 		name: 'Business',
 		items:
-			'Financial modeling, grant writing (NIH SBIR), U.S. government proposals, patent authoring, fundraising support'
+			'Financial modeling, grant writing (NIH SBIR), U.S. government proposals, patents (co-inventor), fundraising support'
 	},
 	{ name: 'Spoken', items: 'English and Hindi' }
 ];
