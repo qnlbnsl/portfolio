@@ -28,6 +28,7 @@
 
 <div class="container">
 	<header class="page-head">
+		<p class="meta kicker">Contact</p>
 		<h1 class="display">Let’s talk.</h1>
 		<p class="lede">
 			A question about something I’ve made, an idea to compare notes on, or just a hello. I’d like
@@ -36,18 +37,10 @@
 	</header>
 
 	<div class="layout">
-		<aside aria-labelledby="direct-title">
-			<h2 id="direct-title">Email me</h2>
-			<a class="email" href="mailto:{site.email}">{site.email}</a>
-			<p class="elsewhere">
-				<a href={site.github} rel="me noopener">GitHub</a>
-				<a href={site.linkedin} rel="me noopener">LinkedIn</a>
-			</p>
-		</aside>
-
-		<section aria-labelledby="form-title">
-			<h2 id="form-title">Send a message</h2>
-			<p class="muted note">All three fields are required.</p>
+		<section class="form" aria-labelledby="form-title">
+			<div class="col-head">
+				<h2 id="form-title">Send a message</h2>
+			</div>
 			{#if localError || (!pending && form?.error)}
 				<p class="feedback feedback-error" role="alert">{localError || form?.error}</p>
 			{/if}
@@ -83,43 +76,45 @@
 			>
 				<fieldset disabled={pending}>
 					<legend class="sr-only">Your contact details and message</legend>
-					<div class="field">
-						<label for="contact-name">Your name</label>
-						<input
-							id="contact-name"
-							name="name"
-							type="text"
-							autocomplete="name"
-							required
-							maxlength="120"
-							bind:value={draft.name}
-							aria-invalid={form?.fieldErrors?.name ? 'true' : undefined}
-							aria-describedby={form?.fieldErrors?.name ? 'name-error' : undefined}
-						/>
-						{#if form?.fieldErrors?.name}
-							<p class="field-error" id="name-error">{form.fieldErrors.name}</p>
-						{/if}
-					</div>
-					<div class="field">
-						<label for="contact-email">Your email</label>
-						<input
-							id="contact-email"
-							name="email"
-							type="email"
-							autocomplete="email"
-							required
-							maxlength="254"
-							placeholder="you@example.com"
-							bind:value={draft.email}
-							aria-invalid={form?.fieldErrors?.email ? 'true' : undefined}
-							aria-describedby={form?.fieldErrors?.email ? 'email-error' : undefined}
-						/>
-						{#if form?.fieldErrors?.email}
-							<p class="field-error" id="email-error">{form.fieldErrors.email}</p>
-						{/if}
+					<div class="pair">
+						<div class="field">
+							<label for="contact-name">Your name</label>
+							<input
+								id="contact-name"
+								name="name"
+								type="text"
+								autocomplete="name"
+								required
+								maxlength="120"
+								bind:value={draft.name}
+								aria-invalid={form?.fieldErrors?.name ? 'true' : undefined}
+								aria-describedby={form?.fieldErrors?.name ? 'name-error' : undefined}
+							/>
+							{#if form?.fieldErrors?.name}
+								<p class="field-error" id="name-error">{form.fieldErrors.name}</p>
+							{/if}
+						</div>
+						<div class="field">
+							<label for="contact-email">Your email</label>
+							<input
+								id="contact-email"
+								name="email"
+								type="email"
+								autocomplete="email"
+								required
+								maxlength="254"
+								placeholder="you@example.com"
+								bind:value={draft.email}
+								aria-invalid={form?.fieldErrors?.email ? 'true' : undefined}
+								aria-describedby={form?.fieldErrors?.email ? 'email-error' : undefined}
+							/>
+							{#if form?.fieldErrors?.email}
+								<p class="field-error" id="email-error">{form.fieldErrors.email}</p>
+							{/if}
+						</div>
 					</div>
 					<!-- People never see this field. See src/lib/server/contact.js. -->
-					<div class="trap" aria-hidden="true">
+					<div class="trap" aria-hidden="true" data-space-waive="clipped-value">
 						<label for="contact-website">Leave this field empty</label>
 						<input
 							id="contact-website"
@@ -134,7 +129,7 @@
 						<textarea
 							id="contact-message"
 							name="message"
-							rows="6"
+							rows="4"
 							required
 							maxlength="6000"
 							bind:value={draft.message}
@@ -152,64 +147,101 @@
 				</fieldset>
 			</form>
 		</section>
+
+		<aside aria-labelledby="direct-title">
+			<div class="col-head">
+				<h2 id="direct-title">Or reach me directly</h2>
+			</div>
+			<ul class="ways">
+				<li>
+					<span class="meta">Email</span>
+					<a class="way" href="mailto:{site.email}">{site.email}</a>
+				</li>
+				<li>
+					<span class="meta">GitHub</span>
+					<a class="way" href={site.github} rel="me noopener">github.com/qnlbnsl</a>
+				</li>
+				<li>
+					<span class="meta">LinkedIn</span>
+					<a class="way" href={site.linkedin} rel="me noopener">linkedin.com/in/qnlbnsl</a>
+				</li>
+				<li>
+					<span class="meta">Résumé</span>
+					<a class="way" href="/experience">What I can do, ready to print</a>
+				</li>
+			</ul>
+		</aside>
 	</div>
 </div>
 
 <style>
 	.page-head {
-		padding-block: var(--space-7);
+		padding-block: var(--space-8) var(--space-7);
+	}
+	.kicker {
+		margin-bottom: var(--space-3);
+		color: var(--color-accent);
 	}
 	.page-head .lede {
+		max-width: 62ch;
 		margin-top: var(--space-5);
 	}
+
+	/* The form and the direct ways in sit side by side under one rule. */
 	.layout {
 		display: grid;
-		grid-template-columns: 16rem minmax(0, 36rem);
-		gap: var(--space-7) var(--space-8);
+		grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+		gap: var(--space-6) var(--space-8);
 		align-items: start;
-		padding-top: var(--space-6);
 		border-top: 1px solid var(--color-border-strong);
 	}
-	h2 {
-		margin-bottom: var(--space-3);
-		font-size: var(--text-xl);
-	}
-	.email {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--row);
-		font-weight: var(--weight-medium);
-		overflow-wrap: anywhere;
-	}
-	.email:hover {
-		color: var(--color-accent);
-	}
-	.elsewhere {
+	.col-head {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-5);
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-1) var(--space-4);
+		padding-block: var(--space-5) var(--space-4);
 	}
-	.elsewhere a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--row);
-		font-size: var(--text-sm);
+	h2 {
+		font-size: var(--text-xl);
+	}
+	.ways {
+		list-style: none;
+		border-top: 1px solid var(--color-border);
+	}
+	.ways li {
+		display: grid;
+		gap: var(--space-1);
+		padding-block: var(--space-3);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.ways .meta {
 		color: var(--color-muted);
 	}
-	.elsewhere a:hover {
-		color: var(--color-accent);
+	.way {
+		width: fit-content;
+		font-size: var(--text-md);
+		font-weight: 700;
+		text-decoration: none;
+		overflow-wrap: anywhere;
 	}
-	.note {
-		margin-bottom: var(--space-5);
-		font-size: var(--text-sm);
+	.way:hover {
+		color: var(--color-accent);
+		text-decoration: underline;
 	}
 	fieldset {
 		display: grid;
-		gap: var(--space-5);
+		gap: var(--space-4);
 		min-width: 0;
 		margin: 0;
 		padding: 0;
 		border: 0;
+	}
+	.pair {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-4);
 	}
 	.field {
 		display: grid;
@@ -225,7 +257,7 @@
 		min-height: var(--control);
 		padding: var(--space-3) var(--inset);
 		border: 1px solid var(--color-muted);
-		border-radius: var(--radius-md);
+		border-radius: var(--radius-sm);
 		background: var(--color-surface);
 	}
 	input:hover,
@@ -276,8 +308,12 @@
 		justify-self: start;
 	}
 	@media (max-width: 820px) {
-		.layout {
-			grid-template-columns: 1fr;
+		.page-head {
+			padding-block: var(--space-7) var(--space-6);
+		}
+		.layout,
+		.pair {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

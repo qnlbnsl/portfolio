@@ -12,6 +12,7 @@
 />
 
 <header class="container page-head">
+	<p class="meta kicker">Projects</p>
 	<h1 class="display">Things I’ve built, and what they taught me.</h1>
 	<p class="lede">
 		Every project here has a page: what it is, where it stands today, and the lessons I paid for.
@@ -29,6 +30,10 @@
 {/each}
 
 <style>
+	.kicker {
+		margin-bottom: var(--space-3);
+		color: var(--color-accent);
+	}
 	.page-head {
 		padding-block: var(--space-7) var(--space-8);
 	}

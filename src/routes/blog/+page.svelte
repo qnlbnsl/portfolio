@@ -30,6 +30,7 @@
 />
 
 <header class="container page-head">
+	<p class="meta kicker">Blog</p>
 	<h1 class="display">Builds and guides.</h1>
 	<p class="lede">A few things I built, and how to do them yourself.</p>
 </header>
@@ -60,6 +61,10 @@
 {/if}
 
 <style>
+	.kicker {
+		margin-bottom: var(--space-3);
+		color: var(--color-accent);
+	}
 	.page-head {
 		padding-block: var(--space-7) var(--space-8);
 	}
