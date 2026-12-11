@@ -1,0 +1,118 @@
+<script>
+	import Icon from '$lib/components/Icon.svelte';
+	import PostList from '$lib/components/PostList.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+
+	/** @type {{data: import('./$types').PageData}} */
+	let { data } = $props();
+
+	let groups = $derived(
+		[
+			{
+				id: 'builds',
+				title: 'Builds',
+				intro: 'Things I made, and what happened when I switched them on.',
+				posts: data.builds
+			},
+			{
+				id: 'guides',
+				title: 'Guides',
+				intro: 'How to do something, step by step, written after doing it.',
+				posts: data.guides
+			}
+		].filter((group) => group.posts.length)
+	);
+</script>
+
+<Seo
+	title="Blog"
+	description="A few things Kunal Bansal built, and step-by-step guides for doing them yourself."
+/>
+
+<header class="container page-head">
+	<p class="meta kicker">Blog</p>
+	<h1 class="display">Builds and guides.</h1>
+	<p class="lede">A few things I built, and how to do them yourself.</p>
+</header>
+
+{#each groups as group (group.id)}
+	<section class="container group" aria-labelledby="group-{group.id}">
+		<div class="group-head">
+			<h2 id="group-{group.id}">{group.title}</h2>
+			<p class="muted">{group.intro}</p>
+		</div>
+		<PostList posts={group.posts} tag="project" />
+	</section>
+{/each}
+
+{#if data.earlier.length}
+	<section class="container earlier" aria-label="Earlier writing">
+		<details>
+			<summary>
+				<Icon name="chevron-right" size={20} />
+				<span>Earlier writing ({data.earlier.length})</span>
+			</summary>
+			<p class="muted">
+				Project write-ups from before this blog existed. They are kept so old links still work.
+			</p>
+			<PostList posts={data.earlier} tag="project" />
+		</details>
+	</section>
+{/if}
+
+<style>
+	.kicker {
+		margin-bottom: var(--space-3);
+		color: var(--color-accent);
+	}
+	.page-head {
+		padding-block: var(--space-7) var(--space-8);
+	}
+	.page-head .lede {
+		margin-top: var(--space-5);
+	}
+	.group {
+		padding-bottom: var(--space-8);
+	}
+	.group-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-2) var(--space-5);
+		margin-bottom: var(--space-4);
+	}
+	.group-head h2 {
+		font-size: var(--text-2xl);
+	}
+	.earlier {
+		border-top: 1px solid var(--color-border);
+	}
+	summary {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--control);
+		margin-block: var(--space-3);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		color: var(--color-muted);
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover {
+		color: var(--color-accent);
+	}
+	summary :global(svg) {
+		transition: transform var(--motion-fast) var(--ease);
+	}
+	details[open] summary :global(svg) {
+		transform: rotate(90deg);
+	}
+	details > p {
+		max-width: 62ch;
+		margin-bottom: var(--space-5);
+	}
+</style>

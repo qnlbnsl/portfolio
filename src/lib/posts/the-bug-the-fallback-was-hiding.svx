@@ -1,0 +1,124 @@
+---
+title: 'The bug the fallback was hiding'
+description: 'A safety net in my model proxy quietly moved background calls from a flat-rate subscription to pay-per-token, and nothing turned red. How I proved the real failure underneath, and sent the fix to the project my fork came from.'
+date: '2026-09-29'
+project: 'hermes'
+kind: 'build'
+---
+
+Hermes is a system I build where AI agents are organized like an org chart. My version of it is a fork: a copy of an original that keeps developing on its own. The original is called upstream.
+
+A fork drifts. Every so often I go through what my fork has changed and ask, for each change, whether upstream needs it too. This post is about one of those passes, the one change that did need to cross, and why nothing had flagged the bug it fixed.
+
+## The pieces
+
+Hermes's agents run on Hermes Agent, an open-source agent runtime from Nous Research. They reach language models through LiteLLM, an open-source proxy that puts many model providers behind one API.
+
+LiteLLM also does the routing. Hermes asks for a name, like `tier-1` or `gpt-5`, and LiteLLM maps it to a real model. It can also hold a fallback: if a call to one model fails, it quietly tries another.
+
+There are two ways to pay for OpenAI's models here. One is a ChatGPT subscription, at a flat rate, reached through the ChatGPT backend. LiteLLM addresses those models with names that start `chatgpt/`. The other is the regular API, billed per token. My routing prefers the subscription.
+
+Two kinds of names matter in this story:
+
+- **`tier-1` to `tier-4`** point at subscription models and have no fallback. If a call fails, it fails.
+- **`gpt-5`** also points at a subscription model, but falls back to `gpt-5-metered`, the per-token API. That fallback was a safety net, in case the subscription ever stopped answering.
+
+## Triage first
+
+The fork had 48 commits since the last time the two were in step. For each one, the question was the same: does upstream have this problem?
+
+The rule I held the triage to was to answer from upstream's actual code, not from memory of what it used to look like. That rule mattered. Two of the most likely candidates looked certain to need porting: a bug in how one database migration revoked a permission, and a path escape, where a file path can climb out of the folder it is meant to stay in. Once upstream's real code was read, both turned out to exist only in the fork.
+
+The final count:
+
+| Outcome | Commits |
+| --- | --- |
+| Triaged | 48 |
+| Needed upstream now | 1 |
+| Latent, written down for later | 1 |
+| Likely candidates, checked and not needed | 3 |
+
+The one that had to cross was a fix to LiteLLM's handling of the ChatGPT backend.
+
+## What broke
+
+A model can answer in two ways. It can send the whole answer at once, or it can stream it: a series of small events, a few words at a time, ending with a final event that says the answer is complete. Chat windows stream, so you can watch the text arrive. Background jobs usually ask for the whole answer at once. That is called a non-streaming call.
+
+The ChatGPT backend always streams. LiteLLM knows this. It always asks the backend for a stream, and when its caller wanted a non-streaming answer, it reads the whole stream itself and keeps only the last event, `response.completed`. Normally that last event carries the full answer in a list called `output`.
+
+Since about 25 September, that list had been arriving empty. The real message was still in the stream, in earlier events of type `response.output_item.done`. LiteLLM threw those away and kept only the empty final one.
+
+So every non-streaming `chatgpt/*` call failed, with this error:
+
+```
+Unknown items in responses API response: []
+```
+
+The empty brackets at the end are the missing answer.
+
+## Why nothing turned red
+
+A streaming caller reads the small events as they arrive and never needs the final list. The conversations people have with Hermes's agents stream. They were fine. The part of the system anyone looks at was working.
+
+The calls that do not stream are background ones. Hermes Agent makes them through a helper that asks for whole answers by default:
+
+- the **title generator**, which names a conversation;
+- the **approval classifier**, which decides whether an action needs a person to approve it;
+- **compaction**, which summarizes a long conversation so it still fits in what the model can read at once.
+
+On a `tier-*` name, these calls failed outright. On `gpt-5`, they failed, and then the fallback answered from `gpt-5-metered`. The caller got its title or its summary. Nothing logged an error that anyone would see. The subscription went unused for that work, and the spending moved to the per-token API. The only trace was in the proxy's spend log, as metered calls where there should have been none.
+
+The fallback was built as a safety net. It became the thing hiding the failure.
+
+## Proving it on the real thing
+
+I did not want to argue from a copy. I wanted proof on the real backend, inside the proxy that was actually running.
+
+The patch made that cheap. It replaces one LiteLLM method, the one that drains a stream for a non-streaming caller, and the async twin of that method. But it keeps the vendor's originals reachable under a second name, starting `_unpatched_…`. So inside the one live process, both versions could be called on the same model, one after the other. No restart, and no second container.
+
+The model was `chatgpt/gpt-5.6-luna`, called without streaming:
+
+| Version | Normal call | Async call |
+| --- | --- | --- |
+| Vendor's original | Failed | Failed |
+| Patched | Answered | Answered |
+
+Both original failures carried the same message, `Unknown items in responses API response: []`. The patched version went two for two.
+
+## The fix, and where it lives
+
+The first option was to wait for LiteLLM. I checked the newest LiteLLM image at the time. It had the same bug. LiteLLM even has its own recovery step for missing output, but it reads a field that is empty on this exact path, so it recovers nothing.
+
+So the fix went in without building a new image. Python has a small hook for this. When it starts, it imports a module named `sitecustomize` if it finds one on its search path. The proxy's container already had the right folder on that path for another reason. The patch is mounted there under that name, and Python loads it before the proxy starts.
+
+The patch does one thing. While the stream is drained, it keeps every `response.output_item.done` event. At the end, if the final event's `output` is empty, it fills it from those. If the final event already has output, it touches nothing. Each time it rebuilds an answer, it logs a warning saying so.
+
+It also had to fail well. If a future LiteLLM moves the method the patch replaces, the patch cannot apply. In that case it logs "FAILED to apply" at error level and lets the proxy start with the vendor's behavior. A patch that takes the whole proxy down is worse than the bug it fixes.
+
+## A test the fallback cannot fool
+
+The last piece was a smoke test: a quick check that the basics answer at all. It calls each of `tier-1` to `tier-4`, once without streaming and once with, and requires real text back from each. That is eight calls. It passed 8 of 8.
+
+It deliberately does not call `gpt-5`. The fallback would answer a broken subscription call, and the test would pass. A check that goes through a fallback is testing the fallback.
+
+## Sending it upstream
+
+Upstream pinned the same LiteLLM image and used the same `chatgpt/*` routing. So it had the same bug, and the same fallback hiding it.
+
+I did not copy the fork's commit across as it was. A fork's commit sits on top of the fork's other changes, and those do not exist upstream. The fix was cut again from upstream's own main branch, with the smoke test pointed at upstream's own model names. The pull request came to 5 files, 316 lines added and 1 removed: the patch, its mount in the container setup, the smoke test, a command to run it, and a write-up in the project's list of gotchas, so the next person who updates LiteLLM knows to run the test.
+
+## What it decided
+
+**Test below the safety net.** A fallback that works perfectly also hides perfectly. Any health check has to reach the thing that might break, with the fallback out of the way.
+
+**Read the other side's code before porting.** Three likely candidates did not need to cross. Assuming they did would have sent upstream fixes for bugs it never had.
+
+**A vendor patch should be small, reversible and loud.** This one changes behavior only when the answer is empty, keeps the original reachable, and logs every time it acts or fails to load.
+
+## What came next
+
+The same idea got pushed further. When the model names were later cleaned up, the smoke test started calling every model with fallbacks switched off, so even a name that has a fallback can be checked honestly.
+
+And the patch turned out to have a second silent gap to close. Non-streaming subscription calls were booking no cost at all. The inner call went out without being marked as a stream, while the backend always streams, so LiteLLM logged a success before it had read anything, and recorded no spend. The patch now marks those inner calls, and only those, as streams. Their cost is logged when the stream finishes, the same way a streaming call's is.
+
+Both were the same kind of bug as the first. Something reported "fine" because it never looked at the part that was broken.

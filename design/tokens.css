@@ -1,0 +1,157 @@
+/*
+ * The design contract's values. Every colour, size, radius and duration the
+ * application uses comes from this file. See design/DESIGN.md.
+ */
+
+@font-face {
+	font-family: Overpass;
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('/fonts/overpass-100-900.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-weight: 400 500;
+	font-display: swap;
+	src: url('/fonts/jetbrains-mono-400-500.woff2') format('woff2');
+}
+
+:root {
+	color-scheme: light;
+
+	/* Colour: slate ink on a grey ground, with one red for buttons, rules and
+	   links. The owner chose this look on 2026-11-29. */
+	--color-bg: #e9ebee;
+	--color-surface: #f7f8f9;
+	--color-wash: #dadde2;
+	--color-text: #1b2230;
+	--color-muted: #4a5262;
+	--color-border: #c6cad1;
+	--color-border-strong: #b82214;
+	--color-primary: #b82214;
+	--color-primary-contrast: #ffffff;
+	--color-accent: #b82214;
+	--color-focus: #b82214;
+	--color-success: #1b6b45;
+	--color-warn: #7d5200;
+	--color-error: #a3261e;
+	--color-code-bg: #1b2230;
+	--color-code-ink: #eef0f3;
+
+	/* The slate section: one inverted surface per page. */
+	--color-panel: #2f3b52;
+	--color-panel-raised: #3d4a64;
+	--color-panel-border: #5b6984;
+	--color-on-panel: #f7f8f9;
+	--color-panel-muted: #c9d0dc;
+	--color-panel-accent: #ffb3a8;
+
+	/* Type. */
+	--font-display: Overpass, 'Segoe UI', system-ui, sans-serif;
+	--font-body: Overpass, 'Segoe UI', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, monospace;
+
+	--text-xs: 0.875rem;
+	--text-sm: 0.9375rem;
+	--text-md: 1.0625rem;
+	--text-read: 1.125rem;
+	--text-lg: 1.25rem;
+	--text-xl: 1.5rem;
+	--text-2xl: clamp(1.5rem, 1.25rem + 0.7vw, 1.75rem);
+	--text-3xl: clamp(1.75rem, 1.3rem + 1.4vw, 2.375rem);
+	--text-4xl: clamp(2.25rem, 1.3rem + 3vw, 3.5rem);
+	--text-hero: clamp(2.5rem, 1rem + 4.4vw, 4.5rem);
+
+	--weight-body: 400;
+	--weight-medium: 500;
+	--weight-display: 800;
+	--leading-tight: 1.08;
+	--leading-heading: 1.18;
+	--leading-body: 1.65;
+	--tracking-display: -0.03em;
+	--tracking-heading: -0.02em;
+	--measure: 66ch;
+
+	/* Space. */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--space-7: 3rem;
+	--space-8: 4rem;
+	--space-9: 6rem;
+	--section-y: clamp(3.5rem, 2rem + 5vw, 6rem);
+	--page-gutter: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+	--page-width: 1200px;
+
+	/* Density: Comfortable. A site read now and then, on a desk or a phone. */
+	--row: 44px;
+	--control: 48px;
+	--inset: 16px;
+	--gap-group: 32px;
+
+	--radius-sm: 10px;
+	--radius-md: 22px;
+	--radius-lg: 36px;
+	--radius-pill: 999px;
+
+	--shadow-1: 0 2px 10px #1b22300f;
+	--shadow-2: 0 18px 50px #1b22301f;
+
+	--motion-fast: 160ms;
+	--motion-slow: 320ms;
+	--motion-enter: 640ms;
+	--ease: cubic-bezier(0.22, 0.7, 0.35, 1);
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	/* Layered slate, not black: each surface is one step lighter. */
+	--color-bg: #171c26;
+	--color-surface: #1f2633;
+	--color-wash: #283041;
+	--color-text: #e8ebf0;
+	--color-muted: #a8b0bf;
+	--color-border: #353f52;
+	--color-border-strong: #ff7461;
+	--color-primary: #ff7461;
+	--color-primary-contrast: #171c26;
+	--color-accent: #ff7461;
+	--color-focus: #ff7461;
+	--color-success: #86d1a4;
+	--color-warn: #e6c176;
+	--color-error: #ff9c94;
+	--color-code-bg: #10141c;
+	--color-code-ink: #e8ebf0;
+	--color-panel: #2f3b52;
+	--color-panel-raised: #3d4a64;
+	--color-panel-border: #5b6984;
+	--shadow-1: 0 2px 10px #00000040;
+	--shadow-2: 0 18px 50px #00000066;
+}
+
+/* Paper: the Experience page prints as a résumé, in black on white. */
+@media print {
+	:root,
+	:root[data-theme='dark'] {
+		color-scheme: light;
+		--color-bg: #ffffff;
+		--color-surface: #ffffff;
+		--color-wash: #f3f3f3;
+		--color-text: #111111;
+		--color-muted: #444444;
+		--color-border: #cccccc;
+		--color-border-strong: #111111;
+		--color-primary: #111111;
+		--color-primary-contrast: #ffffff;
+		--color-accent: #111111;
+		--color-focus: #111111;
+		--color-success: #1b6b45;
+		--color-warn: #7d5200;
+		--color-error: #a3261e;
+	}
+}

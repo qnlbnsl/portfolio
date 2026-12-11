@@ -1,0 +1,147 @@
+---
+title: 'An hour-long test suite running at three percent CPU'
+description: 'The test suite for Hermes took an hour per run while the processor sat almost idle. The time was going to the disk, about forty empty tables at a time.'
+date: '2026-09-11'
+project: 'hermes'
+kind: 'build'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	/** @param {string} title @param {[string, number][]} rows */
+	const group = (title, rows) => ({
+		title,
+		rows: rows.map(([label, value]) => ({ label, value }))
+	});
+	const runs = [
+		group('Eight workers, before the fix', [
+			['Run 2', 37.7],
+			['Run 3', 39.22],
+			['Run 4, leaked', 67.81],
+			['Run 5, leaked', 68.67]
+		]),
+		group('Eight workers, after the fix', [
+			['Run 1', 46.7],
+			['Run 2', 38.34],
+			['Run 3', 38.13]
+		])
+	];
+</script>
+
+Hermes is a system I build where AI agents are organized like an org chart. Its core service, which the project calls the kernel, holds the database and the rules about who may do what. The kernel has a test suite. When this story starts, it had 1,504 tests.
+
+A full run took an hour.
+
+An hour per run means nobody runs it. You run the three tests next to the thing you changed, and you hope. Forty seconds means it runs on every change. That is the whole difference between a test suite and a test suite you actually have.
+
+This is where the hour went, and the two problems that only showed up once it was fast.
+
+## The obvious guess was wrong
+
+A slow test suite looks like a shortage of computing power, and the usual fix is more cores.
+
+The numbers said otherwise. The test runner, pytest, was using 3% of one core. The server had 16 cores, and they were idle. A program that is short of computing power runs its processor flat out. This one was waiting.
+
+When a program waits, the next question is what it is waiting for. Two places answer that.
+
+The first is Postgres itself. It keeps a live list of every connection and what each one is doing, in a view called `pg_stat_activity`. Its `wait_event` column names what a stuck connection is blocked on. The test connections were blocked on `WALSync` and `DataFileImmediateSync`. Both are waits for the disk.
+
+The second is Linux. It reports how much time processes spend stalled on reading and writing, under `/proc/pressure/io`. It agreed.
+
+The suite was not short of processors. It was short of disk.
+
+## Why a test suite would hammer a disk
+
+Every kernel test that touches the database starts from a clean one. A shared setup step, which pytest calls a fixture, empties about 40 tables before each test and again after it. It does that with TRUNCATE, the SQL command that empties a table in one go.
+
+TRUNCATE does not delete rows one at a time. It gives the table a brand new, empty file and throws the old one away. In Postgres, the file behind a table is called a relfilenode.
+
+The catch is that a new file has to be made durable. Postgres keeps a write-ahead log: a journal of every change, written first, so that after a crash it can replay what happened. Durable means forcing the journal and the new files all the way onto the disk. That forcing is a system call named fsync. It does not return until the disk says the data is safe.
+
+So every test paid for about 40 tables swapped out twice, each swap ending in a forced write. And that cost is per table, not per row. Forty empty tables cost the same as forty full ones. Most of those tables were empty most of the time, so nearly all of that work protected nothing.
+
+Two more things made it worse. The tests ran against the live database server, which runs with fsync on, as a real database must. And that server sits on a virtual disk inside a QEMU virtual machine, where a forced write is not cheap.
+
+Two full runs were going at once, doubling the contention. I had both stopped. The one further along had reached 56%.
+
+## What a test database does not need
+
+A production database has to survive a power cut. A test database has to survive one test. Nobody will ever replay a test database from its journal. The durability the live server pays for is pure waste in a test.
+
+That pointed straight at the fix. The tests got their own Postgres server, in its own container, with its data held in memory and its safety switched off:
+
+- **tmpfs** for the data folder. That is a filesystem that lives in RAM, so a "disk write" is a memory copy.
+- **fsync off**, so nothing waits for the disk.
+- **synchronous_commit off**, so a commit does not wait for its journal entry to be written.
+- **full_page_writes off**, so the journal stops storing whole copies of pages, which only matter for crash recovery.
+
+Three decisions shaped that server.
+
+**Same Postgres as live.** It uses the same image as the live server, Postgres 16 with the pgvector extension. A faster database that is a different database would be testing something else.
+
+**Not part of the system.** It is a standalone container, started on demand and safe to delete at any moment. It is a test tool, not a service.
+
+**Fast by default.** Only one test harness genuinely needs the live server, and it opts in.
+
+## Then use the cores
+
+With the disk out of the way, the 16 idle cores became useful.
+
+pytest-xdist is a pytest plugin that splits one run across several worker processes. I set it to eight workers.
+
+Parallel tests that share one database step on each other, so each worker gets its own copy. The test script builds one database with every migration applied, then clones it eight times using Postgres's template feature, `createdb -T`. A clone copies the finished database instead of replaying every migration eight times.
+
+One detail was easy to get wrong. The natural place to point a worker at its copy is the fixture that hands out database connections. But about a dozen tests read the database address straight from the `DATABASE_URL` environment variable and never touch that fixture. So each worker rewrites the environment variable itself, as soon as the test configuration loads, before any kernel code reads its settings. A fixture would have missed those dozen tests.
+
+## The result
+
+| | Before | After |
+| --- | --- | --- |
+| Database | Live server, fsync on | In-memory server, durability off |
+| Workers | 1 | 8, one database copy each |
+| Time | About an hour, projected | 38 seconds for the tests, 64 including the image rebuild |
+| Outcome | Stopped at 56% | 1,504 passed, 23 skipped, 0 failed |
+
+There was a third item on the list: make the fixture itself cheaper. It could skip the clean-up after each test, since the next test cleans before it starts, and use DELETE instead of TRUNCATE for tables that are usually empty. I asked for that to be explained, not built. With fsync off, it had become a small win.
+
+## Fast exposed a hang
+
+Eight workers brought a new failure. Some runs reached 96% and stopped. Not failed. Stopped. Old test containers sat on the server for hours with idle workers. Runs with a single worker always finished.
+
+It reproduced on the first try. Seven workers had finished. One was idle, waiting for an event that would never come. The first theory, an orphaned child process holding a pipe open, was out: there was no orphan.
+
+The next step was to look inside the stuck process. py-spy is a tool that prints what a running Python program is doing right now, without stopping it. It showed the worker in the teardown of the connection pool, the shared set of database connections that lives for the whole run. The pool's `close()` call, in the asyncpg library, was waiting forever.
+
+asyncpg had actually said so, 60 seconds in: "Pool.close() is taking over 60 seconds to complete. Check if you have any unreleased connections left." It said it into the worker's captured error output, which nothing ever displays.
+
+Instrumenting the pool found the test that leaked. It checks that one part of the system survives losing its database connection, by killing that connection on purpose. When the kill raced the worker's next query, the connection died in the middle of an operation. The test failed, and the connection was left neither returned to the pool nor closable. Closing it means waiting for a goodbye from a database process that no longer exists.
+
+It depended on timing. Of five eight-worker runs, three were clean at about 38 seconds. Two leaked.
+
+The fix came in two parts. The test was rewritten to match the newer behavior, where the system picks up a fresh connection after losing one. And the pool fixture changed for good. It now records which test last used each connection, closes the pool with a 30-second limit, and on timeout tears it down and fails with a message naming the test. A leak became a named failure in 30 seconds instead of an idle container for hours.
+
+<Bars
+	groups={runs}
+	caption="Seconds per full run with eight workers. The two leaked runs carry the test that killed its own connection. After the fix, three runs back to back, each on a fresh database, with 1,551 tests passing every time. All runs share one scale."
+/>
+
+## Memory is not free either
+
+Nothing deleted a finished run's databases. Each run leaves nine behind: the template and its eight copies. Once, a run produced 1,615 errors that were nothing but the in-memory disk running out of room for new files. Later, one test server had collected 316 leftover databases, 5.5 GB, 82% of its 8 GB RAM disk. The database's checkpointer, the background process that flushes changes, was killed for lack of memory in the middle of a run, and 800 tests errored with "the database system is not yet accepting connections".
+
+Now every new run first drops any other test database older than six hours that has no open connection, on the test server only and never on the live one. That took the server from 316 databases to 9, and the RAM disk from 82% full to 15%.
+
+The same habit of looking found one more. A group of tests built files under the container's `/tmp` and asked the filesystem for file flags. Docker's default storage layer refuses that request. Those tests had been failing as "environmental", 99 of them. With `/tmp` moved onto a RAM disk too, the full suite came back 2,703 passed and 0 failed.
+
+## What it decided
+
+**A slow suite on an idle machine is waiting, not underpowered.** Before adding cores, ask what it is waiting on. I wrote that into the instructions that every agent working on the repository reads, in a section about probes that lie. The CPU number lied here: 3% looks like plenty of room.
+
+**A test database is a different job from a production database.** It needs the same schema and the same version. It does not need to survive a crash.
+
+**Every wait needs a limit, and every limit needs a name.** The disk wait and the connection wait both looked like nothing happening, and the one warning went where nobody reads. The fix for both was to make the wait visible.
+
+## What comes next
+
+The suite has since grown past 3,300 tests, and the fixture still empties its tables before and after every one. With the disk out of the picture that costs little, so the cheaper fixture stays on the list rather than at the top of it.

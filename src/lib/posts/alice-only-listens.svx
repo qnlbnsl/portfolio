@@ -1,0 +1,45 @@
+---
+title: 'A voice assistant that only listens'
+description: 'My 2023 voice assistant stalled on three problems. All three belong to the reply. The new design removes the reply.'
+date: '2026-09-01'
+project: 'alice'
+kind: 'build'
+---
+
+In 2023 I built ALICE, a local voice assistant. It stalled on the three problems every talking assistant hits:
+
+- Has he stopped speaking?
+- Is he talking to me, or to his friend?
+- Which device should answer?
+
+Every one of them is a problem with replying. So the new version does not reply.
+
+## What removing the reply does
+
+Two microphones hearing the same sentence used to be an arbitration problem: which box answers? Without an answer it becomes a duplicate to remove, which is easy.
+
+## How it works
+
+Microphone arrays around the house detect speech and send audio to a GPU for transcription and speaker labeling. Raw text lands in a database immediately. Every six hours a cheap model cleans it up and makes it searchable. My agents get one tool that asks what was said.
+
+Transcription is cheap and constant. Making text searchable is expensive and occasional. Keeping them apart means the raw record never waits on the costly step.
+
+The reply comes back later, behind a wake word, once listening is boring.
+
+## Fitting it on one graphics card
+
+The plan depends on one graphics card that already has two jobs: a media server, and a text-to-speech service that keeps its model loaded. At idle the card had 3,205 of 8,192 MB in use, all of it the speech model.
+
+I expected memory to be the interesting constraint. It was arithmetic.
+
+The speech model I wanted has "3B" in its name. The 3B is only the language backbone. The audio adapter adds roughly 2.2 billion more parameters that nobody puts in the filename. The real model wants about 13 GB at half precision. The card has 8.
+
+Transcription and speaker labeling together need about 5.5 to 7 GB, which fits once the speech service moves out.
+
+## The question still open
+
+Do I keep the raw audio?
+
+Speaker labeling runs on audio, not on text. If the audio is discarded after transcription, the labels are frozen at whatever the live pass produced. Kept at a low bitrate it costs about 10 MB an hour, or 15 GB a year for each device.
+
+That is a storage question and a privacy question, and the second one decides it.

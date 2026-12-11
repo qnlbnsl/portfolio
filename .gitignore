@@ -21,3 +21,31 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Owner source material and agent settings: never part of the public site.
+analysis/
+.claude/
+.codex/
+.agents/
+
+# Drafts are read by `yarn dev` only. They can hold details that are not
+# cleared for publishing, so they stay on this machine.
+src/lib/posts/drafts/
+
+# Browser automation logs.
+.playwright-mcp/
+
+# Original pictures: screenshots from `make shots` and photos dropped in by
+# hand. The resized copies in static/images/projects/ are what the site uses.
+media/
+
+# Private background from the owner. Never commit, never publish.
+/personal.md
+/autobiography.md
+
+# Working notes: the design contract, build logs and review records. They
+# name private paths and unreleased work, so they stay on this machine.
+# tokens.css is the one design file the site imports.
+/docs/
+/design/*
+!/design/tokens.css

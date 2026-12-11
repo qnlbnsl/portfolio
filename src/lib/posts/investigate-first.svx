@@ -1,0 +1,31 @@
+---
+title: 'How to make an AI investigate before it edits code'
+description: 'A small set of instructions that keeps an AI-assisted debugging session grounded in observations. Copy it, try it, and change what you need.'
+kind: 'guide'
+---
+
+<script>
+import SkillCopy from '$lib/components/SkillCopy.svelte';
+</script>
+
+A plausible explanation can turn into a code change surprisingly quickly in an AI-assisted session. This small skill creates a pause between “that might be it” and “I changed it.”
+
+## When to use it
+
+Use it when a bug report or unexpected behavior has several possible causes. It asks the assistant to make the reproduction and observations explicit before choosing a change.
+
+## The skill
+
+<SkillCopy />
+
+## Make it fit your workflow
+
+Keep the steps that make your checks more concrete. Add the commands, logs, or system boundaries relevant to your own project.
+
+If your tool supports a skill file, adapt the frontmatter to its format. You can also paste the instructions into a working session. The important part is the behavior you ask for, not the file name.
+
+## How to judge whether it helps
+
+Look at the next debugging session. Did the assistant reproduce the problem? Did it record observations that could contradict its explanation? Did the original reproduction stop failing after the change?
+
+A checklist is useful only if it changes those outcomes. Adjust or remove steps that do not help.

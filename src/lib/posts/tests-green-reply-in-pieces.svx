@@ -1,0 +1,122 @@
+---
+title: '5,762 tests passed, and the reply said P, INE, APPLE'
+description: 'Every test was green the first time I used LGTM Studio with a real agent. A one-word reply came out in three separate boxes. This is why the tests could not see it, and what I changed so they can.'
+date: '2026-11-05'
+project: 'lgtm-studio'
+kind: 'build'
+---
+
+LGTM Studio is the workspace I am building for leading a team of coding agents. A manager agent takes a goal and starts worker agents. They talk on a shared board, and I watch and steer from a web page. Each agent is driven over the Agent Client Protocol, an open standard for one program to run a coding agent and read what it does.
+
+This is about the first time I used that page with a real agent, right after a large merge with every test green. It did not work, and none of the tests had noticed.
+
+## The merge
+
+A review of the foundation had produced 133 items. I split them into units for 80 Codex agents. They fixed 130 of the 133, and the work merged as one pull request.
+
+At the merge, 5,762 tests passed, plus 16 browser tests that click through the page. Then I opened the page and tried to use it.
+
+## What I saw
+
+First, I could not send a prompt at all. Every agent the manager tried to start had failed. The page said "Stopped". It said nothing else.
+
+Once I had an agent running, I asked it for a reply. The reply came out as "P", "INE" and "APPLE", in three separate boxes.
+
+There was more. My prompt was shown twice. Every step of a shell command showed up as its own box of raw machine data. And there was no way to stop an agent from the page.
+
+My note at the time was short: "we probably just need to properly stream content." That turned out to be the right diagnosis.
+
+## What streaming means
+
+A language model does not write its reply in one go. It produces it a few characters at a time, in pieces called tokens, which are roughly parts of words. The agent sends each piece as soon as it has it, so you can watch the reply grow instead of waiting for the end. Each piece on the wire is called a chunk.
+
+So "PINEAPPLE" can arrive as three chunks: "P", "INE", "APPLE". The protocol marks each chunk with the identity of the message it belongs to, and the receiving side glues chunks with the same identity back together. My page had drawn each chunk as its own message. The question was where the identity got lost.
+
+## Where the identity was lost
+
+A reply passes through four places on its way to the screen: the agent's adapter, my runner that talks to it, the engine that records every event in a log, and the page that draws the log.
+
+Before passing text on, the runner holds a little back in a buffer and scans it for secrets, like a password or an access key. A secret can be split across two chunks, and a scanner that looks at one chunk at a time would miss it.
+
+The buffer had its own identity, used by the scanner. But the event the runner sent onward carried neither that nor the message identity the adapter had supplied. The engine received fragments with nothing saying which message they belonged to, and did the reasonable thing: it gave each one a new random identity. Three fragments got three identities, and the page drew three boxes.
+
+The identity existed at the start, and even inside the runner. It was dropped at a boundary.
+
+The repair has three parts:
+
+- The runner keeps one identity for each adapter message within a turn. If the agent pauses a message to run a tool and then carries on with it, the continuation keeps the same identity. If an adapter supplies no message identities, an unbroken run of text counts as one message.
+- The engine stores that identity with every fragment.
+- The web page and the terminal viewer both fold fragments with the same identity into one block when they draw them.
+
+The log on disk still holds each fragment as its own record. Folding happens only when something draws them.
+
+## Why 5,762 green tests could not see it
+
+Almost every test used a fake agent. A fake agent is a small program that speaks the protocol and plays back a script: send this text, ask for this permission, finish the turn. It is fast, free and gives the same answer every time. A real agent spends a real account's allowance and answers a little differently on every run. A large suite has to be built on fakes.
+
+The catch is that a fake does only what its author pictured. The issue recorded afterwards puts it plainly: the fake-agent suites did not expose the real adapter's fragmented replies, its repeated tool updates, or the way it chose which account to sign in with.
+
+So the suite was measuring whether my code agreed with my picture of an agent. Code and tests were written from the same picture. Where the picture was wrong, both were wrong the same way, and the tests stayed green. Nothing in the suite fed the page a reply in pieces and checked that it came out as one.
+
+## The rest of the list
+
+The same first real run turned up four more problems. Each became a numbered issue with a fix and a test.
+
+| What I saw | What was behind it | What changed |
+| --- | --- | --- |
+| A prompt shown twice | The first prompt is part of the agent's start event, and was drawn again when its "sent" event arrived | Each prompt is drawn once, with its states: queued, sent, accepted |
+| Each tool step in its own box, as raw data | Every tool update was drawn separately, with input and output dumped as serialized objects | Updates fold by tool call, and the command and output show as text |
+| "Stopped", with no reason | Every failed start recorded the same generic reason, and the page sorted failed agents in with idle ones | Seven fixed reason codes, a separate Stopped section, and a prompt to a failed agent repeats the reason |
+| No stop button | The page never offered stop or resume | Both, calling commands the engine already had |
+
+The repair found two causes for the failed starts. Agents given an extra Codex account were pointed at a private login folder that had never been signed in. And the model and the effort level were passed as one string, in the form `gpt-6.1-sol[high]`. The adapter took the whole thing as a model name and refused it. The model and the effort are now separate settings.
+
+## A check that uses a real agent
+
+The deeper fix was to stop relying on fakes alone for the path I actually use. I directed the agents to build a check that runs the real thing: `pnpm live-check:web`.
+
+It starts a private engine with a random password, a real Codex agent and a real browser. Then it works through ten steps and prints a pass or fail line for each. Among them:
+
+- one prompt gets one reply block;
+- a shell command asks permission, it is approved from the page, and the file it writes is really on disk;
+- after a reload, everything is still there;
+- the agent stops and resumes from the page;
+- an agent on an account with an empty login fails to start, and the page says why.
+
+It cleans up after itself and never touches an engine that is already running. It stays out of the normal test run, because every run spends real account allowance.
+
+## The check had a hole
+
+The repair went to a separate verifier, a different agent from the ones that wrote the fix, whose only job was to check it. It failed the first round with four findings.
+
+Two were bugs the repair had left in nearby code. A session that could not be reloaded could never be resumed, because the page only asked for a fresh session when none was stored. And a change in the same batch reset an agent's unread position on the board when a channel moved to it.
+
+The third was the old logs, whose fragments each had their own identity and still showed as separate blocks. I decided to leave them. They were only test threads, they were readable, and joining them would have meant guessing which fragments belonged together.
+
+The fourth finding was about the new check itself. To decide whether a reply was right, it counted the boxes that contained a short expected reply. Other boxes from the same turn did not affect the count. A turn that drew the expected box plus a few stray fragments would still have passed. The check could miss the exact bug it was written to catch.
+
+The fixed version counts the agent's message boxes before the turn. Afterwards there must be exactly one more, holding a fixed sentence of 34 words, complete. A long sentence matters: a short reply can arrive in a single chunk and prove nothing about joining.
+
+Then the check got a test of its own. A browser test builds a page with an earlier reply, the full sentence, and two stray fragments around it, and requires the check to fail. A check that cannot fail is decoration.
+
+The second round passed.
+
+## The test for the pineapple
+
+The unit test that guards the original bug covers more than the bug. "P" and "INE" load from two pages of history. "APPLE" arrives live, the connection drops, and on reconnect "APPLE" arrives again with a fragment that reads `<b>safe</b>`. The test requires one block reading "PINEAPPLE" and then that fragment as plain text, with no bold on the page. Split history, a repeated fragment and agent text pretending to be HTML, all in one case.
+
+## What it decided
+
+**A fake agent tests my code against my assumptions. Only a real agent tests the assumptions.** I need both: fakes for a fast, repeatable suite, and the live check to tell me when the picture is wrong.
+
+**Check the shape, not just the content.** "The reply text is on the page" can pass with the reply in three boxes. "Exactly one new box, holding the whole reply" cannot.
+
+**A check needs its own test.** The first version of the live check would have passed a version of the bug. A separate reviewer found that, not me.
+
+**The volume came from agents, and the judgment did not.** Eighty agents closed 130 review items. It took one person using the page to find that it did not work.
+
+## What comes next
+
+Live checks with real agents are now part of judging every unit of work before it merges. On a later batch the live check had 23 steps, and 19 of 23 was the known result each unit was read against.
+
+The habit is the part I keep. Before I believe a green suite, I use the thing it tests, with a real agent, the way I actually will.

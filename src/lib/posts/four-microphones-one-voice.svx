@@ -1,0 +1,157 @@
+---
+title: 'Does steering a microphone array help?'
+description: 'I read the same ten sentences eighteen times to find out whether steering four microphones toward a voice is worth building. It is, in exactly one situation.'
+date: '2026-10-21'
+project: 'alice'
+kind: 'build'
+featured: true
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	const methods = ['Chip output', 'One microphone', 'Simple beam', 'Adaptive beam'];
+	/** @param {string} title @param {number[]} values */
+	const group = (title, values) => ({
+		title,
+		rows: methods.map((label, index) => ({ label, value: values[index] }))
+	});
+	const results = [
+		group('Device talking over me', [40.5, 32.7, 24.7, 28.5]),
+		group('Quiet room', [3.8, 1.9, 2.7, 1.7]),
+		group('All 18 takes', [16.7, 12.5, 10.0, 11.0])
+	];
+</script>
+
+The room device for Alice, my voice assistant, is a Raspberry Pi with a voice board on top. The board has four microphones in a ring, a ring of lights, a speaker output and its own audio chip.
+
+Four microphones can be combined into a beam that favors one direction. Building that well is real work. Before doing it, I wanted to know what it buys. This is the test I ran, what went wrong before I could run it, and what the numbers said.
+
+## What a beam is
+
+Sound from one direction reaches each microphone at a slightly different time. If you delay each microphone's signal by the right amount, a voice from that direction lines up across all four and adds together. Sound from other directions does not line up, and partly cancels.
+
+That is the simple beam. Its formal name is delay-and-sum.
+
+The adaptive beam goes a step further. It keeps the chosen direction untouched and keeps adjusting how the four signals are mixed, so that everything else comes out as quiet as possible. Its formal name is minimum variance distortionless response. In theory it does better, because it reacts to where the noise actually is.
+
+Both need to know where the voice is. That part is direction finding: comparing the arrival times to estimate an angle. I wrote it with smoothing built in. The first Alice, in 2023, had a light that followed the voice, and it was very jumpy.
+
+## The board would not talk at full speed
+
+The Pi controls the audio chip over a short serial link. The stock control program runs that link at 8 MHz. On my bench, every reply at that speed was garbage.
+
+I asked the chip for its version six times at each speed:
+
+| Link speed | Clean replies out of 6 |
+| --- | --- |
+| 8 MHz | 0 |
+| 4 MHz | 0 |
+| 2 MHz | 5 |
+| 1 MHz | 6 |
+
+At 1 MHz the board captured audio bit for bit. For a while I believed the hardware was broken. The fix was one number.
+
+One more oddity came out of that capture. The board sends audio at 48,000 samples a second, with every sample repeated three times. The real rate is 16,000.
+
+## Getting the raw microphones
+
+The chip normally hands the Pi one cleaned-up channel. It has already done echo canceling and its own clean-up on it. A beam needs the four raw microphones, so I built a debug version of the chip's firmware that passes them through.
+
+The first build sent silence. By default, that debug build takes its microphone audio from the Pi, not from the microphones. Every 15 millisecond frame waited out two 50 millisecond timeouts and came back empty.
+
+The second build sent real audio, and the control program began to crash in a loop. The chip reported its version as 0.9.9. The version I had flashed was 9.9.0.
+
+The newer firmware puts one extra byte in front of every reply. The control program was written for the older format, so it read everything one byte late. It also found a "ready" flag in the place where it expected a zero meaning "all good", and rejected a healthy chip.
+
+I changed the control program to accept both formats and left the firmware alone. After that, all four microphones arrived in step, and the lights still worked. Direction finding needs both at once: the microphones to hear, and the lights to show where it thinks I am.
+
+## The test
+
+I read the same ten Harvard sentences 18 times. They are a published set that engineers use for speech tests. My ten came to 79 words.
+
+The 18 takes cover every combination of:
+
+- three conditions: a quiet room, the TV on, and the device's own speaker playing a voice over me;
+- two distances: one meter and three;
+- three directions. The recorder lit one light on the ring, and I stood facing it.
+
+Each take was then turned into five versions:
+
+- the chip's own cleaned-up output;
+- one raw microphone;
+- one microphone with echo canceling applied afterwards;
+- the simple beam, aimed by direction finding;
+- the adaptive beam, aimed the same way.
+
+## Scoring it
+
+A speech model transcribed every version, and I counted the wrong words against the script. The model was Whisper large-v3, running on a Jetson Orin Nano, a small GPU board. The 16-bit version of the model ran out of memory on the board's 7.4 GB, so it ran with 8-bit weights. It took three to four seconds for every ten seconds of audio.
+
+Before recording anything, I wrote down a rule. A method fails if any single take gets worse by two or more words out of the 79. An average can hide one bad take, and one bad take is what you notice when you live with the device.
+
+## The numbers
+
+Wrong words per hundred. Lower is better.
+
+<Bars
+	groups={results}
+	caption="Wrong words per hundred words, averaged over the takes in each group. “One microphone” has echo canceling applied afterwards. All three groups share one scale."
+/>
+
+| Condition | Chip output | One microphone | Simple beam | Adaptive beam |
+| --- | --- | --- | --- | --- |
+| Device talking over me | 40.5 | 32.7 | 24.7 | 28.5 |
+| Quiet room | 3.8 | 1.9 | 2.7 | 1.7 |
+| All 18 takes | 16.7 | 12.5 | 10.0 | 11.0 |
+
+In a quiet room, the beam adds nothing over a single microphone. The same held with the TV on.
+
+With the device talking over me, the simple beam makes 39% fewer errors than the chip's output, and 24% fewer than a single microphone. That case is interrupting the assistant in the middle of its answer. It is the one I care about most, because a voice assistant you cannot interrupt is one you stop using.
+
+## What surprised me
+
+**The chip's clean-up makes things worse in a quiet room.** One plain microphone makes half the errors of the chip's processed channel.
+
+**A raw microphone scored 156 wrong words per hundred** while the device was talking. More wrong words than there were words, because the model was faithfully writing down the device's own voice.
+
+**The simple beam beat the adaptive one** in the case that matters, 24.7 against 28.5. The adaptive beam only won in the quiet room, where nothing needed fixing.
+
+**Direction finding failed on 4 of the 18 takes.** They were at three meters and with the TV on. For those I aimed the beam at the light I had been facing.
+
+**Echo canceling after the fact was weak.** It took only 2 to 8 decibels off the device's voice. So in this test, part of what the beam did was cover for a weak echo canceler.
+
+## By my own rule, nothing passed
+
+The simple beam cut the average error by 40%. It still failed the rule I had written. One take, in the quiet room at one meter, went from 1 wrong word to 3.
+
+I kept the rule and I kept the result.
+
+## What the test cannot tell me
+
+It is one voice in one room. With six takes for each condition, I trust a gap of 16 words in a hundred. I do not trust a gap of one. Four takes were aimed by hand, which flatters both beams. And the echo canceling in the comparison was the weak kind, so a good one may close some of the gap.
+
+## What it decided
+
+Steering is worth building for one situation, and I now know which.
+
+It also changed the plan for the chip. Its built-in processing lost to a single microphone in every group, so the next version does not use it.
+
+The target I wrote down afterwards: replace the smart speakers in about five rooms, let me interrupt the assistant without the TV setting it off, and let the loudest room take the conversation.
+
+## What comes next
+
+The next problem is the TV. An echo canceler can only remove a sound it has a copy of. The device has a copy of its own voice. It has no copy of the TV.
+
+My first idea was four cancelers that turn 45 degrees every 100 milliseconds, sweeping the room. It fails. A canceler needs seconds to learn, and what it learns belongs to one direction.
+
+That failure pointed at the design I am building. The expensive part of a canceler is the engine that learns. What it has learned is small. So the device keeps a saved filter for each beam and runs only two engines:
+
+- an active one, on the beam pointed at whoever is talking;
+- a scout, which goes around the room learning how the TV leaks into each direction.
+
+Eight full cancelers would need about 352 kibibytes of memory on the chip. Two engines and 16 saved filters need about 107.
+
+My worry was a phone call. If I am on the phone, does it learn my voice as noise? The design answers that with one rule: a direction learns only while the loud sound is coming from somewhere else. It learns the path the TV's sound takes, not what the TV is saying.
+
+None of that is measured yet.

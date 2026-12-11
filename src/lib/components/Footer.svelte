@@ -1,83 +1,85 @@
 <script>
-	const currentYear = new Date().getFullYear();
+	import { site } from '$lib/site.js';
+
+	const year = new Date().getFullYear();
 </script>
 
-<footer class="bg-secondary text-secondary-content border-t-2 border-white/20 px-4 pt-12 pb-6">
-	<div
-		class="footer-content mx-auto grid max-w-screen-xl grid-cols-1 gap-8 md:grid-cols-3 md:gap-12"
-	>
-		<div class="footer-info md:col-span-1">
-			<h2 class="font-secondary mb-3 text-2xl font-semibold">Kunal Bansal</h2>
-			<p class="max-w-xs text-sm leading-relaxed opacity-80">
-				Innovating at the intersection of AR/VR, healthcare, and AI
-			</p>
+<footer class="rule-top">
+	<div class="footer-inner container">
+		<p class="footer-name">Kunal Bansal</p>
+		<div class="links">
+			<nav aria-label="Pages">
+				<a href="/experience">Experience</a>
+				<a href="/projects">Projects</a>
+				<a href="/blog">Blog</a>
+				<a href="/story">Story</a>
+				<a href="/contact">Contact</a>
+			</nav>
+			<nav aria-label="Elsewhere">
+				<a href={site.github} rel="me noopener">GitHub</a>
+				<a href={site.linkedin} rel="me noopener">LinkedIn</a>
+				<a href="mailto:{site.email}">Email</a>
+				<a href="/rss.xml">RSS feed</a>
+			</nav>
 		</div>
-
-		<div class="footer-links grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-2">
-			<div class="link-group">
-				<h3
-					class="after:bg-accent relative mb-4 text-lg font-medium after:absolute after:bottom-[-5px] after:left-0 after:h-0.5 after:w-[30px] after:content-['']"
-				>
-					Navigation
-				</h3>
-				<a
-					href="/"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>Home</a
-				>
-				<a
-					href="/projects"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>Projects & Blog</a
-				>
-				<a
-					href="/experience"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>Work Experience</a
-				>
-				<a
-					href="/contact"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>Contact</a
-				>
-			</div>
-
-			<div class="link-group">
-				<h3
-					class="after:bg-accent relative mb-4 text-lg font-medium after:absolute after:bottom-[-5px] after:left-0 after:h-0.5 after:w-[30px] after:content-['']"
-				>
-					Connect
-				</h3>
-				<a
-					href="https://github.com/qnlbnsl"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>GitHub</a
-				>
-				<a
-					href="https://linkedin.com/in/qnlbnsl"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>LinkedIn</a
-				>
-				<a
-					href="https://kunalbans.al"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="hover:text-accent mb-3 block text-sm no-underline opacity-80 transition-opacity hover:opacity-100"
-					>Website</a
-				>
-			</div>
-
-			<!-- Add more link groups if needed, adjusting grid columns -->
-		</div>
-	</div>
-
-	<div
-		class="footer-bottom border-base-300/30 mx-auto mt-1 max-w-screen-xl border-t pt-6 text-center"
-	>
-		<p class="text-xs opacity-70">&copy; {currentYear} Kunal Bansal. All rights reserved.</p>
+		<p class="meta">&copy; {year} Kunal Bansal</p>
 	</div>
 </footer>
+
+<style>
+	footer {
+		margin-top: var(--section-y);
+	}
+	/* One band: the name on the left, every link in a row on the right. */
+	.footer-inner {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: var(--space-2) var(--space-6);
+		padding-block: var(--space-6) var(--space-5);
+	}
+	.footer-name {
+		font-size: var(--text-xl);
+		font-weight: 600;
+		letter-spacing: var(--tracking-heading);
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0 var(--space-6);
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-5);
+	}
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--row);
+		font-size: var(--text-sm);
+		text-decoration: none;
+		color: var(--color-muted);
+	}
+	nav a:hover {
+		color: var(--color-accent);
+	}
+	.meta {
+		grid-column: 1 / -1;
+	}
+	@media (max-width: 820px) {
+		.footer-inner {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.links {
+			justify-content: flex-start;
+			flex-direction: column;
+		}
+	}
+	@media print {
+		footer {
+			display: none;
+		}
+	}
+</style>

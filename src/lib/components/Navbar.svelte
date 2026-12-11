@@ -1,161 +1,165 @@
 <script>
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { theme, toggleTheme } from '$lib/stores/theme';
-	import { MoonOutline, SunOutline } from 'flowbite-svelte-icons';
+	import Icon from './Icon.svelte';
 
-	let isMenuOpen = false;
-
-	function toggleMenu() {
-		isMenuOpen = !isMenuOpen;
-	}
-
-	function closeMenu() {
-		isMenuOpen = false;
-	}
+	const links = [
+		{ href: '/', label: 'Home' },
+		{ href: '/experience', label: 'Experience' },
+		{ href: '/projects', label: 'Projects' },
+		{ href: '/blog', label: 'Blog' },
+		{ href: '/story', label: 'Story' }
+	];
+	/** @param {string} href */
+	const current = (href) => {
+		const path = page.url.pathname;
+		return (href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined;
+	};
 </script>
 
-<nav
-	class="bg-base-100/95 border-base-300/50 sticky top-0 z-50 border-b shadow-sm backdrop-blur-sm transition-colors duration-300"
->
-	<div class="nav-container mx-auto flex h-16 max-w-screen-xl items-center justify-between px-4">
-		<div class="logo">
-			<a
-				href="/"
-				class="font-secondary text-base-content hover:text-accent text-xl font-bold no-underline transition-colors md:text-2xl"
-			>
-				Kunal Bansal
-			</a>
-		</div>
+<header class="site-header container">
+	<a class="brand" href="/">Kunal Bansal</a>
+	<nav aria-label="Main">
+		{#each links as link (link.href)}
+			<a class="nav-link" href={link.href} aria-current={current(link.href)}>{link.label}</a>
+		{/each}
+		<a class="nav-contact" href="/contact" aria-current={current('/contact')}>Contact</a>
+	</nav>
+	<button
+		type="button"
+		class="theme-toggle"
+		onclick={toggleTheme}
+		aria-label={$theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+	>
+		<Icon name={$theme === 'dark' ? 'sun' : 'moon'} size={20} />
+	</button>
+</header>
 
-		<!-- Right side container for mobile controls and desktop links -->
-		<div class="flex items-center gap-2">
-			<!-- Mobile controls: Theme Toggle + Hamburger -->
-			<div class="flex items-center md:hidden">
-				<!-- Theme Toggle Button (Mobile) -->
-				<button
-					class="theme-toggle btn btn-ghost btn-circle"
-					on:click={() => {
-						toggleTheme();
-						// No need to close menu here as it's outside the menu
-					}}
-					aria-label="Toggle theme"
-				>
-					{#if $theme === 'dark'}
-						<!-- Sun Icon -->
-						<SunOutline class="h-5 w-5" />
-					{:else}
-						<!-- Moon Icon -->
-						<MoonOutline class="h-5 w-5" />
-					{/if}
-				</button>
-
-				<!-- Hamburger Menu Toggle - Mobile -->
-				<button
-					class="menu-toggle btn btn-ghost btn-square"
-					on:click={toggleMenu}
-					aria-label="Toggle menu"
-				>
-					{#if isMenuOpen}
-						<!-- X Icon -->
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							class="h-6 w-6"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke="currentColor"
-							stroke-width="2"
-						>
-							<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-						</svg>
-					{:else}
-						<!-- Menu Icon -->
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							class="h-6 w-6"
-							fill="none"
-							viewBox="0 0 24 24"
-							stroke="currentColor"
-							stroke-width="2"
-						>
-							<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-						</svg>
-					{/if}
-				</button>
-			</div>
-
-			<!-- Navigation Links & Theme Toggle (Desktop) -->
-			<div
-				class="nav-links bg-base-100/95 md:gap-auto border-base-300/50 absolute top-16 right-0 left-0
-                 z-40 flex flex-col items-center gap-6 border-b py-8 backdrop-blur-sm
-                 transition-opacity duration-300 ease-in-out md:pointer-events-auto
-                 md:static md:z-auto md:flex md:flex-row
-                 md:items-center md:gap-8 md:border-none md:bg-transparent md:py-0 md:opacity-100 md:backdrop-blur-none {isMenuOpen
-					? 'opacity-100'
-					: 'pointer-events-none hidden opacity-0'}"
-			>
-				<a
-					href="/"
-					data-active={$page.url.pathname === '/'}
-					on:click={closeMenu}
-					class="nav-link text-base-content hover:text-accent data-[active=true]:text-accent after:bg-accent relative
-                   font-medium no-underline
-                   transition-colors after:absolute after:bottom-[-4px] after:left-0 after:h-0.5 after:w-0 after:transition-all after:duration-300 after:content-['']
-                   hover:after:w-full data-[active=true]:after:w-full"
-				>
-					Home
-				</a>
-				<a
-					href="/projects"
-					data-active={$page.url.pathname.startsWith('/projects')}
-					on:click={closeMenu}
-					class="nav-link text-base-content hover:text-accent data-[active=true]:text-accent after:bg-accent relative
-                   font-medium no-underline
-                   transition-colors after:absolute after:bottom-[-4px] after:left-0 after:h-0.5 after:w-0 after:transition-all after:duration-300 after:content-['']
-                   hover:after:w-full data-[active=true]:after:w-full"
-				>
-					Projects & Blog
-				</a>
-				<a
-					href="/experience"
-					data-active={$page.url.pathname.startsWith('/experience')}
-					on:click={closeMenu}
-					class="nav-link text-base-content hover:text-accent data-[active=true]:text-accent after:bg-accent relative
-                   font-medium no-underline
-                   transition-colors after:absolute after:bottom-[-4px] after:left-0 after:h-0.5 after:w-0 after:transition-all after:duration-300 after:content-['']
-                   hover:after:w-full data-[active=true]:after:w-full"
-				>
-					Work Experience
-				</a>
-				<a
-					href="/contact"
-					data-active={$page.url.pathname.startsWith('/contact')}
-					on:click={closeMenu}
-					class="nav-link text-base-content hover:text-accent data-[active=true]:text-accent after:bg-accent relative
-                   font-medium no-underline
-                   transition-colors after:absolute after:bottom-[-4px] after:left-0 after:h-0.5 after:w-0 after:transition-all after:duration-300 after:content-['']
-                   hover:after:w-full data-[active=true]:after:w-full"
-				>
-					Contact
-				</a>
-
-				<!-- Theme Toggle Button (Desktop) -->
-				<button
-					class="theme-toggle btn btn-ghost btn-circle hidden md:inline-flex"
-					on:click={() => {
-						toggleTheme();
-						closeMenu(); // Keep closeMenu here for desktop dropdown if ever implemented differently
-					}}
-					aria-label="Toggle theme"
-				>
-					{#if $theme === 'dark'}
-						<!-- Sun Icon -->
-						<SunOutline class="h-5 w-5" />
-					{:else}
-						<!-- Moon Icon -->
-						<MoonOutline class="h-5 w-5" />
-					{/if}
-				</button>
-			</div>
-		</div>
-	</div>
-</nav>
+<style>
+	.site-header {
+		display: flex;
+		align-items: center;
+		gap: var(--space-5);
+		min-height: 88px;
+	}
+	.brand {
+		margin-right: auto;
+		font-size: var(--text-lg);
+		font-weight: 600;
+		letter-spacing: var(--tracking-heading);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		gap: var(--space-5);
+	}
+	.nav-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--row);
+		font-size: var(--text-sm);
+		text-decoration: none;
+		color: var(--color-muted);
+	}
+	.nav-link:hover,
+	.nav-link[aria-current='page'] {
+		color: var(--color-text);
+	}
+	.nav-link[aria-current='page'] {
+		text-decoration: underline;
+		text-decoration-color: var(--color-accent);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.5em;
+	}
+	.nav-contact {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--row);
+		padding: 0 var(--space-4);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-pill);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+		text-decoration: none;
+	}
+	.nav-contact:hover,
+	.nav-contact[aria-current='page'] {
+		color: var(--color-primary-contrast);
+		background: var(--color-primary);
+	}
+	.theme-toggle {
+		display: none;
+		place-items: center;
+		width: var(--row);
+		height: var(--row);
+		margin-left: calc(-1 * var(--space-3));
+		border: 0;
+		border-radius: var(--radius-pill);
+		color: var(--color-muted);
+		background: transparent;
+	}
+	:global(html[data-js='true']) .theme-toggle {
+		display: grid;
+	}
+	.theme-toggle:hover {
+		color: var(--color-text);
+		background: var(--color-wash);
+	}
+	@media (max-width: 820px) {
+		.site-header {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			gap: 0;
+			padding-top: var(--space-3);
+		}
+		.theme-toggle {
+			grid-column: 2;
+			grid-row: 1;
+			margin-left: 0;
+		}
+		/* Six tabs fit one row on a 360px phone. Narrower than that, they wrap. */
+		nav {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			flex-wrap: wrap;
+			justify-content: space-between;
+			gap: 0 var(--space-2);
+			border-bottom: 1px solid var(--color-border);
+		}
+		.nav-link,
+		.nav-contact {
+			font-size: var(--text-xs);
+		}
+		.nav-contact {
+			padding: 0;
+			border: 0;
+			border-radius: 0;
+			font-weight: var(--weight-body);
+			color: var(--color-muted);
+		}
+		.nav-contact:hover,
+		.nav-contact[aria-current='page'] {
+			color: var(--color-text);
+			background: transparent;
+		}
+		.nav-contact[aria-current='page'] {
+			text-decoration: underline;
+			text-decoration-color: var(--color-accent);
+			text-decoration-thickness: 2px;
+			text-underline-offset: 0.5em;
+		}
+	}
+	@media (max-width: 350px) {
+		nav {
+			justify-content: flex-start;
+			column-gap: var(--space-4);
+		}
+	}
+	@media print {
+		.site-header {
+			display: none;
+		}
+	}
+</style>

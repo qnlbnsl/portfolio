@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { compile } from 'mdsvex';
+import { projects, projectGroups } from '../src/lib/data/projects.js';
+import { experience } from '../src/lib/data/experience.js';
+import { headingIds } from '../src/lib/utils/heading-ids.js';
+import { headingsOf } from '../src/lib/utils/posts.js';
+
+// These tests read the real content, so a mistake in a post or a project
+// fails here and not on the published site.
+
+/** @param {string} folder */
+const read = (folder) => {
+	const directory = new URL(folder, import.meta.url);
+	// The drafts folder is not in the repository, so a fresh clone has none.
+	if (!existsSync(directory)) return [];
+	return readdirSync(directory)
+		.filter((name) => name.endsWith('.svx'))
+		.map((name) => parse(name, readFileSync(new URL(name, directory), 'utf8')));
+};
+
+/** @param {string} name @param {string} raw */
+function parse(name, raw) {
+	const frontmatter = raw.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
+	/** @type {Record<string, string>} */
+	const fields = {};
+	for (const line of frontmatter.split('\n')) {
+		const match = line.match(/^(\w+):\s*(.*)$/);
+		if (match) fields[match[1]] = match[2].replace(/^'(.*)'$/, '$1');
+	}
+	return { id: name.replace(/\.svx$/, ''), raw, fields };
+}
+
+// Published posts sit in the posts folder; drafts sit one folder down, where a
+// production build does not read them.
+const published = read('../src/lib/posts/');
+const drafts = read('../src/lib/posts/drafts/');
+const posts = [...published, ...drafts];
+
+const allowedFields = [
+	'title',
+	'description',
+	'date',
+	'project',
+	'kind',
+	'archive',
+	'featured',
+	'draft'
+];
+const projectIds = projects.map((project) => project.id);
+
+test('every post has the fields the listings need, and no unknown ones', () => {
+	assert.ok(posts.length > 0);
+	for (const { id, fields } of posts) {
+		assert.match(id, /^[a-z0-9][a-z0-9-]*$/, `${id}: file name is the address`);
+		assert.ok(fields.title, `${id}: title`);
+		assert.ok(fields.description, `${id}: description`);
+		if (fields.archive !== 'true')
+			assert.match(fields.kind ?? '', /^(build|guide)$/, `${id}: kind`);
+		for (const key of Object.keys(fields)) assert.ok(allowedFields.includes(key), `${id}: ${key}`);
+		if (fields.date) {
+			assert.match(fields.date, /^\d{4}-\d{2}-\d{2}$/, `${id}: date`);
+			assert.ok(!Number.isNaN(Date.parse(fields.date)), `${id}: date is a real day`);
+		}
+		if (fields.project) assert.ok(projectIds.includes(fields.project), `${id}: project exists`);
+	}
+});
+
+test('exactly one published post leads the home page', () => {
+	const featured = posts.filter(({ fields }) => fields.featured === 'true');
+	assert.equal(featured.length, 1);
+	assert.notEqual(featured[0].fields.archive, 'true');
+	assert.ok(published.includes(featured[0]), 'the lead post is published');
+	assert.ok(featured[0].fields.date);
+});
+
+test('a draft is marked as one and kept in the drafts folder, and a published post is not', () => {
+	for (const { id, fields } of drafts) assert.equal(fields.draft, 'true', id);
+	for (const { id, fields } of published) assert.notEqual(fields.draft, 'true', id);
+	assert.equal(new Set(posts.map(({ id }) => id)).size, posts.length, 'addresses are unique');
+});
+
+test('the blog stays short, and has both builds and guides', () => {
+	const current = published.filter(({ fields }) => fields.archive !== 'true');
+	assert.ok(current.length <= 16, 'the blog is a set of chosen challenges, not a feed');
+	for (const kind of ['build', 'guide'])
+		assert.ok(
+			current.some(({ fields }) => fields.kind === kind),
+			kind
+		);
+});
+
+test('the table of contents links match the ids the article build writes', async () => {
+	for (const { id, raw } of posts) {
+		const compiled = await compile(raw, { smartypants: true, rehypePlugins: [headingIds] });
+		const built = [...(compiled?.code ?? '').matchAll(/<h2\s+id="([^"]+)"/g)].map((m) => m[1]);
+		assert.deepEqual(
+			headingsOf(raw).map((heading) => heading.id),
+			built,
+			id
+		);
+		assert.equal(new Set(built).size, built.length, `${id}: heading ids are unique`);
+	}
+});
+
+test('projects have unique addresses, a known group, and complete pages', () => {
+	assert.equal(new Set(projectIds).size, projectIds.length);
+	const groups = projectGroups.map((group) => group.id);
+	for (const project of projects) {
+		assert.match(project.id, /^[a-z0-9][a-z0-9-]*$/);
+		assert.ok(groups.includes(project.group), project.id);
+		assert.ok(project.tagline && project.role && project.period && project.statusLabel, project.id);
+		assert.ok(project.summary.length && project.stack.length, project.id);
+		// A page says what the work taught, what was built, or both.
+		assert.ok(project.learned.length || project.built?.length, project.id);
+	}
+	for (const group of groups) assert.ok(projects.some((project) => project.group === group));
+	assert.ok(projects.some((project) => project.home));
+});
+
+test('every link from the résumé and the projects leads to something that exists', () => {
+	// A draft is absent from the published site, so nothing may link to one.
+	const addresses = new Set([
+		'/experience',
+		...published.map(({ id }) => `/blog/${id}`),
+		...projectIds.map((id) => `/projects/${id}`)
+	]);
+	const links = [
+		...experience.flatMap((company) => company.roles.map((role) => role.link)),
+		...projects.flatMap((project) => (project.links ?? []).map((link) => link.href)),
+		...published.flatMap(({ raw }) => [...raw.matchAll(/\]\((\/[^)#]*)/g)].map((m) => m[1]))
+	].filter((href) => typeof href === 'string' && href.startsWith('/'));
+	assert.ok(links.length > 0);
+	for (const href of links) assert.ok(addresses.has(href), href);
+});
+
+test('published text carries no network addresses from the notes it was written from', () => {
+	const address = /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/;
+	for (const { id, raw } of posts) assert.doesNotMatch(raw, address, id);
+	assert.doesNotMatch(JSON.stringify(projects), address);
+});

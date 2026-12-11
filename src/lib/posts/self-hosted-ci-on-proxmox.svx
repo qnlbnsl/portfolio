@@ -1,0 +1,208 @@
+---
+title: 'Moving CI onto a Proxmox container'
+description: 'One day of pull requests cost $15.80 and tripped my GitHub spending limit. This is how I moved the tests onto runners in a container on my own server, and everything that broke on the way.'
+date: '2026-08-31'
+project: 'homelab'
+kind: 'guide'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+	import RunnerBox from '$lib/components/figures/RunnerBox.svelte';
+	import ShardWaves from '$lib/components/figures/ShardWaves.svelte';
+
+	const shapes = [
+		{ title: 'First version: 14 shards on 3 runners', shards: 14, runners: 3 },
+		{ title: 'Reshaped: 6 balanced shards on 6 runners', shards: 6, runners: 6, span: 2 }
+	];
+
+	const minutes = [
+		{
+			title: 'One pull-request run on GitHub',
+			rows: [
+				{ label: 'Minutes billed', value: 99 },
+				{ label: 'Minutes waited', value: 12 }
+			]
+		},
+		{
+			title: 'The Go unit-test job',
+			rows: [
+				{ label: 'Duplicate database tests', value: 25 },
+				{ label: 'Build, vet, tests, format', value: 1.3 }
+			]
+		}
+	];
+</script>
+
+My iPhone app runs its tests on every pull request, on GitHub Actions. On GitHub's machines that is billed by the minute. This is how I moved it onto a container on my own server: what I did, what broke, and the fix for each.
+
+## Why the bill was so big
+
+GitHub bills each job separately and rounds each one up to a whole minute. My pipeline fanned out into 19 jobs: 14 shards of database tests and five others. A shard is one slice of a test suite, run as its own job so the slices run at the same time.
+
+That shape billed about 99 minutes for about 12 minutes of waiting. On one busy day it ran 28 times: 3,295 billed minutes, $15.80. That tripped the account's spending limit, which stops every workflow.
+
+502 of those minutes were one branch re-running an unchanged failing build four times. Keep that in mind for later.
+
+<Bars
+	groups={minutes}
+	caption="Minutes. GitHub rounds every job up to a whole minute, so 19 jobs billed about 99 minutes for about 12 of waiting. In the Go job, building, vetting, unit tests and the format check took about 80 seconds. The other 25 minutes repeated tests the shards already ran. Both groups share one scale."
+/>
+
+## Check that it really is the bill
+
+When the limit tripped, jobs died in about three seconds, with zero steps and no log. That looks like broken infrastructure. I first chased a theory that GitHub had no machines to give me.
+
+GitHub will tell you the real reason if you ask for the annotations on a failed check:
+
+```sh
+gh api repos/OWNER/REPO/check-runs/CHECK_RUN_ID/annotations
+```
+
+Mine said the job was not started because the spending limit needed to be increased. Make that call first.
+
+## Decide what moves
+
+Do this for private repositories only. On a public one, a pull request from a stranger's fork can run code on your machine. Mine is private, and I am the only one who pushes to it.
+
+The test workflow uses no secrets, so a compromised runner would leak no keys. If a test job ever needs one, that is the moment to rethink this.
+
+Deploys stay on GitHub's machines. They hold the cloud identity that can deploy to production, and that should not live on a machine I administer by hand. They are rare, so they cost almost nothing.
+
+## The machine
+
+The runners live in a Proxmox container (an LXC) running Debian 13, with 64 GB of memory and 256 GB of disk.
+
+The tests start their own Postgres and Firestore emulator in Docker, through testcontainers. So the container needs Docker inside it, which means turning on Proxmox's nesting, keyctl and fuse features. Docker inside an LXC is not officially supported, and flakes in Ryuk, the cleanup sidecar testcontainers starts, are the failure to expect. A virtual machine would remove that class of problem. I took the container anyway, and wrote the risk down.
+
+I split the disk by what deserves a backup: a 20 GB root and a 32 GB home, both backed up; 64 GB for Docker's data and 140 GB of scratch, neither backed up.
+
+<RunnerBox caption="The whole setup. Test jobs pick the box by label; deploys never leave GitHub. Inside one container, six runner services share three caches and one Docker daemon. Each runner is capped at 2.5 cores, and the databases the tests start run in Docker, under their own lower weight." />
+
+The first thing that broke was the download. The runner's archive came back at 42 MB instead of 216, and gzip said "unexpected end of file". It had landed in `/tmp`, on the 20 GB root. Check the published hash before you extract. Now `/tmp` and `/var/tmp` sit on the scratch disk, so the small root cannot fill.
+
+## Register the runners
+
+In the repository, Settings, then Actions, then Runners gives you the download and a one-time token. For each runner, in its own folder:
+
+```sh
+./config.sh --url https://github.com/OWNER/REPO \
+  --token TOKEN \
+  --name RUNNER_NAME \
+  --labels self-hosted,linux,x64,LABEL \
+  --work _work --unattended --replace
+sudo ./svc.sh install RUNNER_USER
+sudo ./svc.sh start
+```
+
+One runner runs one job at a time, so the number of runners is your concurrency. I started with three.
+
+Labels are the contract: workflows pick runners by label, so keep it identical on every one.
+
+I did not use the `--ephemeral` flag. Ephemeral runners remove themselves after one job. That is right when jobs are untrusted, but it throws away the caches that make the box fast.
+
+## Point the workflow at them
+
+```yaml
+jobs:
+  test:
+    runs-on: [self-hosted, linux, x64, LABEL]
+  deploy:
+    runs-on: ubuntu-latest
+```
+
+The first run failed with "node: command not found". GitHub's machines come with Node, and one job had worked by accident. Every job now sets up its own toolchain, and Node's version comes from one `.nvmrc` file instead of being typed into each workflow.
+
+## Reshape it, or it gets slower
+
+My first version took 40 to 60 minutes for a pull request that took 12 on GitHub.
+
+On GitHub's machines, extra parallel jobs are free to start and cost money to run. At home that inverts: running is free, and you only have as many slots as runners. Fourteen shards on three runners is five waves in a row, and each wave pays for checkout and setup again.
+
+<ShardWaves plans={shapes} caption="A schematic, not a timing. Each runner (R) takes one shard (S) at a time, so 14 shards on 3 runners queue in five waves, each starting with checkout and setup. Six balanced shards on six runners run in one wave. Their blocks are drawn longer because each holds more tests." />
+
+What fixed it:
+
+- **14 shards became 6.** I balanced them on measured times from the first run on the box, not on guesses. The slowest package took 10.9 minutes and the quickest 2.6, so the slow ones are paired with quick ones. A test reads the source, lists every package with database tests, and fails the build if one has no shard.
+- **Three runners became six.** Six shards on six runners land in one wave.
+- **The toolchains and caches live on the box,** so a job installs nothing.
+- **No more actions/cache for Go and pnpm.** It uploads archives to GitHub's storage, which is billed even on your own runners, to rebuild something the box never lost.
+
+The caches are set in a `.env` file that each runner reads:
+
+```sh
+# RUNNER_INSTALL_DIR/.env
+AGENT_TOOLSDIRECTORY=/opt/hostedtoolcache
+GOMODCACHE=CACHE_DIR/gomod
+GOCACHE=CACHE_DIR/gobuild
+npm_config_store_dir=CACHE_DIR/pnpm-store
+```
+
+The shared tool cache is pre-seeded with Node, Go and Java, so the setup steps download nothing. Go's caches and pnpm's store are safe to share between jobs running at once. The Go module cache warmed once, at 423 MB, for all six runners.
+
+I lost time on `.env` files that did nothing. A runner reads `.env` from its install folder, not from its work folder.
+
+After all that, the full database suite ran in about 20 minutes on this hardware.
+
+## What broke next
+
+**The toolchain that was not there.** A tool in the shared cache is marked installed by an empty file next to its folder. My Go install wrote that marker beside a folder that did not exist. The setup step trusts the marker, so it put a missing folder on the path, and jobs failed much later with "go: command not found". Order fixes it: extract, run `go version`, and only then write the marker.
+
+**The race on a shared home folder.** All six runners run as one user, and pnpm's setup step installs into the same folder in that user's home. Two jobs starting together raced: one extracted while the other deleted. Worse, the step logs its failure without failing, so the job died five steps later on a bare "pnpm: command not found". Give each runner its own folder:
+
+```yaml
+- uses: pnpm/action-setup@v6
+  with:
+    version: 10
+    standalone: true
+    dest: ~/setup-pnpm/${{ runner.name }}
+```
+
+**The runner that updated itself.** Runners update on their own. One update, from 2.336.0 to 2.337.0, shipped a bundled Node without npm's library files. pnpm's default installer runs through npm, so two jobs died at step 2 on every pull request with "Cannot find module". The fix is the `standalone: true` line above, plus setting up Node before pnpm. The runner's own tools are not yours to rely on.
+
+## A duplicate the move exposed
+
+The Go unit-test job took 26 minutes, of which the real work took about 80 seconds. The other 25 were twelve database-test steps, added one at a time as features needed a real database. The shards later ran those same packages whole, and nobody deleted the old steps. I removed them.
+
+## Cap it, because the box is shared
+
+Before any limits, a single pull-request run took the whole machine: 0 to 5 percent idle, 28 to 51 tasks queued for 20 cores, 22 percent of the time spent in the kernel. Memory was never the problem, at 6 GB of 64.
+
+I capped each runner service live, with no restart:
+
+```sh
+systemctl set-property RUNNER_SERVICE CPUQuota=250% CPUWeight=50 MemoryHigh=8G
+systemctl set-property docker.service CPUWeight=50
+```
+
+Docker gets a lower weight too. testcontainers starts the databases through the Docker daemon, outside the runner's limits, so capping the runners alone does not cap CI.
+
+Then tell the jobs what they have. Left alone, Go reads the host's core count, 20, and sizes its threads to match. Six shards would each schedule 20 threads inside a 2.5-core slice, and the kernel would throttle them every time they used up their share. That shows up as slow runs and kernel time, never as an error. I set `GOMAXPROCS: 2` on both Go jobs.
+
+One more limit: a cap inside the container does nothing for a neighbouring container. Only the Proxmox host can arbitrate between them, with `pct set CTID --cpulimit N --cpuunits 50`.
+
+## What it bought
+
+The bill for tests is now $0 a minute. GitHub once announced a $0.002 a minute charge for self-hosted runners on private repositories, then postponed it indefinitely. If it ever lands, this setup costs about $20 a month at 10,000 minutes. Stored artifacts are still billed either way.
+
+The four pull requests stuck behind the limit, I merged by running the whole suite locally against Docker: 4,721 app tests, 2,919 cloud-function tests and 73 Firestore rules tests. It found three bugs that existed only when the branches were combined, each green on its own. A test mock still matched an old signature, so type checking failed only after the merge. A log flush inside a timer could crash the app with an uncaught error. The most best-effort code in the app could take it down. And a test-data seed counted back months from today. On the 31st, Go's date maths rolls an overflowing day forward, so one month back and two months back landed in the same month and hit a duplicate key.
+
+That last one fails only on some days of the month. It reads as a flaky test. A flaky test at 99 billed minutes per re-run is how the $15.80 day happened.
+
+## What to copy
+
+- Ask GitHub for the annotation before you debug anything.
+- Keep deploys, and anything holding a secret, on GitHub's machines.
+- Size the runner count and the shard count together, and balance shards from measured times.
+- Put shared caches in each runner's `.env`, in its install folder, and drop actions/cache.
+- Make every job set up its own toolchain.
+- Write a "complete" marker only after the tool answers.
+- Tell Go how many cores it really has.
+
+## What to watch out for
+
+- A job's timeout does not count time in the queue. If the box is down, jobs sit queued for 24 hours before GitHub cancels them, with no error. When a pull request is not reporting, check the runners page first.
+- Many database containers at once produce errors like `port "5432/tcp" not found` that pass on a re-run. Re-run the package alone before blaming the code.
+- Any tool that installs into the home folder will race when runners share a user.
+- Runners update themselves, and the tools bundled with them can change under you.
+- A persistent runner fills its disk, and a full disk fails jobs in ways that look like test failures. Prune Docker every week.

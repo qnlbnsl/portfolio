@@ -1,0 +1,153 @@
+---
+title: '576 records, 55 agents, zero drops'
+description: 'I had 55 AI agents write down, in parallel, everything my budgeting app is supposed to do, and built the checks that proved none of it got lost. Then I tested those records against the code, and 238 of them were broken.'
+date: '2026-09-20'
+project: 'enkra'
+kind: 'build'
+---
+
+<script>
+	import Bars from '$lib/components/Bars.svelte';
+
+	const broken = [
+		{
+			title: 'Records confirmed broken, per cent of each group',
+			rows: [
+				{ label: 'Enforcement', value: 20.8 },
+				{ label: 'Money in', value: 44.7 },
+				{ label: 'Budget math', value: 50.0 },
+				{ label: 'Debt', value: 45.6 },
+				{ label: 'Bank connections', value: 55.1 },
+				{ label: 'Identity', value: 35.0 },
+				{ label: 'All six groups', value: 41.5 }
+			]
+		}
+	];
+</script>
+
+Enkra is an iPhone budgeting app I build. When a spending category goes over its limit, it locks the apps you picked for that category.
+
+An app like that is full of small promises. A break from a lock lasts 15 minutes. A refund lowers what you spent. A closed month keeps its numbers. For a long time the only complete list of them was in my head.
+
+So I built a behavior catalog: a written, machine-checked list of what the app is meant to do. This is how I had AI agents write most of it at once without losing a record, what broke on the way, and what happened when I tested every record against the code.
+
+## What a record is
+
+The catalog has one file per feature group: enforcement (the locks), budget math, money coming in, debt, bank connections, identity and so on. Each record is one behavior, in plain sentences:
+
+- a trigger: what happens, and who or what starts it;
+- "expect" lines: what must be true afterwards;
+- "never" lines: what must not happen;
+- links to the code that does it, and to the tests that prove it, down to which test proves which line.
+
+Every record also says where its intent came from. Code is evidence of what the app does today, never the reason a record says something. Intent comes from my plans, my rulings, review findings and the project's guardrails. When nothing above the code says what a behavior should be, the record is marked code-inferred, and it reads as a guess until I rule on it.
+
+Nothing counts as verified until a review pass or I say so. The checker rejects a same-day verification from anyone else, so the agent that writes a record can never sign it off.
+
+## The first run failed its own audit
+
+I wrote the mapping as a workflow for my agents and ran it first on enforcement. It produced 65 records. Four auditors and one blind re-derivation went over them cold, and graded about 21 of the 65 as clean.
+
+The agent doing the writing had followed its instructions. The instructions were the defect. "Link tests last" was being read as "let the test title become the description", so intent lines were copies of test names. Twenty root causes went back into the workflow.
+
+The same run found something worse. Predictive lock, meant to lock a category ahead of a forecast overspend, was dormant in production: the server never sends a verdict for it. Its purpose was written down nowhere but in code comments.
+
+## Two waves, so nothing slips through
+
+Budget math went next, alone: 69 records from eight agents. Then I told the lead agent to map the other nine groups in parallel. That broke the workflow's own rule of one group per run, so the design had to cover what that rule protects against.
+
+It ran in two waves.
+
+**List.** One agent per group lists its behaviors as ids, each anchored to where its intent comes from. That list is the group's index. Nine agents did this at once, none able to see the others' work. So each was given the other eight groups' questions, and told to hand a subject off by naming its owner rather than claim it.
+
+The indexes were then checked by counting: no row without an anchor, no duplicate id inside a group or across the nine, no collision with the 136 records already mapped. They came to 440 rows with zero collisions.
+
+**Fill.** Then 55 agents each took a slice of nine or fewer ids and wrote those records in full, each into its own file. A slice file holds the records plus an explicit list of anything the agent dropped, with a reason.
+
+**Merge.** This is where records quietly vanish, so the merge has a superset guard. Every id in the index must come back either as a record or as an explicit drop with a reason. An id nobody mentions is an error. That guard is what makes "zero dropped" a fact I can check rather than a hope.
+
+All 55 agents finished, with no errors and no dropped records. Between them they used 11,612,060 tokens and 3,434 tool calls. Before the merge, every slice was checked against its index: record counts matched exactly in every group, none arrived marked verified, and every record with tests said which line each test proves.
+
+The habit underneath all of it is to check the file, not the summary. On budget math, the listing agent reported its records by importance (load-bearing, standard, cosmetic) as 43, 24 and 2. Counted from the file it wrote, they were 47, 20 and 2. The total was right. The breakdown was not.
+
+## The catalog nearly broke itself
+
+The merge still failed.
+
+Seven test titles contained a colon followed by a space. In YAML, the format the catalog is written in, `key: value` means a mapping. So those titles were read as small objects instead of strings, and the merge crashed with `ref.indexOf is not a function`. Every agent had parsed its own file and passed, because parsing succeeded. It just produced the wrong type.
+
+Then the crash spread. The merge validates the whole catalog, not only the group it is merging, so one bad record broke seven of the nine merges. The red exit codes pointed at groups that were fine. The real stack trace, not the summary line, is what located it.
+
+There was also a near miss. The first repair script used `s.replace(/\n\s+/g, ' ')` to find a wrapped line. Run as written, it would have flattened every indented line and destroyed a 65-record file. It was caught by reading the script before running it.
+
+## What 576 records said
+
+The catalog came to 576 records and 104 invariants across 11 groups. 126 were drift (intent recorded, code disagrees), 10 were gaps (the app cannot do it at all) and 113 were code-inferred. Zero were verified, which is correct.
+
+The first reading of those numbers was wrong. "126 drift" sounded like 126 defects. But 20 of them, in enforcement, were left over from an earlier review that could not check them without a real phone. The fresh deviations were about 106.
+
+The code-inferred share said more than its count. It was 39% of insights and 36% of debt, against 8% of identity and of bank connections. Two features were built with almost no written intent, so if their code is wrong, there is nothing to notice it against.
+
+That 113 also hid a dead end. A later pass found that the search for written intent had never reached two folders of old plans. Git ignores them, so the search pattern matched nothing, and the run concluded "no intent source exists" from a search that never ran. 64 records got their real intent back.
+
+Then I sat down to rule on the records, and could not read them. The prose was telegraphic, the nouns abstract, and there were 275 different screen names for an app with seven tabs. Worse, 578 of 579 records already named their real screens in a field my ruling page never showed. Three rewrite passes followed, each under one rule: same lines, same claims, words only. I turned down a 70-character cap on titles. Length was never the problem. Concreteness was.
+
+## Testing every record against the code
+
+I then ruled that every behavior becomes a record, whether built, drifted or never built. The catalog grew to 1,034 records across 19 groups. Then came the sweep.
+
+First, tests. 381 live records had none at all, and a linking pass added 117 test links to 62 of them.
+
+Then review, one group at a time. For every expect and never line, a reviewing agent gives one verdict: holds, broken, unproven, needs a device, or cannot verify. "Holds" needs a linked test with an assertion that actually constrains that line, quoted. A line with no test can never hold. Its best verdict is unproven.
+
+The reviewer also writes one throwaway test per record, a probe, built to make the record false using at least two hostile inputs. A red probe is evidence, not proof. Every reported break goes to a separate confirm agent, which must reproduce the failure from a trigger that can really happen.
+
+## 238 broken
+
+<Bars
+	groups={broken}
+	max={100}
+	caption="Share of each group's records confirmed broken by a failing test on the current code: 238 of 574 records across the six groups reviewed."
+/>
+
+| Group | Broken | Records |
+| --- | --- | --- |
+| Enforcement | 22 | 106 |
+| Money in | 46 | 103 |
+| Budget math | 52 | 104 |
+| Debt | 47 | 103 |
+| Bank connections | 43 | 78 |
+| Identity | 28 | 80 |
+
+Some of what that looks like:
+
+- The server granted a 999-minute break from a lock and took its coins. The 15-minute cap lived only in the app.
+- A $13.99 charge plus a $13.99 refund still showed $13.99 spent, because a filter that kept only positive amounts dropped the refund.
+- Cleanup deletes budget history after 13 months, while recalculations reach back 24. A purged month could be stamped with today's $100 limit over its real $300.
+- Forgot-password revealed whether an email had an account.
+
+Two enforcement records I had verified myself had confirmed breaks. The review withdrew my sign-off.
+
+Not every reported break survived. One said a category at its warning level could still be locked early. No production path writes the forecast that would trigger it, and the order it flagged is the documented design, so it came off the list. Where a line could be a design choice or a bug, it came to me as a decision, never settled silently.
+
+## The review tools broke too
+
+Twice, the tooling failed in ways that would have undercounted bugs.
+
+The step that prepares each confirm agent's input cut Go test files at the file's first assertion, not at the failing test's. The confirm agent never saw the failing test's setup, so real bugs looked "not reproduced". Four enforcement records lost their confirmation that way.
+
+Then valid confirmations were rejected over quoting. The parser wanted the test command at the start of a line, and two agents had quoted it mid-sentence.
+
+Both were fixed during the sweep, rather than shipping a review that quietly cleared bugs it never re-tested. In money in, 46 of 49 reported breaks reproduced. Of the other three, one was retracted, one record was itself wrong, and one needs a phone.
+
+## What it decided
+
+The catalog stopped being a description and became the app's definition. Bugs are found by testing records, not by guessing. "Most of the catalog has no test" became a punch list with a file and a line for each break.
+
+It also set how I run agents at this size: the merge accounts for every id, a record's author never signs it off, and counts come from files, not summaries.
+
+## What comes next
+
+Fixing, through the same loop. A fix workflow takes a finished review run, turns its red probe into a permanent test, and re-runs the review. Every admitted line has to flip to holds.
+
+The phone is the other half. In enforcement, 38% of lines can only be checked on a real iPhone. No test on a computer can see whether a lock is actually on the screen.
