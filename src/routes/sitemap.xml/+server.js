@@ -7,7 +7,7 @@ export const prerender = true;
 export function GET() {
 	const pages = [
 		{ path: '', date: '' },
-		...['/projects', '/blog', '/experience', '/story', '/contact'].map((path) => ({
+		...['/projects', '/blog', '/experience', '/story', '/contact', '/play'].map((path) => ({
 			path,
 			date: ''
 		})),
