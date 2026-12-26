@@ -3,7 +3,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { site } from '$lib/site.js';
-	import BugHunt from '$lib/components/variants/BugHunt.svelte';
+	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
 	import YearByYear from '$lib/components/variants/YearByYear.svelte';
 	import { reducedMotion } from '$lib/utils/inview.js';
@@ -128,7 +128,7 @@
 				fetchpriority="high"
 			/>
 		</picture>
-		<figcaption>That’s me.</figcaption>
+		<figcaption>Yes… that is me… ikr, I’m too handsome for my own sake.</figcaption>
 	</figure>
 </section>
 
@@ -201,8 +201,8 @@
 </section>
 
 <section class="container section game" aria-labelledby="game-title">
-	<h2 class="meta" id="game-title">Psst. Need a break? Go squash some bugs.</h2>
-	<BugHunt />
+	<h2 class="meta" id="game-title">Psst. Need a break? Play Kunal’s life simulator.</h2>
+	<PlayDoor />
 </section>
 
 <section class="container closing" aria-labelledby="talk-title">
@@ -399,6 +399,7 @@
 		font-size: var(--text-lg);
 		font-style: italic;
 		text-align: center;
+		text-wrap: balance;
 	}
 	.tape {
 		position: absolute;

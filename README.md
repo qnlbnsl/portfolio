@@ -47,9 +47,23 @@ The contact form needs `TODOIST_API_KEY` and `TODOIST_PROJECT_ID`. Copy `.env.ex
 | `/experience`                             | The résumé, with a chart of the roles over time. It prints as one. | `src/lib/data/experience.js`    |
 | `/about`                                  | The person                                                         | `src/routes/about/+page.svelte` |
 | `/contact`                                | A form and an email address                                        | `src/lib/server/contact.js`     |
+| `/play`                                   | Kunal’s Life Simulator, a small first-person game                  | `src/lib/game/`                 |
 | `/rss.xml`, `/sitemap.xml`, `/robots.txt` | Feed and search-engine files, built from the same content          | `src/routes/*/+server.js`       |
 
 Every page except the contact form is built once at deploy time.
+
+## The game
+
+`/play` is Kunal’s Life Simulator: a three-level first-person shooter where the enemies are things from the job. Home shows a moving preview of it and loads the game’s code only when that preview scrolls into view.
+
+| To change                         | Edit                                                           |
+| --------------------------------- | -------------------------------------------------------------- |
+| What the game says on a kill      | `src/lib/game/data/lines.js`                                   |
+| A map                             | `src/lib/game/data/levels.js` (one character is one cell)      |
+| Health, damage, speed, ammunition | `src/lib/game/data/tables.js`                                  |
+| How something looks               | `src/lib/game/art/` (the art is drawn in code; no image files) |
+
+`yarn test` plays every map through and fails if one cannot be finished. The game has its own palette and does not use the site’s colour tokens; that is on purpose.
 
 ## Add a blog post
 
