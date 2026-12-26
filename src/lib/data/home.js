@@ -34,6 +34,14 @@ export function years(period) {
 	return from === to ? from : `${from} — ${to}`;
 }
 
+/** The line under the photo on Home. One is picked at random on each visit. */
+export const captions = [
+	'Yes, that’s me. I also write code, but I understand if you stopped here.',
+	'Yes, that’s me. No, it’s not retouched. People ask.',
+	'Yes, that’s me. The rest of the site is also about me.',
+	'Yes, that’s me. I’d be distracted too. The work is below, whenever you’re ready.'
+];
+
 export const intro = {
 	greeting: 'Hi. I’m Kunal. Welcome.',
 	titles:

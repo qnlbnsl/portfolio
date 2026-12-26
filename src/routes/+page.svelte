@@ -9,6 +9,7 @@
 	import { reducedMotion } from '$lib/utils/inview.js';
 	import {
 		titles,
+		captions,
 		intro,
 		jobs,
 		proof,
@@ -48,7 +49,12 @@
 		clock = `${y}Y ${String(d).padStart(3, '0')}D ${two(Math.floor(rest / 3600))}:${two(Math.floor((rest % 3600) / 60))}:${two(rest % 60)}`;
 	}
 
+	// The line under the photo, at random on each visit. Picked in the browser,
+	// because the page is built once and would otherwise always say the same thing.
+	let caption = $state('');
+
 	onMount(() => {
+		caption = captions[Math.floor(Math.random() * captions.length)];
 		tickClock();
 		const timer = setInterval(tickClock, 1000);
 		if (!reducedMotion()) index = 0;
@@ -128,7 +134,10 @@
 				fetchpriority="high"
 			/>
 		</picture>
-		<figcaption>Yes… that is me… ikr, I’m too handsome for my own sake.</figcaption>
+		<figcaption>
+			{#if caption}<span>{caption}</span>{/if}
+			<noscript>{captions[0]}</noscript>
+		</figcaption>
 	</figure>
 </section>
 
@@ -394,6 +403,10 @@
 		border-radius: 3px;
 	}
 	.photo figcaption {
+		display: grid;
+		align-content: center;
+		/* Room for the longest line, so the card keeps its size when one is picked. */
+		min-height: calc(2lh + var(--space-3) + var(--space-4));
 		padding: var(--space-3) 0 var(--space-4);
 		color: #1b2230;
 		font-size: var(--text-lg);
@@ -605,6 +618,9 @@
 			grid-row: 1;
 			width: min(100%, 300px);
 			justify-self: center;
+		}
+		.photo figcaption {
+			min-height: calc(3lh + var(--space-3) + var(--space-4));
 		}
 		.departures {
 			grid-template-columns: minmax(0, 1fr);
