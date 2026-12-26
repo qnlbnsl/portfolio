@@ -128,7 +128,7 @@
 				fetchpriority="high"
 			/>
 		</picture>
-		<figcaption>That’s me.</figcaption>
+		<figcaption>Yes… that is me… ikr, I’m too handsome for my own sake.</figcaption>
 	</figure>
 </section>
 
@@ -399,6 +399,7 @@
 		font-size: var(--text-lg);
 		font-style: italic;
 		text-align: center;
+		text-wrap: balance;
 	}
 	.tape {
 		position: absolute;
