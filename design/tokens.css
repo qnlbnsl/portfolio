@@ -18,6 +18,14 @@
 	src: url('/fonts/jetbrains-mono-400-500.woff2') format('woff2');
 }
 
+@font-face {
+	font-family: Caveat;
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('/fonts/caveat-400-700.woff2') format('woff2');
+}
+
 :root {
 	color-scheme: light;
 
@@ -47,6 +55,18 @@
 	--color-on-panel: #f7f8f9;
 	--color-panel-muted: #c9d0dc;
 	--color-panel-accent: #ffb3a8;
+
+	/* The paper and pen retain their colours in both themes. */
+	--paper-yellow: #fff098;
+	--paper-blue: #bcdef5;
+	--paper-pink: #ffc2cd;
+	--paper-white: #fff;
+	--pen-ink: #17233c;
+	--pen-red: #b82214;
+	--paper-grain: url('/images/paper-grain.svg');
+	--paper-shadow: 0 1px 1px rgb(29 22 8 / 0.16), 0 3px 5px -2px rgb(18 22 35 / 0.16);
+	--font-note: Caveat, 'Segoe Print', cursive;
+	--motion-note: 900ms;
 
 	/* Type. */
 	--font-display: Overpass, 'Segoe UI', system-ui, sans-serif;

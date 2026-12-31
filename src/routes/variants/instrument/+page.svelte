@@ -71,14 +71,13 @@
 	<div class="hero-copy">
 		<h1 id="hero-title">{intro.greeting}</h1>
 		<div class="title-board">
-			<p class="meta">Right now my job title says</p>
+			<p class="meta">{intro.board}</p>
 			<SplitFlap text={titles[index]} cells={25} now onsettle={next} />
 		</div>
 		<div class="intro">
 			<p>{intro.titles}</p>
-			<p>{intro.notBest}</p>
+			<p>{intro.work}</p>
 			<p class="thesis">{intro.thesis}</p>
-			<p>{intro.execute}</p>
 		</div>
 		<div class="cta">
 			<p>{intro.cta}</p>
@@ -138,8 +137,7 @@
 						<p>{row.text}</p>
 					{:else}
 						<p>
-							Our engineering team peaked at eleven people. Today it’s me and twenty or thirty AI
-							agents, and every agent’s work is tested and reviewed by another in
+							{team.leadIn}
 							<a href={row.href}>LGTM Studio</a>, which I built.
 						</p>
 					{/if}

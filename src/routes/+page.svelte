@@ -1,16 +1,20 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { site } from '$lib/site.js';
 	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
 	import YearByYear from '$lib/components/variants/YearByYear.svelte';
-	import { reducedMotion } from '$lib/utils/inview.js';
+	import Handwriting from '$lib/components/home/Handwriting.svelte';
+	import PenCorrection from '$lib/components/home/PenCorrection.svelte';
+	import PaperNote, { placeNotes } from '$lib/components/home/PaperNote.svelte';
+	import NoteSketch from '$lib/components/home/NoteSketch.svelte';
+	import { inview, reducedMotion } from '$lib/utils/inview.js';
 	import {
 		titles,
-		captions,
 		intro,
+		opening,
 		jobs,
 		proof,
 		team,
@@ -34,8 +38,19 @@
 	// The title board shows today's title on the server, then runs through them all.
 	const last = titles.length - 1;
 	let index = $state(last);
+	let signatureOpen = $state(false);
+	async function toggleSignature() {
+		signatureOpen = !signatureOpen;
+		await tick();
+		if (signatureOpen)
+			document
+				.getElementById('signature')
+				?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+	}
+	/** @type {ReturnType<typeof setTimeout> | undefined} */
+	let advance;
 	function next() {
-		if (index < last) setTimeout(() => (index += 1), 1500);
+		if (index < last) advance = setTimeout(() => (index += 1), 1500);
 	}
 
 	// How long I've been at Immertec, ticking.
@@ -49,16 +64,14 @@
 		clock = `${y}Y ${String(d).padStart(3, '0')}D ${two(Math.floor(rest / 3600))}:${two(Math.floor((rest % 3600) / 60))}:${two(rest % 60)}`;
 	}
 
-	// The line under the photo, at random on each visit. Picked in the browser,
-	// because the page is built once and would otherwise always say the same thing.
-	let caption = $state('');
-
 	onMount(() => {
-		caption = captions[Math.floor(Math.random() * captions.length)];
 		tickClock();
 		const timer = setInterval(tickClock, 1000);
 		if (!reducedMotion()) index = 0;
-		return () => clearInterval(timer);
+		return () => {
+			clearInterval(timer);
+			clearTimeout(advance);
+		};
 	});
 
 	// The photo leans toward the pointer.
@@ -86,68 +99,129 @@
 	</div>
 </div>
 
-<section class="hero container" aria-labelledby="hero-title">
-	<div class="hero-copy">
-		<h1 id="hero-title">
-			Hi. I’m <span class="nowrap"
-				><span class="name"
-					>Kunal<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"
-						><path d="M3 13 C 30 3, 50 19, 80 10 S 130 3, 160 11 S 190 14, 197 7" /></svg
-					></span
-				>.</span
-			> Welcome.
-		</h1>
-		<div class="title-board">
-			<p class="meta">Right now my job title says</p>
-			<SplitFlap text={titles[index]} cells={25} now tick={16} onsettle={next} />
+<section class="hero container" aria-labelledby="hero-title" use:placeNotes>
+	<div class="first">
+		<div class="copy">
+			<h1 id="hero-title">
+				Hi. I’m <span class="nowrap"
+					><span class="name"
+						>Kunal<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"
+							><path d="M3 13 C 30 3, 50 19, 80 10 S 130 3, 160 11 S 190 14, 197 7" /></svg
+						></span
+					>.</span
+				> Welcome.
+			</h1>
+			<div class="title-board">
+				<p>{intro.board}</p>
+				<SplitFlap text={titles[index]} cells={25} now tick={16} onsettle={next} />
+			</div>
+			<p>{opening.hook}</p>
+			<p>{opening.examples}</p>
 		</div>
-		<div class="intro">
-			<p>{intro.titles}</p>
-			<p class="jack">{intro.jack[0]}<s>{intro.jack[1]}</s>{intro.jack[2]}</p>
-			<p>{intro.notBest}</p>
-			<p class="thesis"><mark>{intro.thesis}</mark></p>
-			<p>{intro.execute}</p>
+		<figure
+			class="photo"
+			style="--rx: {rx}deg; --ry: {ry}deg"
+			onpointermove={tilt}
+			onpointerleave={() => ((rx = 0), (ry = 0))}
+		>
+			<span class="tape" aria-hidden="true"></span>
+			<picture>
+				<source
+					type="image/webp"
+					srcset="/images/portrait-480.webp 480w, /images/portrait-800.webp 800w, /images/portrait-1122.webp 1122w"
+					sizes="(max-width: 820px) 45vw, 360px"
+				/>
+				<img
+					src="/images/portrait-800.jpg"
+					alt="Kunal Bansal, smiling, in a navy suit"
+					width="800"
+					height="1000"
+					fetchpriority="high"
+				/>
+			</picture>
+			<figcaption>
+				<PaperNote kind="portrait"
+					><Handwriting text="That’s me..." /><br /><Handwriting text="Allegedly." /></PaperNote
+				>
+			</figcaption>
+		</figure>
+	</div>
+
+	<div class="story copy">
+		<p class="curiosity">I also have a rather <PenCorrection /> relationship with curiosity.</p>
+		<div class="laundry">
+			<PaperNote kind="rack">
+				<NoteSketch kind="rack" />
+				<Handwriting text="I did ask for" /><br />
+				<Handwriting text="liquid cooling..." />
+			</PaperNote>
+			<p>{opening.rack}</p>
+			<p>{opening.dryer}</p>
 		</div>
-		<div class="cta">
-			<p>{intro.cta}</p>
-			<a class="button" href="/contact">Let’s talk <Icon name="arrow-right" /></a>
+		<p>{opening.degree}</p>
+		<p>
+			<button
+				class="dots"
+				aria-expanded={signatureOpen}
+				aria-controls="signature"
+				onclick={toggleSignature}
+				>No<span>...</span><span class="sr-only"> Toggle my note about ellipses</span></button
+			>
+			{opening.link}
+		</p>
+		<p>{opening.surgery}</p>
+		<div class="annotated hospital">
+			<p class="emphasis">{opening.punchline}</p>
+			<PaperNote kind="degree">
+				<button
+					id="signature"
+					class="signature"
+					aria-live="polite"
+					aria-pressed={signatureOpen}
+					onclick={toggleSignature}
+				>
+					{#if signatureOpen}
+						<strong><Handwriting text="That’s my signature..." /></strong><br />
+						Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......
+					{:else}
+						<Handwriting text="Neither of my degrees covered this..." />
+						<svg viewBox="0 0 116 11" aria-hidden="true"
+							><path d="M2 6Q37 1 94 4L113 5Q60 5 29 9" /></svg
+						>
+					{/if}
+				</button>
+			</PaperNote>
+		</div>
+		<p class="jack" use:inview>{intro.jack[0]}<s>{intro.jack[1]}</s>{intro.jack[2]}</p>
+		<p>{opening.questions}</p>
+		<div class="annotated estimate">
+			<p>{opening.estimate}</p>
+			<PaperNote kind="estimate"><Handwriting text="Yeah, right........" /></PaperNote>
+		</div>
+		<p>{opening.path}</p>
+		<p>{opening.companies}</p>
+		<div class="annotated last">
+			<p class="thesis" use:inview><mark>{opening.closing}</mark></p>
+			<PaperNote kind="luck"><NoteSketch kind="luck" /></PaperNote>
 		</div>
 	</div>
-	<figure
-		class="photo"
-		style="--rx: {rx}deg; --ry: {ry}deg"
-		onpointermove={tilt}
-		onpointerleave={() => ((rx = 0), (ry = 0))}
-	>
-		<span class="tape" aria-hidden="true"></span>
-		<picture>
-			<source
-				type="image/webp"
-				srcset="/images/portrait-480.webp 480w, /images/portrait-800.webp 800w, /images/portrait-1122.webp 1122w"
-				sizes="(max-width: 820px) 100vw, 400px"
-			/>
-			<img
-				src="/images/portrait-800.jpg"
-				alt="Kunal Bansal, smiling, in a navy suit"
-				width="800"
-				height="1000"
-				fetchpriority="high"
-			/>
-		</picture>
-		<figcaption>
-			{#if caption}<span>{caption}</span>{/if}
-			<noscript>{captions[0]}</noscript>
-		</figcaption>
-	</figure>
+	<div class="cta">
+		<p>{intro.cta}</p>
+		<a class="button" href="/contact">Let’s talk <Icon name="arrow-right" /></a>
+	</div>
 </section>
 
-<section class="container section rule-top" aria-labelledby="jobs-title">
-	<p class="meta index">01 / 04</p>
-	<h2 class="heading" id="jobs-title">{jobs.title}</h2>
-	<div class="body">
-		{#each jobs.story as paragraph, i (i)}
-			<p>{paragraph}</p>
-		{/each}
+<section class="container section rule-top" aria-labelledby="jobs-title" id="timeline">
+	<div class="jobs-head">
+		<div>
+			<p class="meta index">01 / 04</p>
+			<h2 class="heading" id="jobs-title">{jobs.title}</h2>
+		</div>
+		<div class="body">
+			{#each jobs.story as paragraph, i (i)}
+				<p>{paragraph}</p>
+			{/each}
+		</div>
 	</div>
 
 	<YearByYear steps={data.years} {duties} beats={yearBeats} href={(id) => `/experience#${id}`} />
@@ -169,8 +243,7 @@
 						<p>{row.text}</p>
 					{:else}
 						<p>
-							Our engineering team peaked at eleven people. Today it’s me and twenty or thirty AI
-							agents, and every agent’s work is tested and reviewed by another in
+							{team.leadIn}
 							<a href={team.href}>LGTM Studio</a>, which I built.
 						</p>
 					{/if}
@@ -262,10 +335,112 @@
 	/* ---- The opening ---- */
 	.hero {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
-		gap: var(--space-7) var(--space-8);
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: anywhere;
+		gap: var(--space-4);
+		padding-block: var(--space-7);
+		font-size: var(--text-lg);
+		line-height: 1.55;
+	}
+	.first {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) min(32%, 380px);
+		column-gap: clamp(var(--space-6), 5vw, var(--space-8));
 		align-items: start;
-		padding-block: var(--space-7) var(--section-y);
+	}
+	.first .copy {
+		container-type: inline-size;
+	}
+	.copy {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+	.first .copy p,
+	.title-board {
+		max-width: 46rem;
+	}
+	.emphasis {
+		font-weight: 700;
+	}
+	.story {
+		margin-top: var(--space-4);
+		padding-block: var(--space-4) var(--space-2);
+		border-top: 1px solid var(--color-border);
+	}
+	.curiosity {
+		/* Leave room for the handwriting when the corrected word ends a line. */
+		padding-inline-end: 0.6em;
+	}
+	.laundry :global(.post-it) {
+		float: right;
+		margin: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+	}
+	.laundry p + p {
+		margin-top: var(--space-4);
+	}
+	.annotated {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding-inline-end: var(--space-2);
+	}
+	.annotated p {
+		min-width: 0;
+	}
+	.hospital {
+		flex-wrap: wrap;
+	}
+	.estimate {
+		padding-block: var(--space-1);
+	}
+	.dots,
+	.signature {
+		border: none;
+		background: transparent;
+		padding: 0;
+	}
+	.dots span:first-child {
+		color: var(--color-accent);
+		letter-spacing: 0.08em;
+		font-weight: var(--weight-display);
+	}
+	.dots {
+		position: relative;
+	}
+	.dots::after {
+		content: '';
+		position: absolute;
+		inset: -0.25em;
+	}
+	.dots:is(:hover, :focus-visible, [aria-expanded='true']) {
+		text-decoration: underline wavy var(--color-accent) 1px;
+		text-underline-offset: 0.15em;
+	}
+	.signature {
+		width: 100%;
+		padding: var(--space-2) var(--space-3);
+		text-wrap: balance;
+	}
+	.signature[aria-pressed='true'] {
+		font-size: 0.9em;
+	}
+	.signature svg {
+		display: block;
+		margin: 0.15em auto 0;
+		width: 4.5em;
+		stroke-linecap: round;
+		stroke-width: 2;
+		stroke: var(--pen-red);
+		fill: none;
+	}
+	.signature:focus-visible {
+		outline-color: var(--pen-ink);
+	}
+	@media (hover: hover) {
+		.signature:hover {
+			background: rgb(255 255 255 / 0.16);
+		}
 	}
 	h1 {
 		font-size: var(--text-hero);
@@ -306,28 +481,22 @@
 	/* Instrument: the job title on a departures board. */
 	.title-board {
 		display: grid;
-		gap: var(--space-2);
-		margin-top: var(--space-6);
-		font-size: clamp(0.875rem, 0.6rem + 1.1vw, 1.375rem);
+		gap: var(--space-3);
+		margin-block: var(--space-3);
+		/* The 25 flaps and their gaps need just under 22em of the text column. */
+		font-size: min(clamp(0.875rem, 0.6rem + 1.1vw, 1.375rem), 4.54cqi);
 	}
-	.title-board .meta {
-		font-size: var(--text-xs);
-		color: var(--color-muted);
-	}
-	.intro {
-		display: grid;
-		gap: var(--space-4);
-		max-width: 40rem;
-		margin-top: var(--space-6);
+	.title-board p {
 		font-size: var(--text-lg);
-		line-height: 1.55;
 	}
 	/* Playful: the old saying, with its insult crossed out in red. */
+	.curiosity,
 	.jack {
 		font-size: var(--text-xl);
 		font-weight: var(--weight-display);
 		line-height: 1.35;
 		letter-spacing: var(--tracking-heading);
+		text-wrap: balance;
 	}
 	s {
 		text-decoration: none;
@@ -335,7 +504,9 @@
 		background: linear-gradient(var(--color-accent), var(--color-accent)) 0 58% / 100% 3px no-repeat;
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
-		animation: strike 600ms var(--ease) 600ms both;
+	}
+	.jack:global(.armed.in) s {
+		animation: strike 600ms var(--ease) both;
 	}
 	@keyframes strike {
 		from {
@@ -359,7 +530,9 @@
 			0 0 / 100% 100% no-repeat;
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
-		animation: highlight 1100ms var(--ease) 900ms both;
+	}
+	.thesis:global(.armed.in) mark {
+		animation: highlight 900ms var(--ease) both;
 	}
 	@keyframes highlight {
 		from {
@@ -371,8 +544,6 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--space-4) var(--space-5);
-		max-width: 40rem;
-		margin-top: var(--space-6);
 		padding-top: var(--space-5);
 		border-top: 1px solid var(--color-border);
 	}
@@ -382,13 +553,18 @@
 		font-weight: var(--weight-medium);
 		line-height: 1.45;
 	}
+	.cta .button {
+		padding-inline: min(var(--space-5), 7vw);
+	}
 	/* Playful: the portrait as a taped-down print that leans toward the pointer. */
 	.photo {
 		position: relative;
-		margin: var(--space-4) 0 0;
-		padding: var(--space-3) var(--space-3) 0;
+		width: min(100%, 338px);
+		justify-self: center;
+		margin: var(--space-4) 0 var(--space-6);
+		padding: var(--space-3) var(--space-3) var(--space-5);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--paper-white);
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.12),
 			0 18px 40px -12px rgb(0 0 0 / 0.3);
@@ -403,18 +579,47 @@
 		border-radius: 3px;
 	}
 	.photo figcaption {
-		display: grid;
-		align-content: center;
-		/* Room for the longest line, so the card keeps its size when one is picked. */
-		min-height: calc(2lh + var(--space-3) + var(--space-4));
-		padding: var(--space-3) 0 var(--space-4);
-		color: #1b2230;
-		font-size: var(--text-lg);
-		font-style: italic;
-		text-align: center;
-		text-wrap: balance;
+		position: absolute;
+		right: var(--space-3);
+		bottom: -1.7em;
 	}
-	.tape {
+	.hero :global(.tape) {
+		background:
+			var(--paper-grain),
+			linear-gradient(
+				90deg,
+				transparent 9%,
+				rgb(255 255 255 / 0.28) 12%,
+				transparent 14% 80%,
+				rgb(255 255 255 / 0.25) 86%,
+				transparent 92%
+			),
+			rgb(239 229 194 / 0.64);
+		border-block: 1px solid rgb(255 255 255 / 0.38);
+		backdrop-filter: blur(1px);
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			99% 16%,
+			100% 24%,
+			98.7% 40%,
+			100% 48%,
+			99% 67%,
+			100% 78%,
+			99% 90%,
+			100% 100%,
+			0 100%,
+			1% 84%,
+			0 67%,
+			1.4% 54%,
+			0 43%,
+			1% 27%,
+			0 18%,
+			1% 9%
+		);
+		pointer-events: none;
+	}
+	.photo .tape {
 		position: absolute;
 		top: -14px;
 		left: 50%;
@@ -422,9 +627,6 @@
 		width: 120px;
 		height: 30px;
 		margin-left: -60px;
-		background: rgb(255 255 255 / 0.55);
-		box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-		backdrop-filter: blur(1px);
 		transform: rotate(4deg);
 	}
 
@@ -433,11 +635,13 @@
 		margin-bottom: var(--space-3);
 		color: var(--color-accent);
 	}
-	.body {
+	.jobs-head {
 		display: grid;
 		gap: var(--space-4);
-		max-width: var(--measure);
-		margin-top: var(--space-5);
+	}
+	.body {
+		display: grid;
+		gap: var(--space-1);
 		font-size: var(--text-read);
 		line-height: var(--leading-body);
 	}
@@ -609,18 +813,57 @@
 		}
 	}
 
+	@media (max-width: 25rem) {
+		.hero h1 {
+			font-size: min(var(--text-hero), 12vw);
+		}
+		.laundry :global(.post-it) {
+			margin-left: var(--space-3);
+		}
+	}
 	@media (max-width: 820px) {
 		.hero {
-			grid-template-columns: 1fr;
 			padding-top: var(--space-6);
+			max-width: 40rem;
+			font-size: var(--text-read);
+		}
+		.first {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-4);
+		}
+		.story {
+			margin-top: var(--space-2);
+			padding-top: var(--space-3);
+		}
+		.curiosity {
+			font-size: var(--text-lg);
+		}
+		.jobs-head {
+			max-width: 40rem;
+			margin-inline: auto;
 		}
 		.photo {
 			grid-row: 1;
-			width: min(100%, 300px);
-			justify-self: center;
+			width: min(45vw, 220px);
+			transform: translateX(-10%) rotate(-3deg);
+			padding: var(--space-2) var(--space-2) var(--space-4);
+			margin-bottom: var(--space-6);
 		}
 		.photo figcaption {
-			min-height: calc(3lh + var(--space-3) + var(--space-4));
+			right: -25%;
+			bottom: -0.6em;
+		}
+		.title-board p {
+			font-size: var(--text-read);
+		}
+		.thesis {
+			font-size: clamp(1.2rem, 5.6vw, 1.5rem);
+		}
+		.hospital {
+			row-gap: var(--space-2);
+		}
+		.hospital :global(.post-it) {
+			margin-left: auto;
 		}
 		.departures {
 			grid-template-columns: minmax(0, 1fr);

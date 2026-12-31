@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { areas, contract, experience, skills } from '../src/lib/data/experience.js';
+import { areas, experience, skills } from '../src/lib/data/experience.js';
 import { buildTimeline, monthIndex, parsePeriod, yearByYear } from '../src/lib/utils/timeline.js';
 
 const today = new Date(Date.UTC(2026, 10, 14));
@@ -56,7 +56,7 @@ test('every period in the résumé can be drawn', () => {
 test('every tool an area of work names comes from its résumé lines or the skills', () => {
 	const skilled = skills.map((group) => group.items.toLowerCase()).join(' ');
 	assert.equal(new Set(areas.map((area) => area.id)).size, areas.length);
-	for (const area of [...areas, { id: 'contract', ...contract }]) {
+	for (const area of areas) {
 		assert.ok(area.work.length > 0, `${area.id}: has work`);
 		const said = area.work.join(' ').toLowerCase();
 		for (const tool of area.tools) {

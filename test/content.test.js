@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { compile } from 'mdsvex';
 import { projects, projectGroups } from '../src/lib/data/projects.js';
-import { experience } from '../src/lib/data/experience.js';
+import {
+	sideProjects,
+	areas,
+	cloudMigration,
+	experience,
+	localRecorder,
+	recording,
+	medopticCart,
+	platformMigration,
+	videoPipelines
+} from '../src/lib/data/experience.js';
 import { headingIds } from '../src/lib/utils/heading-ids.js';
 import { headingsOf } from '../src/lib/utils/posts.js';
 
@@ -127,6 +137,7 @@ test('every link from the résumé and the projects leads to something that exis
 		...projectIds.map((id) => `/projects/${id}`)
 	]);
 	const links = [
+		...sideProjects.flatMap(({ href, post }) => [href, post]),
 		...experience.flatMap((company) => company.roles.map((role) => role.link)),
 		...projects.flatMap((project) => (project.links ?? []).map((link) => link.href)),
 		...published.flatMap(({ raw }) => [...raw.matchAll(/\]\((\/[^)#]*)/g)].map((m) => m[1]))
@@ -139,4 +150,36 @@ test('published text carries no network addresses from the notes it was written 
 	const address = /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/;
 	for (const { id, raw } of posts) assert.doesNotMatch(raw, address, id);
 	assert.doesNotMatch(JSON.stringify(projects), address);
+});
+
+test('Experience and Immertec share the same credit for each contribution', () => {
+	const project = projects.find((entry) => entry.id === 'immertec');
+	const work = [...recording.work, ...areas.flatMap((area) => area.work)];
+	for (const credit of [
+		medopticCart,
+		localRecorder,
+		videoPipelines,
+		platformMigration,
+		cloudMigration
+	]) {
+		assert.ok(work.includes(credit), credit);
+		assert.ok(project?.built?.includes(credit), credit);
+	}
+});
+
+test('both published résumé files have two pages at the chosen paper size', () => {
+	for (const [name, width, height] of [
+		['resume', 612, 792],
+		['resume-a4', 595, 842]
+	]) {
+		const pdf = readFileSync(new URL(`../static/${name}.pdf`, import.meta.url), 'latin1');
+		const pages = [...pdf.matchAll(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/g)];
+		assert.equal(pages.length, 2, name);
+		for (const [, w, h] of pages) {
+			assert.ok(
+				Math.abs(Number(w) - Number(width)) < 1 && Math.abs(Number(h) - Number(height)) < 1,
+				name
+			);
+		}
+	}
 });

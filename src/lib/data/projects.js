@@ -1,3 +1,11 @@
+import {
+	cloudMigration,
+	localRecorder,
+	medopticCart,
+	platformMigration,
+	videoPipelines
+} from './experience.js';
+
 /**
  * The portfolio: the day job and personal projects. Posts point here through their
  * `project` field, so a project page can list everything written about it.
@@ -46,10 +54,10 @@ export const projects = [
 		role: 'Systems engineer; program manager for R&D. Earlier: product, infrastructure, security.',
 		summary: [
 			'Immertec streams live surgical cases so physicians can learn from a procedure without traveling to it. I joined at the end of 2018 on the network and security side and have since worked across the product: the cart in the operating room, the software, the cloud platform, and the research program.',
-			'The platform is a team effort, and the code is the company’s. Below is my part of it, at the level of my résumé; the roles and the rest are on the Experience page.'
+			'One of my first jobs was to make sure the stream worked during surgery. Years later, I was co-writing proposals to study how much physicians learned from watching it.'
 		],
 		figures: [
-			{ figure: '98×', label: 'faster 4K VR video, from a patent built on my idea' },
+			{ figure: '98×', label: 'faster 4K VR video with technology we patented' },
 			{ figure: '100+', label: 'viewers on one live surgery stream' },
 			{ figure: '1,200+', label: 'cloud resources, all in Terraform' },
 			{ figure: '0', label: 'incidents across two SOC 2 Type II audits' }
@@ -57,11 +65,13 @@ export const projects = [
 		built: [
 			'A live surgery streaming platform with three modes: live operating-room streaming to VR and 2D with conferencing and annotation, a presenter mode on MPEG-DASH, and recording only.',
 			'The media layer: a WebRTC SFU on MediaSoup, TURN servers, and a GPU cloud recorder in C++ that encodes HEVC on NVIDIA hardware.',
-			'An enterprise Go API with 170+ endpoints and 100+ behavior-driven test scenarios, then a zero-downtime move of its data from Firebase to PostgreSQL.',
-			'The move of every cloud system from AWS to Google Cloud, alone, in six phases, holding 99.9% uptime.',
-			'SOC 2 Type II and HIPAA, end to end: the policies, the identity stack, the device management and the audits, in 2022 and 2024.',
-			'The Medoptic V1 cart that brings the cameras into the operating room, in every contracted location.',
-			'The ideas behind three granted patents, and the grant proposals I co-wrote that brought in more than $2.5M from the NIH.'
+			localRecorder,
+			videoPipelines,
+			platformMigration,
+			cloudMigration,
+			'I handled the engineering side of our SOC 2 Type II audits. We completed them in 2022 and 2024.',
+			medopticCart,
+			'I’m a co-inventor on three granted patents. The proposals I co-wrote brought in more than $2.5 million from the NIH.'
 		],
 		learned: [
 			'Technology is easier to judge when you are standing in the room where it is used.',

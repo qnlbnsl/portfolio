@@ -1,51 +1,47 @@
 <script>
-	import { onMount } from 'svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
-	import { site } from '$lib/site.js';
+	import Resume from './Resume.svelte';
 
 	/**
-	 * What I can do, by area of work. The roles I held run along a timeline
+	 * What I’ve built, by area of work. The roles I held run along a timeline
 	 * at the top (Home links to them by id); under it, each area of work with
-	 * its résumé lines and tools; then contract work, patents, the paper,
+	 * its résumé lines and tools; then patents, the paper,
 	 * education and skills. It prints as a résumé.
 	 */
 
 	/** @type {{data: import('./$types').PageData}} */
 	let { data } = $props();
-	let interactive = $state(false);
 
 	/** "Jan 2019 - Present" in the data reads "Jan 2019 – Present" on the page. */
 	const dash = (/** @type {string} */ period) => period.replace(' - ', ' – ');
 	const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
-
-	onMount(() => {
-		interactive = true;
-	});
 </script>
 
 <Seo
 	title="Experience"
-	description="What Kunal Bansal can do: eight years as a medical VR startup’s engineering org, across product, infrastructure, security and compliance, and R&D, plus AI contract work."
+	description="Kunal Bansal’s work on real-time surgical video and cloud infrastructure at Immertec, AI agent orchestration in LGTM Studio and speech recognition in Alice."
 />
 
-<div class="container">
-	<div class="print-contact">
-		<p class="print-name">{site.name}</p>
-		<p>{site.email} · github.com/qnlbnsl · linkedin.com/in/qnlbnsl</p>
-	</div>
+<Resume {data} />
 
+<div class="container">
 	<header class="page-head">
-		<p class="meta kicker">Experience</p>
-		<h1 class="display">What I can do.</h1>
-		<p class="lede">{data.summary}</p>
-		<div class="resume-actions">
-			{#if interactive}
-				<button class="button" type="button" onclick={() => window.print()}>
-					Print résumé <Icon name="printer" />
-				</button>
-			{/if}
-			<a class="link-arrow" href="/contact">Get in touch <Icon name="arrow-right" /></a>
+		<div>
+			<p class="meta kicker">Experience</p>
+			<h1 class="display">What it takes to build a company.</h1>
+		</div>
+		<div>
+			<p class="lede">{data.summary}</p>
+			<div class="resume-actions">
+				<a class="button" href="/resume.pdf" data-sveltekit-reload>
+					Résumé PDF · US Letter <Icon name="arrow-up-right" />
+				</a>
+				<a class="link-arrow" href="/resume-a4.pdf" data-sveltekit-reload>
+					A4 PDF <Icon name="arrow-up-right" />
+				</a>
+				<a class="link-arrow" href="/contact">Get in touch <Icon name="arrow-right" /></a>
+			</div>
 		</div>
 	</header>
 
@@ -101,9 +97,34 @@
 				<span class="key current"></span>Current
 				<span class="key"></span>Earlier
 			</p>
+			<article class="project">
+				<h3>{data.recording.title}</h3>
+				<div>
+					{#each data.recording.work as line (line)}<p>{line}</p>{/each}
+				</div>
+			</article>
 		</section>
 	{/each}
 
+	<section class="block" aria-labelledby="side-title">
+		<div class="block-head"><h2 id="side-title">Side Projects</h2></div>
+		{#each data.sideProjects as project (project.href)}
+			<article class="project">
+				<h3><a href={project.href}>{project.name}</a></h3>
+				<div>
+					<p>{project.story}</p>
+					<p>{project.evidence}</p>
+					<a class="link-arrow" href={project.post}
+						>Read the {project.name} case study <Icon name="arrow-right" /></a
+					>
+				</div>
+			</article>
+		{/each}
+	</section>
+
+	<div class="block">
+		<h2>More from Immertec</h2>
+	</div>
 	{#each data.areas as area, i (area.id)}
 		<section class="block area" id={area.id} aria-labelledby="{area.id}-title">
 			<div class="area-head">
@@ -117,19 +138,6 @@
 			</ul>
 		</section>
 	{/each}
-
-	<section class="block area" id="contract" aria-labelledby="contract-title">
-		<div class="area-head">
-			<p class="meta index">Contract work</p>
-			<h2 id="contract-title">{data.contract.title}</h2>
-			<p class="area-summary">{data.contract.company} · {data.contract.where}</p>
-			<p class="meta">{data.contract.period}</p>
-			<p class="tools meta">{data.contract.tools.join(' · ')}</p>
-		</div>
-		<ul class="work">
-			{#each data.contract.work as line (line)}<li>{line}</li>{/each}
-		</ul>
-	</section>
 
 	<section class="block" aria-labelledby="record-title">
 		<div class="block-head">
@@ -162,7 +170,9 @@
 			<div>
 				<dt>Paper</dt>
 				<dd>
-					{data.publication.citation} <span class="muted">{data.publication.venue}.</span>
+					<a href={data.publication.href}>{data.publication.citation}</a>
+					<span class="muted">{data.publication.venue}.</span>
+					{data.publication.finding}
 				</dd>
 			</div>
 			<div>
@@ -177,7 +187,7 @@
 
 	<section class="block" aria-labelledby="skills-title">
 		<div class="block-head">
-			<h2 id="skills-title">What I work with</h2>
+			<h2 id="skills-title">Tools of the trade</h2>
 			<a class="link-arrow" href="/projects">What I build for myself <Icon name="arrow-right" /></a>
 		</div>
 		<dl class="record">
@@ -216,6 +226,27 @@
 		align-items: center;
 		gap: var(--space-3) var(--space-5);
 		margin-top: var(--space-6);
+	}
+
+	.project {
+		display: grid;
+		grid-template-columns: var(--label) minmax(0, 1fr);
+		gap: var(--space-2) var(--gutter);
+		margin-top: var(--space-5);
+		padding-top: var(--space-4);
+		border-top: 1px solid var(--color-border);
+	}
+	.block-head + .project {
+		border: none;
+		margin-top: 0;
+	}
+	.project div {
+		display: grid;
+		gap: var(--space-3);
+		max-width: 72ch;
+	}
+	.project h3 a {
+		color: var(--color-accent);
 	}
 
 	/* The numbers, in one ruled band. */
@@ -381,12 +412,12 @@
 		line-height: 1.7;
 	}
 	.work {
-		display: grid;
-		align-content: start;
-		gap: var(--space-4);
+		margin-left: 1.1em;
 		max-width: 72ch;
-		padding-left: 1.1em;
 		line-height: 1.6;
+	}
+	.work li {
+		padding-bottom: var(--space-4);
 	}
 	.work li::marker {
 		color: var(--color-accent);
@@ -427,10 +458,49 @@
 		color: var(--color-text);
 	}
 
-	.print-contact {
-		display: none;
+	@media screen and (min-width: 821px) {
+		.page-head {
+			display: grid;
+			grid-template-columns: 0.9fr 1.1fr;
+			gap: var(--gutter);
+			align-items: start;
+			padding-block: var(--space-7);
+		}
+		.page-head .lede {
+			margin-top: 0;
+		}
+		.resume-actions {
+			margin-top: var(--space-5);
+		}
+		.note {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			gap: var(--gutter);
+			max-width: none;
+		}
+		.note .link-arrow {
+			flex: none;
+			margin-top: 0;
+		}
+		.block:not(.area) {
+			padding-top: var(--space-7);
+		}
+		.area {
+			margin-top: var(--space-7);
+		}
+		.chart-label {
+			padding-block: var(--space-2);
+		}
 	}
-
+	@media screen and (min-width: 68rem) {
+		.highlights {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+		.highlights li {
+			border-bottom: 0;
+		}
+	}
 	@media (max-width: 820px) {
 		.page-head {
 			padding-block: var(--space-7) var(--space-6);
@@ -450,6 +520,7 @@
 		.block {
 			padding-top: var(--space-7);
 		}
+		.project,
 		.chart li,
 		.area,
 		.record > div {
@@ -478,87 +549,8 @@
 	}
 
 	@media print {
-		.print-contact {
-			display: block;
-			margin-bottom: 14pt;
-		}
-		.print-contact .print-name {
-			font-size: 24pt;
-			font-weight: 600;
-			line-height: 1.2;
-		}
-		.page-head {
-			padding-block: 0 8pt;
-		}
-		.kicker,
-		.resume-actions,
-		.chart,
-		.legend,
-		.note .link-arrow,
-		.block-head .link-arrow {
-			display: none !important;
-		}
-		h1 {
-			font-size: 15pt;
-			letter-spacing: 0;
-		}
-		.page-head .lede {
-			max-width: none;
-			margin-top: 4pt;
-			font-size: 10pt;
-		}
-		.highlights li {
-			padding: 5pt 8pt 5pt 0;
-		}
-		.figure {
-			font-size: 13pt;
-		}
-		.figure-label {
-			font-size: 9pt;
-		}
-		.block {
-			padding-top: 12pt;
-		}
-		.block-head {
-			padding-bottom: 3pt;
-		}
-		h2,
-		.area h2 {
-			font-size: 12pt;
-		}
-		.area {
-			grid-template-columns: 38mm minmax(0, 1fr);
-			gap: 0 6mm;
-			margin-top: 12pt;
-			padding-top: 6pt;
-		}
-		.area-head {
-			position: static;
-			gap: 2pt;
-		}
-		.area-summary,
-		.tools,
-		.note,
-		.record dd,
-		.record .meta {
-			font-size: 9pt;
-		}
-		.work {
-			gap: 2pt;
-			font-size: 9.5pt;
-			line-height: 1.4;
-		}
-		.work li,
-		.record > div {
-			break-inside: avoid;
-		}
-		.record > div {
-			grid-template-columns: 38mm minmax(0, 1fr);
-			gap: 0 6mm;
-			padding-block: 4pt;
-		}
-		.record dt {
-			font-size: 10pt;
+		.container {
+			display: none;
 		}
 	}
 </style>

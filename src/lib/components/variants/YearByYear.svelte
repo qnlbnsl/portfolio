@@ -130,9 +130,11 @@
 <style>
 	.yby {
 		display: grid;
-		grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
-		gap: var(--space-8);
+		width: min(100%, 52rem);
+		margin-inline: auto;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		margin-top: var(--space-7);
+		overflow-wrap: anywhere;
 	}
 
 	/* The card that stays put while the years scroll past. */
@@ -140,6 +142,7 @@
 		position: sticky;
 		top: var(--space-6);
 		align-self: start;
+		margin-right: var(--space-6);
 		display: grid;
 		gap: var(--space-4);
 		padding: var(--space-4) var(--space-5) var(--space-5);
@@ -191,13 +194,14 @@
 	/* The years, down a line: the titles held, new ones marked. */
 	.years {
 		list-style: none;
+		margin-left: -1px;
 		border-left: 2px solid var(--color-border);
 	}
 	.years > li {
 		position: relative;
-		min-height: 30vh;
+		min-height: clamp(9rem, 16vh, 12rem);
 		padding: 0 0 var(--space-6) var(--space-6);
-		opacity: 0.45;
+		opacity: 0.8;
 		transition: opacity var(--motion-slow) var(--ease);
 	}
 	.years > li:last-child {
@@ -283,7 +287,8 @@
 
 	@media (max-width: 820px) {
 		.yby {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
+			max-width: 40rem;
 		}
 		.stage {
 			display: none;
@@ -310,6 +315,26 @@
 		.years > li {
 			min-height: 0;
 			opacity: 1;
+			padding-left: 0;
+		}
+		.years {
+			margin-left: 0;
+			border-left: none;
+		}
+		.years > li::before {
+			display: none;
+		}
+		.years h3 {
+			display: flex;
+			align-items: center;
+			gap: var(--space-3);
+		}
+		.years h3::before,
+		.years h3::after {
+			content: '';
+			flex: 1;
+			height: 1px;
+			background: var(--color-border);
 		}
 		.titles li.new {
 			font-size: var(--text-lg);

@@ -1,6 +1,7 @@
 import {
+	sideProjects,
 	areas,
-	contract,
+	recording,
 	education,
 	experience,
 	highlights,
@@ -16,10 +17,11 @@ export function load() {
 	// The page is built once at deploy time, so "today" is the day of the build.
 	const today = new Date();
 	return {
+		sideProjects,
 		summary,
 		highlights,
 		areas,
-		contract,
+		recording,
 		patents,
 		publication,
 		education,

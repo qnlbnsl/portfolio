@@ -100,7 +100,7 @@
 
 	{#if project.built?.length}
 		<section class="built" aria-labelledby="built-title">
-			<h2 id="built-title">What I built</h2>
+			<h2 id="built-title">{project.group === 'work' ? 'What we built' : 'What I built'}</h2>
 			<ul>
 				{#each project.built as line (line)}<li>{line}</li>{/each}
 			</ul>

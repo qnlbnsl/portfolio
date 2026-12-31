@@ -65,6 +65,12 @@ Every page except the contact form is built once at deploy time.
 
 `yarn test` plays every map through and fails if one cannot be finished. The game has its own palette and does not use the site’s colour tokens; that is on purpose.
 
+## Generate the résumé PDFs
+
+The Experience and Contact pages open preformatted US Letter and A4 files. The PDFs preserve the page breaks even if a reader’s browser uses another default paper size.
+
+After editing the résumé or its source data, run `yarn resume` with the Playwright Chromium browser installed. This renders the Experience print layout on a temporary local server, checks that the two sheets fit and updates `static/resume.pdf` and `static/resume-a4.pdf`. Include both files with the edit. A normal build serves these files without requiring a browser on the deployment host.
+
 ## Add a blog post
 
 Create `src/lib/posts/<slug>.svx`. The file name is the address: `/blog/<slug>`.
