@@ -2,6 +2,8 @@
 
 The public home of Kunal Bansal, systems engineer: who he is, what he does, his personal projects, and a short blog of builds and guides. It is a SvelteKit application deployed on Vercel.
 
+Read [the writing guide](VOICE.md) before editing site copy or the résumé.
+
 ## Run it
 
 Use the Node version in `.nvmrc`.
