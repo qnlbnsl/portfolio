@@ -14,6 +14,7 @@ import {
 	platformMigration,
 	videoPipelines
 } from '../src/lib/data/experience.js';
+import { lessons } from '../src/lib/data/home.js';
 import { headingIds } from '../src/lib/utils/heading-ids.js';
 import { headingsOf } from '../src/lib/utils/posts.js';
 
@@ -77,7 +78,7 @@ test('every post has the fields the listings need, and no unknown ones', () => {
 	}
 });
 
-test('exactly one published post leads the home page', () => {
+test('exactly one published post is marked as featured', () => {
 	const featured = posts.filter(({ fields }) => fields.featured === 'true');
 	assert.equal(featured.length, 1);
 	assert.notEqual(featured[0].fields.archive, 'true');
@@ -129,7 +130,7 @@ test('projects have unique addresses, a known group, and complete pages', () => 
 	assert.ok(projects.some((project) => project.home));
 });
 
-test('every link from the résumé and the projects leads to something that exists', () => {
+test('lessons, résumé and project links lead to published pages', () => {
 	// A draft is absent from the published site, so nothing may link to one.
 	const addresses = new Set([
 		'/experience',
@@ -137,6 +138,7 @@ test('every link from the résumé and the projects leads to something that exis
 		...projectIds.map((id) => `/projects/${id}`)
 	]);
 	const links = [
+		...lessons.map(({ href }) => href),
 		...sideProjects.flatMap(({ href, post }) => [href, post]),
 		...experience.flatMap((company) => company.roles.map((role) => role.link)),
 		...projects.flatMap((project) => (project.links ?? []).map((link) => link.href)),

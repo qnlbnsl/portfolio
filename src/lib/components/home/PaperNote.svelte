@@ -32,7 +32,7 @@
 </script>
 
 <script>
-	/** @type {{ kind: 'portrait' | 'rack' | 'degree' | 'estimate' | 'luck', children: import('svelte').Snippet }} */
+	/** @type {{ kind: 'portrait' | 'rack' | 'degree' | 'estimate' | 'luck' | 'aside', children: import('svelte').Snippet }} */
 	let { kind, children } = $props();
 </script>
 
@@ -125,6 +125,11 @@
 		--light: 216deg;
 		--bend: 1px 1px 15% 33% / 2px 1px 3% 8%;
 		padding: 0;
+	}
+	.aside {
+		--turn: -4.5deg;
+		padding: var(--space-2) var(--space-4) var(--space-3);
+		max-width: min(100%, 11em);
 	}
 	.estimate {
 		--paper: var(--paper-pink);

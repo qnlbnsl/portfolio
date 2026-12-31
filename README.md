@@ -54,6 +54,12 @@ The contact form needs `TODOIST_API_KEY` and `TODOIST_PROJECT_ID`. Copy `.env.ex
 
 Every page except the contact form is built once at deploy time.
 
+## The homepage
+
+The three stories live in `src/routes/+page.svelte`. The interactive figures live in `src/lib/components/home/`. Keep the direction illustration separate from the recorded measurements. Both the homepage and the article read the chart data in `src/lib/data/microphones.js`.
+
+The opening, linked lessons and timeline copy live in `src/lib/data/home.js`. The homepage uses explicit project links so the order and the accompanying demonstrations stay together.
+
 ## The game
 
 `/play` is Kunal’s Life Simulator: a three-level first-person shooter where the enemies are things from the job. Home shows a moving preview of it and loads the game’s code only when that preview scrolls into view.
@@ -94,7 +100,7 @@ kind: 'guide'
 | `kind`           | yes      | `'build'` for a thing that was made, `'guide'` for how to do a thing. It decides the blog section. |
 | `date`           | no       | The day the work happened, as `'YYYY-MM-DD'` in quotes. Leave it out when the day is not known.    |
 | `project`        | no       | The `id` of a project in `src/lib/data/projects.js`. The post then appears on that project’s page. |
-| `featured: true` | no       | Leads the blog section on Home. Exactly one post has it.                                           |
+| `featured: true` | no       | Marks the featured post. Exactly one post has it.                                                  |
 | `archive: true`  | no       | Earlier writing: kept reachable in a folded list, left out of the feed. Needs no `kind`.           |
 | `draft: true`    | no       | For a file in `src/lib/posts/drafts/`. Visible in `yarn dev`, absent from a production build.      |
 
@@ -108,7 +114,7 @@ Immertec and Enkra are covered by non-disclosure agreements. Posts and project p
 
 ## Add a project
 
-Add an object to `projects` in `src/lib/data/projects.js`. The typedef at the top of that file describes each field. `home: true` puts it in the list on Home.
+Add an object to `projects` in `src/lib/data/projects.js`. The typedef at the top of that file describes each field. The homepage stories are curated separately.
 
 ## Add a picture to a project
 

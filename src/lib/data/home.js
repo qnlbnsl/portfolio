@@ -1,7 +1,6 @@
-// The main page tells the long version. The older design variants use
-// the shorter introduction and share the board, timeline and proof.
-import { experience } from '$lib/data/experience.js';
-import { buildTimeline, yearByYear } from '$lib/utils/timeline.js';
+// The homepage and earlier design variants share the introduction and timeline.
+import { experience } from './experience.js';
+import { buildTimeline, yearByYear } from '../utils/timeline.js';
 
 /** The roles told one year at a time, oldest first. */
 export function homeYears(today = new Date()) {
@@ -53,23 +52,43 @@ export const intro = {
 export const opening = {
 	hook: 'I have a habit of getting involved in things that are technically none of my business.',
 	examples:
-		'Sometimes that means fixing a production issue, figuring out why a company is spending too much money, or sitting down with a blank document and figuring out how to get a research project funded.',
+		'That’s how a cybersecurity graduate ended up in an operating room at six in the morning, helped develop technology that became three patents, and eventually started building software to manage other software engineers.',
 	rack: 'It’s why I tried to build a virtual reality headset in college. It’s also why there’s a server rack in my laundry room, right next to the water heater and all the plumbing.',
 	dryer: 'The washer and dryer lost that particular argument. I needed the 240\u00a0V outlet.',
 	degree:
-		'I somehow graduated with a double major in cybersecurity and management information systems, and within a few weeks, landed myself in a hospital in Texas at six in the morning.',
+		'I somehow graduated with a double major in cybersecurity and management information systems. A few weeks later, I was in a hospital in Texas.',
 	link: 'it wasn’t because somebody clicked a link they shouldn’t have.',
 	surgery:
 		'I was standing in an operating room, watching a surgeon perform a cochlear implant while we streamed the whole thing live over the internet.',
 	punchline: 'I was there to make sure the link worked.',
-	questions:
-		'I like figuring things out. How something works, why someone built it that way, what I’d do differently, and, inevitably, how hard it would be to build it myself.',
 	estimate: 'Usually, I figure it shouldn’t take too long.',
-	path: 'Over the years, that’s taken me through software engineering, cybersecurity, medical research, product development and the business of running a startup.',
 	companies:
 		'I’ve spent the last eight years helping build a company from the inside. Now I’m taking everything I’ve learned and building companies of my own.',
 	closing: 'We’ll see how that goes...'
 };
+
+export const lessons = [
+	{
+		title: '5,762 passing tests can still mean absolutely nothing.',
+		href: '/blog/tests-green-reply-in-pieces',
+		subject: 'LGTM Studio'
+	},
+	{
+		title: 'An average can hide the one failure that matters.',
+		href: '/blog/four-microphones-one-voice',
+		subject: 'Alice'
+	},
+	{
+		title: 'A limit on concurrency isn’t a budget.',
+		href: '/blog/130-reviewers-say-no',
+		subject: 'LGTM Studio'
+	},
+	{
+		title: 'The best place to design a product is where somebody uses it.',
+		href: '/projects/immertec',
+		subject: 'Immertec'
+	}
+];
 
 export const jobs = {
 	title: 'Eight years building Immertec.',

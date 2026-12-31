@@ -2,7 +2,10 @@
 	import { onMount, tick } from 'svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
-	import { site } from '$lib/site.js';
+	import VideoPath from '$lib/components/home/VideoPath.svelte';
+	import AgentReplay from '$lib/components/home/AgentReplay.svelte';
+	import MicrophoneTest from '$lib/components/home/MicrophoneTest.svelte';
+	import { publication } from '$lib/data/experience.js';
 	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
 	import YearByYear from '$lib/components/variants/YearByYear.svelte';
@@ -16,22 +19,12 @@
 		intro,
 		opening,
 		jobs,
-		proof,
-		team,
-		beliefs,
-		more,
+		lessons,
 		closing,
 		started,
 		duties,
 		yearBeats
 	} from '$lib/data/home.js';
-
-	// Home: the mix of the instrument panel and the playful story (it began
-	// as /variants/mix). One rule decides which style each part takes:
-	// anything that shows data or status is the instrument panel (status bar,
-	// the title board, the proof board, the cursor); anything about me as a
-	// person is the playful story (the squiggle, the photo, the highlighter,
-	// the beliefs, the doors, the game). The seven jobs are told year by year.
 
 	let { data } = $props();
 
@@ -84,12 +77,11 @@
 		ry = ((event.clientX - box.left) / box.width - 0.5) * 16;
 		rx = -((event.clientY - box.top) / box.height - 0.5) * 16;
 	}
-
-	const board = [...proof, { ...team, text: '' }];
-	const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
 </script>
 
-<Seo description={site.description} />
+<Seo
+	description="I’m Kunal Bansal. I work on live surgical video at Immertec, build tools to coordinate teams of AI agents, and run experiments with a four-microphone voice assistant."
+/>
 
 <div class="status">
 	<div class="container status-inner meta">
@@ -117,6 +109,17 @@
 			</div>
 			<p>{opening.hook}</p>
 			<p>{opening.examples}</p>
+			<div class="annotated confession">
+				<p>
+					The software engineers are artificial, by the way.<br /><em>Probably</em> should’ve mentioned
+					that sooner...
+				</p>
+				<PaperNote kind="aside"><Handwriting text="So you knew..." /></PaperNote>
+			</div>
+			<div class="links">
+				<a class="link-arrow" href="#work">See what I’m building <Icon name="arrow-right" /></a>
+				<a class="link-arrow" href="/resume.pdf" download>Résumé <Icon name="download" /></a>
+			</div>
 		</div>
 		<figure
 			class="photo"
@@ -146,75 +149,140 @@
 			</figcaption>
 		</figure>
 	</div>
-
-	<div class="story copy">
-		<p class="curiosity">I also have a rather <PenCorrection /> relationship with curiosity.</p>
-		<div class="laundry">
-			<PaperNote kind="rack">
-				<NoteSketch kind="rack" />
-				<Handwriting text="I did ask for" /><br />
-				<Handwriting text="liquid cooling..." />
-			</PaperNote>
-			<p>{opening.rack}</p>
-			<p>{opening.dryer}</p>
-		</div>
-		<p>{opening.degree}</p>
-		<p>
-			<button
-				class="dots"
-				aria-expanded={signatureOpen}
-				aria-controls="signature"
-				onclick={toggleSignature}
-				>No<span>...</span><span class="sr-only"> Toggle my note about ellipses</span></button
-			>
-			{opening.link}
-		</p>
-		<p>{opening.surgery}</p>
-		<div class="annotated hospital">
-			<p class="emphasis">{opening.punchline}</p>
-			<PaperNote kind="degree">
-				<button
-					id="signature"
-					class="signature"
-					aria-live="polite"
-					aria-pressed={signatureOpen}
-					onclick={toggleSignature}
-				>
-					{#if signatureOpen}
-						<strong><Handwriting text="That’s my signature..." /></strong><br />
-						Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......
-					{:else}
-						<Handwriting text="Neither of my degrees covered this..." />
-						<svg viewBox="0 0 116 11" aria-hidden="true"
-							><path d="M2 6Q37 1 94 4L113 5Q60 5 29 9" /></svg
-						>
-					{/if}
-				</button>
-			</PaperNote>
-		</div>
-		<p class="jack" use:inview>{intro.jack[0]}<s>{intro.jack[1]}</s>{intro.jack[2]}</p>
-		<p>{opening.questions}</p>
-		<div class="annotated estimate">
-			<p>{opening.estimate}</p>
-			<PaperNote kind="estimate"><Handwriting text="Yeah, right........" /></PaperNote>
-		</div>
-		<p>{opening.path}</p>
-		<p>{opening.companies}</p>
-		<div class="annotated last">
-			<p class="thesis" use:inview><mark>{opening.closing}</mark></p>
-			<PaperNote kind="luck"><NoteSketch kind="luck" /></PaperNote>
-		</div>
-	</div>
-	<div class="cta">
-		<p>{intro.cta}</p>
-		<a class="button" href="/contact">Let’s talk <Icon name="arrow-right" /></a>
-	</div>
 </section>
 
-<section class="container section rule-top" aria-labelledby="jobs-title" id="timeline">
+<section class="container chapter rule-top" id="work" aria-labelledby="work-title" use:placeNotes>
+	<p class="meta index">01 / 04</p>
+	<h2 class="heading" id="work-title">How hard could it be?</h2>
+	<div class="annotated estimate">
+		<p>{opening.estimate}</p>
+		<PaperNote kind="estimate"><Handwriting text="Yeah, right........" /></PaperNote>
+	</div>
+
+	<article id="immertec">
+		<div class="copy">
+			<p class="meta">Immertec</p>
+			<h3>Can you teach surgery from a thousand miles away?</h3>
+			<p>{opening.degree}</p>
+			<p>
+				<button
+					class="dots"
+					aria-expanded={signatureOpen}
+					aria-controls="signature"
+					onclick={toggleSignature}
+					>No<span>...</span><span class="sr-only"> Toggle my note about ellipses</span></button
+				>
+				{opening.link}
+			</p>
+			<p>{opening.surgery}</p>
+			<div class="annotated hospital">
+				<p class="emphasis">{opening.punchline}</p>
+				<PaperNote kind="degree">
+					<button
+						id="signature"
+						class="signature"
+						aria-live="polite"
+						aria-pressed={signatureOpen}
+						onclick={toggleSignature}
+					>
+						{#if signatureOpen}
+							<strong><Handwriting text="That’s my signature..." /></strong><br />
+							Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......
+						{:else}
+							<Handwriting text="Neither of my degrees covered this..." />
+							<svg viewBox="0 0 116 11" aria-hidden="true"
+								><path d="M2 6Q37 1 94 4L113 5Q60 5 29 9" /></svg
+							>
+						{/if}
+					</button>
+				</PaperNote>
+			</div>
+
+			<p>
+				Now a physician can put on a headset, watch the operation and ask the surgeon a question
+				while it’s happening.
+			</p>
+			<div class="links">
+				<a href="/projects/immertec" class="link-arrow"
+					>How we built it <Icon name="arrow-right" /></a
+				>
+				<a href={publication.href} class="link-arrow"
+					>Our latency study <Icon name="arrow-up-right" /></a
+				>
+			</div>
+		</div>
+		<figure class="demo" aria-label="Follow a surgical video stream"><VideoPath /></figure>
+	</article>
+	<article id="lgtm-studio">
+		<div class="copy">
+			<p class="meta">LGTM Studio</p>
+			<h3>Can I build an engineering team out of AI agents?</h3>
+			<p>
+				If I have to go through 80 chat windows to figure out who’s waiting on me, I’ve probably
+				created more work for myself. So I’m building LGTM Studio to put those questions in one
+				place.
+			</p>
+			<p>
+				I split the work up so agents could build in parallel. For the engine, I had agents from a
+				different provider write the tests and review each builder’s work.
+			</p>
+			<p>
+				In one round, 80 agents fixed 130 of 133 review items. We merged it all in one pull request.
+				All 5,762 tests passed.
+			</p>
+			<div class="annotated">
+				<p class="emphasis">Then I opened the app and tried to send a message. It didn’t work.</p>
+				<PaperNote kind="aside"><Handwriting text="Well, shit..." /></PaperNote>
+			</div>
+			<div class="links">
+				<a class="link-arrow" href="/projects/lgtm-studio"
+					>Inside LGTM Studio <Icon name="arrow-right" /></a
+				>
+				<a class="link-arrow" href="/blog/tests-green-reply-in-pieces"
+					>What the tests missed <Icon name="arrow-right" /></a
+				>
+			</div>
+		</div>
+		<figure class="demo" aria-label="Replay the first agent reply"><AgentReplay /></figure>
+	</article>
+	<article id="alice">
+		<div class="copy">
+			<p class="meta">Alice</p>
+			<h3>Can I build a better Alexa?</h3>
+			<p>First, I’d like to be able to interrupt her.</p>
+			<p>
+				I got four microphones working in sync and read the same ten sentences 18 times. With the
+				speaker talking over me, aiming the microphones at my voice cut the errors from 40.5 to 24.7
+				per hundred words.
+			</p>
+			<p>
+				I’d already decided that if a single recording got worse by two words, the whole thing
+				failed.
+			</p>
+			<div class="annotated">
+				<p class="emphasis">In a quiet room, one take went from one wrong word to three.</p>
+				<PaperNote kind="aside"
+					><Handwriting text="Apparently, averaging things hides problems..." /></PaperNote
+				>
+			</div>
+			<div class="links">
+				<a class="link-arrow" href="/projects/alice">Meet Alice <Icon name="arrow-right" /></a>
+				<a class="link-arrow" href="/blog/four-microphones-one-voice"
+					>Read the experiment <Icon name="arrow-right" /></a
+				>
+			</div>
+		</div>
+		<figure class="demo" aria-label="Illustration and results of the microphone experiment">
+			<MicrophoneTest />
+		</figure>
+	</article>
+	<a class="link-arrow" href="/projects">All projects <Icon name="arrow-right" /></a>
+</section>
+
+<section class="container chapter rule-top" aria-labelledby="jobs-title" id="timeline">
 	<div class="jobs-head">
 		<div>
-			<p class="meta index">01 / 04</p>
+			<p class="meta index">02 / 04</p>
 			<h2 class="heading" id="jobs-title">{jobs.title}</h2>
 		</div>
 		<div class="body">
@@ -225,61 +293,57 @@
 	</div>
 
 	<YearByYear steps={data.years} {duties} beats={yearBeats} href={(id) => `/experience#${id}`} />
+	<a class="link-arrow" href="/experience">My work at Immertec <Icon name="arrow-right" /></a>
 </section>
 
-<section class="panel" aria-labelledby="proof-title">
-	<div class="container panel-inner">
-		<p class="meta index">02 / 04</p>
-		<h2 class="heading" id="proof-title">What that looks like.</h2>
-		<ol class="departures">
-			<li class="head meta" aria-hidden="true">
-				<span>Line</span><span>Reading</span><span>Detail</span>
-			</li>
-			{#each board as row, i (row.label)}
-				<li>
-					<span class="meta line">{pad(i + 1)} {row.label}</span>
-					<span class="reading"><SplitFlap text={row.figure} cells={13} /></span>
-					{#if row.text}
-						<p>{row.text}</p>
-					{:else}
-						<p>
-							{team.leadIn}
-							<a href={team.href}>LGTM Studio</a>, which I built.
-						</p>
-					{/if}
-				</li>
-			{/each}
-		</ol>
-	</div>
-</section>
-
-<section class="container section" aria-labelledby="beliefs-title">
+<section class="container chapter rule-top" aria-labelledby="lessons-title">
 	<p class="meta index">03 / 04</p>
-	<h2 class="heading" id="beliefs-title">What I believe.</h2>
-	<ol class="beliefs">
-		{#each beliefs as belief, i (belief.title)}
+	<h2 class="heading" id="lessons-title">Things I’ve learned the expensive way.</h2>
+	<ol class="lessons">
+		{#each lessons as lesson, i (lesson.href)}
 			<li>
-				<span class="big-num" aria-hidden="true">{i + 1}</span>
-				<h3>{belief.title}</h3>
-				<p>{belief.text}</p>
+				<a href={lesson.href}>
+					<span class="meta">0{i + 1}</span>
+					<span>{lesson.title}</span>
+					<span class="meta subject">{lesson.subject}</span>
+					<Icon name="arrow-right" />
+				</a>
 			</li>
 		{/each}
 	</ol>
 </section>
 
-<section class="container section rule-top" aria-labelledby="more-title">
+<section class="container chapter rule-top" aria-labelledby="now-title" use:placeNotes>
 	<p class="meta index">04 / 04</p>
-	<h2 class="heading" id="more-title">If you want more.</h2>
-	<ul class="more">
-		{#each more as item (item.href)}
-			<li>
-				<a href={item.href}>
-					<span class="more-name">{item.name} <Icon name="arrow-right" size={20} /></span>
-					<span class="more-text">{item.text}</span>
-				</a>
-			</li>
-		{/each}
-	</ul>
+	<h2 class="heading" id="now-title">What I’m working on now.</h2>
+	<div class="story copy">
+		<p>
+			At <a href="/experience">Immertec</a>, I built a local C++ recorder that combines camera feeds
+			in real time using CUDA. I’m building two pipelines now, one for recording surgery on site and
+			one for editing it in a browser. Staff will be able to sync the feeds and redact sensitive
+			details before rendering the full-resolution video.
+		</p>
+		<p>
+			At home, I’m building <a href="/projects/lgtm-studio">LGTM Studio</a> to keep track of my AI agents
+			and an iPhone app that locks me out of shopping apps when I’ve spent my budget.
+		</p>
+		<p class="curiosity">I also have a rather <PenCorrection /> relationship with curiosity.</p>
+		<div class="laundry">
+			<PaperNote kind="rack">
+				<NoteSketch kind="rack" />
+				<Handwriting text="I did ask for" /><br />
+				<Handwriting text="liquid cooling..." />
+			</PaperNote>
+			<p>{opening.rack}</p>
+			<p>{opening.dryer}</p>
+		</div>
+
+		<p>{opening.companies}</p>
+		<div class="annotated last">
+			<p class="thesis" use:inview><mark>{opening.closing}</mark></p>
+			<PaperNote kind="luck"><NoteSketch kind="luck" /></PaperNote>
+		</div>
+	</div>
 </section>
 
 <section class="container section game" aria-labelledby="game-title">
@@ -364,9 +428,8 @@
 		font-weight: 700;
 	}
 	.story {
-		margin-top: var(--space-4);
-		padding-block: var(--space-4) var(--space-2);
-		border-top: 1px solid var(--color-border);
+		margin-top: var(--space-5);
+		font-size: var(--text-lg);
 	}
 	.curiosity {
 		/* Leave room for the handwriting when the corrected word ends a line. */
@@ -390,6 +453,9 @@
 	}
 	.hospital {
 		flex-wrap: wrap;
+	}
+	.confession {
+		align-items: end;
 	}
 	.estimate {
 		padding-block: var(--space-1);
@@ -489,29 +555,11 @@
 	.title-board p {
 		font-size: var(--text-lg);
 	}
-	/* Playful: the old saying, with its insult crossed out in red. */
-	.curiosity,
-	.jack {
+	.curiosity {
 		font-size: var(--text-xl);
 		font-weight: var(--weight-display);
 		line-height: 1.35;
 		letter-spacing: var(--tracking-heading);
-		text-wrap: balance;
-	}
-	s {
-		text-decoration: none;
-		color: var(--color-muted);
-		background: linear-gradient(var(--color-accent), var(--color-accent)) 0 58% / 100% 3px no-repeat;
-		-webkit-box-decoration-break: clone;
-		box-decoration-break: clone;
-	}
-	.jack:global(.armed.in) s {
-		animation: strike 600ms var(--ease) both;
-	}
-	@keyframes strike {
-		from {
-			background-size: 0% 3px;
-		}
 	}
 	/* Playful: a highlighter pass over the thesis. */
 	.thesis {
@@ -539,22 +587,20 @@
 			background-size: 0% 100%;
 		}
 	}
-	.cta {
+	.links {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-4) var(--space-5);
-		padding-top: var(--space-5);
-		border-top: 1px solid var(--color-border);
+		gap: 0 var(--space-5);
 	}
-	.cta p {
-		flex: 1 1 18rem;
-		font-size: var(--text-lg);
-		font-weight: var(--weight-medium);
-		line-height: 1.45;
+	.links .link-arrow,
+	.chapter > .link-arrow {
+		font-size: var(--text-md);
+		text-decoration-color: var(--color-accent);
 	}
-	.cta .button {
-		padding-inline: min(var(--space-5), 7vw);
+
+	.confession em {
+		font-weight: var(--weight-display);
 	}
 	/* Playful: the portrait as a taped-down print that leans toward the pointer. */
 	.photo {
@@ -583,7 +629,7 @@
 		right: var(--space-3);
 		bottom: -1.7em;
 	}
-	.hero :global(.tape) {
+	:is(.hero, .chapter) :global(.tape) {
 		background:
 			var(--paper-grain),
 			linear-gradient(
@@ -646,129 +692,83 @@
 		line-height: var(--leading-body);
 	}
 
-	/* ---- Instrument: the proof as a departures board, the one dark panel ---- */
-	.panel {
-		background: var(--color-panel);
-		color: var(--color-on-panel);
-		--flap-bg: #151b27;
-		--flap-ink: #f7f8f9;
+	.chapter {
+		padding-block: var(--space-7);
 	}
-	.panel .index {
-		color: var(--color-panel-accent);
+	#work .estimate {
+		margin-block: var(--space-2) var(--space-5);
+		font-size: var(--text-read);
 	}
-	.panel-inner {
-		padding-block: var(--section-y);
-	}
-	/* One grid for the whole board, shared by every row, so the columns line up. */
-	.departures {
+	article {
 		display: grid;
-		grid-template-columns: 11rem auto minmax(0, 1fr);
-		margin-top: var(--space-7);
-		list-style: none;
-	}
-	.departures li {
-		display: grid;
-		grid-column: 1 / -1;
-		grid-template-columns: subgrid;
-		gap: var(--space-3) var(--space-6);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
 		align-items: center;
-		padding-block: var(--space-4);
-		border-bottom: 1px solid var(--color-panel-border);
+		gap: var(--space-7);
+		border-top: 1px solid var(--color-border);
+		padding-block: var(--space-7);
 	}
-	.departures .head {
-		padding-block: 0 var(--space-3);
-		color: var(--color-panel-muted);
+	article .copy {
+		font-size: var(--text-read);
+		line-height: 1.5;
 	}
-	.line {
-		color: var(--color-panel-accent);
-	}
-	.reading {
-		font-size: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
-	}
-	.departures p {
-		font-size: var(--text-md);
-		line-height: var(--leading-body);
-		color: var(--color-panel-muted);
-	}
-	.departures a {
-		color: var(--color-on-panel);
-		text-decoration-color: var(--color-panel-accent);
-	}
-
-	/* ---- Playful: hollow numbers that fill in when you hover their belief ---- */
-	.beliefs {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-7) var(--space-8);
-		margin-top: var(--space-7);
-		list-style: none;
-	}
-	.big-num {
-		display: block;
-		font-size: 5rem;
-		font-weight: var(--weight-display);
-		line-height: 0.9;
-		color: transparent;
-		-webkit-text-stroke: 2px var(--color-accent);
-		transition: color var(--motion-slow) var(--ease);
-	}
-	.beliefs li:hover .big-num {
+	article .meta {
 		color: var(--color-accent);
 	}
-	.beliefs h3 {
-		margin-top: var(--space-4);
-		font-size: var(--text-xl);
-		line-height: var(--leading-heading);
-		letter-spacing: var(--tracking-heading);
+	h3 {
+		font-size: var(--text-2xl);
 	}
-	.beliefs p {
-		margin-top: var(--space-3);
-		font-size: var(--text-read);
-		line-height: var(--leading-body);
+	article .annotated :global(.aside) {
+		max-width: 42%;
 	}
-
-	/* ---- Playful: four chunky doors that hop when you point at them ---- */
-	.more {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: var(--space-4);
-		margin-top: var(--space-6);
+	.demo {
+		--color-focus: var(--color-panel-accent);
+		margin: 0;
+		min-width: 0;
+		color: var(--color-on-panel);
+		background-color: var(--color-panel);
+		background-image: radial-gradient(
+			color-mix(in srgb, var(--color-panel-border) 50%, transparent) 0.8px,
+			transparent 1px
+		);
+		background-size: var(--space-4) var(--space-4);
+		padding: clamp(var(--space-4), 3vw, var(--space-6));
+		border-radius: var(--radius-md);
+	}
+	.demo :global(.meta) {
+		color: var(--color-panel-muted);
+	}
+	.demo :global(button) {
+		background: transparent;
+		border: none;
+		min-height: var(--row);
+		border-bottom: 2px solid var(--color-panel-border);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-medium);
+	}
+	.demo :global(button:is(:hover, [aria-pressed='true'])) {
+		color: var(--color-panel-accent);
+		border-color: currentColor;
+		background: var(--color-panel-raised);
+	}
+	.lessons {
+		margin-top: var(--space-5);
 		list-style: none;
 	}
-	.more a {
+	.lessons a {
 		display: grid;
-		gap: var(--space-2);
-		height: 100%;
-		padding: var(--space-5);
-		border: 2px solid var(--color-text);
-		border-radius: var(--radius-md);
-		text-decoration: none;
-		box-shadow: 4px 4px 0 var(--color-text);
-		transition:
-			transform var(--motion-fast) var(--ease),
-			box-shadow var(--motion-fast) var(--ease),
-			background var(--motion-fast) var(--ease);
-	}
-	.more a:hover {
-		background: var(--color-accent);
-		color: var(--color-primary-contrast);
-		transform: translate(-2px, -3px);
-		box-shadow: 6px 7px 0 var(--color-text);
-	}
-	.more a:active {
-		transform: translate(2px, 2px);
-		box-shadow: 1px 1px 0 var(--color-text);
-	}
-	.more-name {
-		display: flex;
+		grid-template-columns: auto 1fr auto auto;
 		align-items: center;
-		justify-content: space-between;
-		font-size: var(--text-xl);
-		font-weight: var(--weight-display);
+		gap: var(--space-4);
+		border-top: 1px solid var(--color-border);
+		padding-block: var(--space-5);
+		font-size: var(--text-lg);
+		line-height: 1.35;
+		font-weight: var(--weight-medium);
+		text-decoration: none;
 	}
-	.more-text {
-		font-size: var(--text-md);
-		line-height: 1.5;
+	.lessons a:hover,
+	.lessons .meta:first-child {
+		color: var(--color-accent);
 	}
 
 	.game {
@@ -807,8 +807,7 @@
 		.led,
 		.cursor,
 		.name path,
-		mark,
-		s {
+		mark {
 			animation: none;
 		}
 	}
@@ -832,8 +831,7 @@
 			gap: var(--space-4);
 		}
 		.story {
-			margin-top: var(--space-2);
-			padding-top: var(--space-3);
+			font-size: var(--text-read);
 		}
 		.curiosity {
 			font-size: var(--text-lg);
@@ -865,15 +863,27 @@
 		.hospital :global(.post-it) {
 			margin-left: auto;
 		}
-		.departures {
+		article {
 			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-4);
+			padding-block: var(--space-6);
 		}
-		.departures .head {
+		.lessons a {
+			grid-template-columns: auto 1fr auto;
+			font-size: var(--text-read);
+		}
+		.subject {
 			display: none;
 		}
-		.beliefs,
-		.more {
-			grid-template-columns: 1fr;
+		.confession,
+		article .annotated {
+			row-gap: var(--space-2);
+			flex-wrap: wrap;
+		}
+		.confession :global(.aside),
+		article .annotated :global(.aside) {
+			margin-left: auto;
+			max-width: min(100%, 11em);
 		}
 		.closing {
 			grid-template-columns: 1fr;
