@@ -14,7 +14,6 @@ import {
 	platformMigration,
 	videoPipelines
 } from '../src/lib/data/experience.js';
-import { lessons } from '../src/lib/data/home.js';
 import { headingIds } from '../src/lib/utils/heading-ids.js';
 import { headingsOf } from '../src/lib/utils/posts.js';
 
@@ -131,7 +130,7 @@ test('projects have unique addresses, a known group, and complete pages', () => 
 	assert.ok(projects.some((project) => project.home));
 });
 
-test('lessons, résumé and project links lead to published pages', () => {
+test('résumé and project links lead to published pages', () => {
 	// A draft is absent from the published site, so nothing may link to one.
 	const addresses = new Set([
 		'/experience',
@@ -139,7 +138,6 @@ test('lessons, résumé and project links lead to published pages', () => {
 		...projectIds.map((id) => `/projects/${id}`)
 	]);
 	const links = [
-		...lessons.map(({ href }) => href),
 		...sideProjects.flatMap(({ href, post }) => [href, post]),
 		...experience.flatMap((company) => company.roles.map((role) => role.link)),
 		...projects.flatMap((project) => (project.links ?? []).map((link) => link.href)),

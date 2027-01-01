@@ -10,8 +10,8 @@
 	import VoiceFocus from '$lib/components/home/VoiceFocus.svelte';
 	import { publication } from '$lib/data/experience.js';
 	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
-	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
-	import YearByYear from '$lib/components/variants/YearByYear.svelte';
+	import SplitFlap from '$lib/components/home/SplitFlap.svelte';
+	import YearByYear from '$lib/components/home/YearByYear.svelte';
 	import Handwriting from '$lib/components/home/Handwriting.svelte';
 	import InkSample from '$lib/components/home/InkSample.svelte';
 	import PenCorrection from '$lib/components/home/PenCorrection.svelte';
@@ -23,7 +23,7 @@
 		intro,
 		opening,
 		jobs,
-		lessons,
+		principles,
 		closing,
 		started,
 		duties,
@@ -356,21 +356,22 @@
 	<a class="link-arrow" href="/experience">My work at Immertec <Icon name="arrow-right" /></a>
 </section>
 
-<section class="container chapter rule-top" aria-labelledby="lessons-title">
+<section class="container chapter rule-top" aria-labelledby="principles-title" use:placeNotes>
 	<p class="meta index">03 / 04</p>
-	<h2 class="heading" id="lessons-title">Things I’ve learned the expensive way.</h2>
-	<ol class="lessons">
-		{#each lessons as lesson, i (lesson.href)}
-			<li>
-				<a href={lesson.href}>
-					<span class="meta">0{i + 1}</span>
-					<span>{lesson.title}</span>
-					<span class="meta subject">{lesson.subject}</span>
-					<Icon name="arrow-right" />
-				</a>
-			</li>
+	<h2 class="heading" id="principles-title">How I operate.</h2>
+	<div class="principles">
+		{#each principles as { title, text, note } (title)}
+			<div class="principle">
+				<h3>{title}</h3>
+				<div class="annotated">
+					<p>{text}</p>
+					{#if note}
+						<PaperNote kind="aside"><Handwriting text={note} /></PaperNote>
+					{/if}
+				</div>
+			</div>
 		{/each}
-	</ol>
+	</div>
 </section>
 
 <section class="container chapter rule-top" aria-labelledby="now-title" use:placeNotes>
@@ -382,14 +383,21 @@
 			recording and a browser editor so staff can sync the feeds and redact sensitive details before
 			rendering the full-resolution video.
 		</p>
-		<p>
-			I’m designing <a href="/projects/hermes#business-studio">Business Studio</a> to replace the
-			way I run things in Hermes OS. Think <a href="/projects/lgtm-studio">LGTM Studio</a> for the agents
-			I have working on marketing, finance and operations.
-		</p>
-		<p>
-			The prototype has a “Pause all” button. Does that include the ads the marketing agent already
-			bought? Because I’m fairly certain the answer’s going to matter to the finance agent.
+		<div class="hermes annotated">
+			<p>
+				I’m building <a href="/projects/hermes">Hermes OS</a> so I can hand parts of a business to AI
+				agents. One runs marketing, one runs finance and one looks after customer support. Each of them
+				can give the smaller jobs to workers.
+			</p>
+			<PaperNote kind="aside">
+				<Handwriting text="There he goes again... yet another automation project..." />
+				<span class="stamp verdict">Get a life</span>
+			</PaperNote>
+		</div>
+		<p class="hermes">
+			It has enterprise-grade safeguards. The enterprise is currently me. I’m still building the
+			part that buys ads. Marketing will have to ask me first, and if I pause marketing, its ads
+			come down too.
 		</p>
 		<p class="curiosity" id="curiosity">
 			Speaking of money, I have a rather <PenCorrection /> relationship with curiosity.
@@ -404,7 +412,7 @@
 			</PaperNote>
 		</div>
 
-		<p>{opening.companies}</p>
+		<p>{opening.products}</p>
 		<div class="annotated last">
 			<p class="thesis" use:inview><mark>{opening.closing}</mark></p>
 			<PaperNote kind="luck"><NoteSketch kind="luck" /></PaperNote>
@@ -562,7 +570,7 @@
 		padding: var(--space-1) 3.45em var(--space-1) var(--space-1);
 	}
 	.signature[aria-pressed='true'] {
-		font-size: 0.9em;
+		font-size: max(0.9em, var(--text-xs));
 	}
 	.stamp {
 		position: absolute;
@@ -595,6 +603,29 @@
 		}
 		60% {
 			transform: scale(1.03);
+		}
+	}
+	/* A rubber stamp across the writing. Its ink multiplies, so both stay readable. */
+	.verdict {
+		inset: auto 7% var(--space-2) auto;
+		width: max-content;
+		padding: var(--space-1) var(--space-3);
+		rotate: -7deg;
+		font: var(--weight-display) 1.25em / 1.2 var(--font-display);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		mix-blend-mode: multiply;
+	}
+	.hermes :global(.post-it) {
+		max-width: min(100%, 15em);
+		padding-block: var(--space-3) var(--space-6);
+		text-wrap: balance;
+	}
+	/* A narrower passage leaves the note room beside it. */
+	@media (min-width: 821px) {
+		.hermes p,
+		p.hermes {
+			max-width: min(46rem, 100% - 21rem);
 		}
 	}
 	.signature:focus-visible {
@@ -852,25 +883,38 @@
 		max-width: min(100%, 14em);
 		text-wrap: balance;
 	}
-	.lessons {
+	.principles {
 		margin-top: var(--space-5);
-		list-style: none;
 	}
-	.lessons a {
+	.principle {
 		display: grid;
-		grid-template-columns: auto 1fr auto auto;
-		align-items: center;
-		gap: var(--space-4);
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: var(--space-3) var(--space-6);
 		border-top: 1px solid var(--color-border);
-		padding-block: var(--space-5);
-		font-size: var(--text-lg);
-		line-height: 1.35;
-		font-weight: var(--weight-medium);
-		text-decoration: none;
+		padding-block: var(--space-6);
 	}
-	.lessons a:hover,
-	.lessons .meta:first-child {
-		color: var(--color-accent);
+	.principle h3 {
+		font-size: var(--text-xl);
+		line-height: 1.3;
+		text-wrap: balance;
+	}
+	/* With no room beside the text, a note goes under it and hangs over the divider. */
+	.principle {
+		--slant: -4deg;
+		--hang: calc(-1 * (var(--space-6) + var(--space-4)));
+	}
+	.principle:nth-child(even) {
+		--slant: 2deg;
+	}
+	.principle :global(.post-it) {
+		max-width: min(100%, 22em);
+		text-wrap: balance;
+	}
+	/* Narrower than its column, so the note has room after the last line. */
+	.principle p {
+		max-width: 30rem;
+		font-size: var(--text-read);
+		line-height: 1.6;
 	}
 
 	.game {
@@ -963,12 +1007,8 @@
 			gap: var(--space-4);
 			padding-block: var(--space-6);
 		}
-		.lessons a {
-			grid-template-columns: auto 1fr auto;
-			font-size: var(--text-read);
-		}
-		.subject {
-			display: none;
+		.principle {
+			grid-template-columns: minmax(0, 1fr);
 		}
 		.closing {
 			grid-template-columns: 1fr;

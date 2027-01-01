@@ -56,9 +56,9 @@ Every page except the contact form is built once at deploy time.
 
 ## The homepage
 
-The three stories live in `src/routes/+page.svelte`. The interactive figures live in `src/lib/components/home/`. The video timing and Satellite turn test are illustrations. The Alice project page and the article use the recorded measurements in `src/lib/data/microphones.js`. The campaign controls on the Hermes OS page simulate a decision from the Business Studio prototype. They never contact a service.
+The three stories live in `src/routes/+page.svelte`. The interactive figures live in `src/lib/components/home/`. The video timing and Satellite turn test are illustrations. The Alice project page and the article use the recorded measurements in `src/lib/data/microphones.js`. The ad on the Hermes OS page is a simulation with made-up prices. It follows the real limit, approval and pause rules and never contacts a service.
 
-The opening, linked lessons and timeline copy live in `src/lib/data/home.js`. The homepage uses explicit project links so the order and the accompanying demonstrations stay together.
+The opening, principles and timeline copy live in `src/lib/data/home.js`. The homepage uses explicit project links so the order and the accompanying demonstrations stay together.
 
 ## The game
 

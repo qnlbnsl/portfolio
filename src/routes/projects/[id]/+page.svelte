@@ -4,7 +4,7 @@
 	import FrameBudget from '$lib/components/FrameBudget.svelte';
 	import VideoPath from '$lib/components/home/VideoPath.svelte';
 	import MicrophoneTest from '$lib/components/home/MicrophoneTest.svelte';
-	import PauseExample from '$lib/components/home/PauseExample.svelte';
+	import DelegationExample from '$lib/components/home/DelegationExample.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Picture from '$lib/components/Picture.svelte';
 	import PostList from '$lib/components/PostList.svelte';
@@ -251,25 +251,31 @@
 			<Experiment label="Compare measured microphone results"><MicrophoneTest /></Experiment>
 		</section>
 	{:else if project.id === 'hermes'}
-		<section class="body feature" id="business-studio" aria-labelledby="studio-title">
+		<section class="body feature" id="delegation" aria-labelledby="delegation-title">
 			<div>
-				<h2 id="studio-title">What, exactly, does “Pause all” pause?</h2>
+				<h2 id="delegation-title">Who said you could buy that?</h2>
 				<div class="summary">
 					<p>
-						I’m designing Business Studio to replace the way I run things in Hermes and Slack. One
-						workspace per business, from “Is this idea worth pursuing?” to “Why are we still paying
-						for that?”
+						Marketing, finance and customer support each have an agent in charge. Each one has its
+						own memory, its own budget and only the permissions I’ve given it.
 					</p>
 					<p>
-						In the prototype I can see what each team is working on, how much time the agents have
-						spent on it and which decisions need me. There’s a button to pause every agent. Say I
-						just approved an ad and it’s running.
+						Say marketing wants to run an ad. It’ll have to ask. If the price is over my limit, the
+						answer’s no and nobody bothers me. If it fits, I see the ad and the price, and nothing
+						launches until I approve it.
 					</p>
-					<p>I hit pause. The ad network has absolutely no idea I just pressed that button.</p>
-					<p>So I gave the campaign its own checkbox.</p>
+					<p>
+						I handled the engineering side of our SOC 2 audits at work. Somebody always wants to
+						know who approved this and where it’s written down. So I wanted the same safeguards
+						here. Everything an agent does through Hermes goes on the record.
+					</p>
+					<p>
+						I’m still building the part that buys the ads. When it’s done, pausing marketing takes
+						its ads down too.
+					</p>
 				</div>
 			</div>
-			<Experiment label="Simulate pausing the agents and the campaign"><PauseExample /></Experiment>
+			<Experiment label="Simulate an agent asking to buy an ad"><DelegationExample /></Experiment>
 		</section>
 	{/if}
 

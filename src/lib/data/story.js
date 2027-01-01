@@ -64,7 +64,7 @@ export const chapters = [
 			'There’s a running joke at work: if anything goes wrong, it’s Kunal’s fault. It’s funny. It also means I was in the middle of everything.',
 			'Once, a database query started taking everything down and it wasn’t coming back on its own. I read the logs, saw what was being hit, and said I was rolling back. Nobody in the room would say yes.',
 			'I did it anyway. We were back in ten minutes. Then I handed it to better engineers to find out what really happened and fix it properly.',
-			{ pull: 'It’s better to ask for forgiveness than permission.' }
+			{ pull: 'Decisions must be made, and owned.' }
 		]
 	},
 	{

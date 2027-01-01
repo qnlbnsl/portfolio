@@ -1,5 +1,6 @@
 // Measure actual line endings, including the last line of a wrapped paragraph.
 // The paper is out of flow, so placing it can't change any of these measurements.
+// Returns null when there is no open space for the note.
 /** @param {HTMLElement} note */
 export function notePosition(note) {
 	const host = /** @type {HTMLElement} */ (note.parentElement);
@@ -28,20 +29,23 @@ export function notePosition(note) {
 		anchor + 7,
 		box.top + box.height / 2,
 		anchor - height / 4,
-		anchor - height / 3
+		anchor - height / 3,
+		// A principle’s note can slide down over the divider, where nothing is written.
+		...(host.closest('.principles')
+			? [0.25, 0.4, 0.55, 0.7].map((drop) => anchor + height * drop)
+			: [])
 	]) {
 		const top = middle - height / 2;
 		const bottom = top + height + overhang;
 		const occupied = lines.filter((r) => r.bottom > top - overhang + 1 && r.top < bottom - 1);
 		const left = Math.max(box.left, ...occupied.map((r) => r.right)) + gap;
 		if (left + width + gap / 2 <= right) {
-			return { x: left - box.left, y: top - box.top, folded: false };
+			return { x: left - box.left, y: top - box.top };
 		}
 	}
-	// Wide windows have a real margin outside the story.
-	if (box.left >= width + 2 * gap) {
-		return { x: -width - gap, y: center - box.top - height / 2, folded: false };
+	// Wide windows have a real margin outside the story. A principle has its heading there.
+	if (!host.closest('.principles') && box.left >= width + 2 * gap) {
+		return { x: -width - gap, y: center - box.top - height / 2 };
 	}
-	// A little paper tab opens the full note on demand on crowded lines.
-	return { x: Math.max(0, box.width - width - 12), y: center - box.top - height / 2, folded: true };
+	return null;
 }

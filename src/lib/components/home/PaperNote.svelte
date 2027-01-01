@@ -50,11 +50,8 @@
 	import { notePosition } from './note-position.js';
 	/** @type {{ kind: 'portrait' | 'rack' | 'degree' | 'estimate' | 'luck' | 'aside', children: import('svelte').Snippet, expanded?: boolean }} */
 	let { kind, children, expanded = $bindable(false) } = $props();
-	const id = $props.id();
-	let folded = $state(false);
-	let open = $state(false);
-	/** @type {HTMLButtonElement | undefined} */
-	let tab = $state();
+	// With no room beside its line, a note shrinks first, then sits under it.
+	let below = $state(false);
 	/** @type {HTMLDivElement} */
 	let paper;
 
@@ -62,11 +59,18 @@
 	function pin(node) {
 		if (kind === 'portrait' || !node.parentElement) return;
 		function fit() {
-			const { x, y, folded: needsTab } = notePosition(node);
-			node.style.left = x + 'px';
-			node.style.setProperty('--note-top', y + 'px');
-			folded = needsTab;
-			if (!folded) open = false;
+			// Measure out of flow, or a note under its line would count as part of it.
+			node.style.position = 'absolute';
+			node.style.fontSize = '';
+			let spot = notePosition(node);
+			if (!spot) {
+				node.style.fontSize = 'var(--small)';
+				spot = notePosition(node);
+			}
+			node.style.position = '';
+			below = !spot;
+			node.style.left = spot ? spot.x + 'px' : '';
+			node.style.setProperty('--note-top', spot ? spot.y + 'px' : 'auto');
 		}
 		const resize = new ResizeObserver(fit);
 		resize.observe(node);
@@ -83,22 +87,19 @@
 	}
 
 	$effect(() => {
-		if (!open && !expanded) return;
+		if (!expanded) return;
 		/** @param {Event} event */
 		function dismiss(event) {
 			if (event instanceof KeyboardEvent) {
 				if (event.key !== 'Escape') return;
-				tab?.focus();
 			} else if (
 				event.target instanceof Node &&
 				(paper.contains(event.target) ||
-					tab?.contains(event.target) ||
 					(kind === 'degree' &&
 						event.target instanceof Element &&
 						event.target.closest('[aria-controls="signature"]')))
 			)
 				return;
-			open = false;
 			expanded = false;
 		}
 		document.addEventListener('keydown', dismiss);
@@ -112,35 +113,15 @@
 	});
 </script>
 
-<div
-	{id}
-	class="post-it {kind}"
-	class:folded
-	class:open={open || expanded}
-	bind:this={paper}
-	use:pin
->
+<div class="post-it {kind}" class:below class:open={expanded} bind:this={paper} use:pin>
 	<span class="sheet" aria-hidden="true"></span>
 	<span class="tape" aria-hidden="true"></span>
 	{@render children()}
 </div>
-{#if folded}
-	<button
-		class="tab"
-		bind:this={tab}
-		aria-label="Handwritten note"
-		aria-controls={id}
-		aria-describedby={open || expanded ? id : undefined}
-		aria-expanded={open || expanded}
-		onclick={() => {
-			open = !(open || expanded);
-			expanded = false;
-		}}>...</button
-	>
-{/if}
 
 <style>
 	.post-it {
+		--small: var(--text-sm);
 		--turn: -4deg;
 		--curl: 0.23em;
 		--flip: 1;
@@ -165,42 +146,13 @@
 		top: var(--note-top);
 		z-index: 1;
 	}
-	:global(html[data-js]) .post-it.folded:not(.open) {
-		visibility: hidden;
+	:global(html[data-js]) .post-it.below:not(.portrait) {
+		position: relative;
+		top: auto;
+		margin: var(--space-3) 0 var(--hang, var(--space-2)) auto;
 	}
 	:global(html[data-js]) .post-it.open {
 		z-index: 4;
-	}
-	:global(html[data-js]) .post-it.folded.open {
-		top: calc(100% + var(--space-2));
-	}
-	.tab {
-		position: absolute;
-		right: max(-28px, -1 * var(--page-gutter));
-		bottom: 0;
-		width: 24px;
-		height: 28px;
-		padding: 0 0 var(--space-2) var(--space-1);
-		border: none;
-		color: var(--pen-ink);
-		background: transparent;
-		font: bold var(--text-read) / 1 var(--font-note);
-		z-index: 2;
-	}
-	.tab::before {
-		content: '';
-		position: absolute;
-		z-index: -1;
-		inset: var(--space-1) 1px var(--space-1) 5px;
-		background:
-			var(--paper-grain), linear-gradient(135deg, var(--paper-yellow) 82%, var(--paper-white) 83%);
-		box-shadow: 0 2px 4px var(--paper-shadow);
-		rotate: -6deg;
-	}
-	.tab:hover::before,
-	.tab[aria-expanded='true']::before {
-		rotate: 3deg;
-		scale: 1.12;
 	}
 	/* Mirror only the paper and its shadows. The ink always reads normally. */
 	.sheet,
@@ -336,6 +288,8 @@
 	}
 	.degree {
 		--paper: var(--paper-blue);
+		/* The writing shares this note with a stamp, so it starts out smaller. */
+		--small: var(--text-read);
 		width: min(100%, 9.5em);
 		--turn: 1deg;
 		--flip: -1;
@@ -343,6 +297,10 @@
 		--angle: 161deg;
 		--drop: 0.16em;
 		padding: 0;
+	}
+	/* Opened under its line, it runs wide instead of leaving a tall gap. */
+	.degree.open.below {
+		width: min(100%, 24em);
 	}
 	.aside {
 		--turn: var(--slant, -2deg);
@@ -372,13 +330,9 @@
 		:global(html[data-js='true']) .post-it:not(:global(.waiting), :global(.landing)) {
 			animation: await-placement 0s 2s backwards;
 		}
-		.post-it:global(.waiting) + .tab:not(:focus),
 		.post-it:global(.waiting):not(:focus-within) {
 			opacity: 0;
 			pointer-events: none;
-		}
-		.post-it:global(.landing) + .tab {
-			animation: press var(--motion-note) ease-in-out backwards;
 		}
 		.post-it:global(.landing) {
 			animation: press var(--motion-note) ease-in-out var(--place-delay) backwards;

@@ -184,6 +184,9 @@ export const projects = [
 		built: [
 			'Agents responsible for a business function can delegate smaller jobs to workers with their own budgets and permissions.',
 			'A dashboard shows what the agents did and which decisions need my approval. I can pause an individual department, including its scheduled work.',
+			'Every action is checked against the permissions I’ve given that agent, and I can take one away at any time. If Hermes can’t tell whether an agent is paused, it treats it as paused.',
+			'My approval only covers the terms I saw. If the price or the ad changes, it has to ask again.',
+			'A record of what each agent did, who it was for and what came back, with passwords and keys left out.',
 			'A voice bridge lets my personal agent ask another agent a question and speak the answer. I connected a Raspberry Pi bench client to it.'
 		],
 		learned: [
