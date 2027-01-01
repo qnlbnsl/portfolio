@@ -57,14 +57,15 @@
 	--color-panel-accent: #ffb3a8;
 
 	/* The paper and pen retain their colours in both themes. */
-	--paper-yellow: #fff098;
+	--paper-yellow: #ffef88;
 	--paper-blue: #bcdef5;
 	--paper-pink: #ffc2cd;
 	--paper-white: #fff;
 	--pen-ink: #17233c;
 	--pen-red: #b82214;
 	--paper-grain: url('/images/paper-grain.svg');
-	--paper-shadow: 0 1px 1px rgb(29 22 8 / 0.16), 0 3px 5px -2px rgb(18 22 35 / 0.16);
+	--paper-shadow: rgb(31 24 13 / 0.33);
+	--paper-contact: rgb(28 21 12 / 0.3);
 	--font-note: Caveat, 'Segoe Print', cursive;
 	--motion-note: 900ms;
 
@@ -130,6 +131,8 @@
 
 :root[data-theme='dark'] {
 	color-scheme: dark;
+	--paper-shadow: rgb(0 0 0 / 0.67);
+	--paper-contact: rgb(0 0 0 / 0.8);
 	/* Layered slate, not black: each surface is one step lighter. */
 	--color-bg: #171c26;
 	--color-surface: #1f2633;

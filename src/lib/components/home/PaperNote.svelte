@@ -37,6 +37,7 @@
 </script>
 
 <div class="post-it {kind}">
+	<span class="sheet" aria-hidden="true"></span>
 	{#if kind === 'rack'}<span class="tape" aria-hidden="true"></span>{/if}
 	{@render children()}
 </div>
@@ -44,9 +45,10 @@
 <style>
 	.post-it {
 		--turn: -4deg;
-		--lift: 2.6deg;
-		--bend: 2px 1px 40% 6% / 1px 1px 7% 2%;
-		--light: 148deg;
+		--curl: 0.23em;
+		--flip: 1;
+		--angle: 154deg;
+		--drop: 0.19em;
 		--paper: var(--paper-yellow);
 		position: relative;
 		isolation: isolate;
@@ -54,58 +56,109 @@
 		max-width: 100%;
 		transform-origin: 50% 5%;
 		rotate: var(--turn);
-		border-radius: var(--bend);
-		box-shadow: var(--paper-shadow);
+
 		color: var(--pen-ink);
 		font: 545 clamp(1.2rem, 1.5vw, 1.44rem) / 1.04 var(--font-note);
 		flex: none;
 		text-align: center;
 		padding: var(--space-5);
 	}
-	/* The adhesive holds the top edge flush. Only the loose end casts a long shadow. */
+	/* Mirror only the paper and its shadows. The ink always reads normally. */
+	.sheet,
+	.post-it::before,
+	.post-it::after {
+		position: absolute;
+		pointer-events: none;
+		scale: var(--flip) 1;
+	}
+	/* Close contact at the glue, opening out toward the loose end. */
+	.post-it::after,
 	.post-it::before {
 		content: '';
-		position: absolute;
 		z-index: -2;
-		pointer-events: none;
-		inset: 65% 4% 2px;
-		border-radius: 45%;
-		rotate: var(--lift);
-		box-shadow: 0 0.46em 0.37em -0.15em rgb(15 12 6 / 0.33);
+	}
+	.post-it::before {
+		inset: 14% 1.5% 0;
+		transform: skewY(2.8deg);
+		background: linear-gradient(176deg, transparent 5%, var(--paper-shadow) 88%);
+		border-radius: 0 0 13% 5%;
+		translate: 0 var(--drop);
+		filter: blur(0.21em);
 	}
 	.post-it::after {
-		content: '';
-		position: absolute;
 		inset: 0;
+		border-radius: 0 0 25% 15% / 0 0 18% 4%;
+		background: var(--paper-contact);
+		translate: 0.018em 0.045em;
+		filter: blur(0.045em);
+		mask-image: linear-gradient(156deg, black 28%, transparent 79%);
+	}
+	.sheet {
 		z-index: -1;
+		inset: 0;
+		/* The free edge bows out of plane, with the strongest curl at one corner. */
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			100% 55%,
+			99.8% 75%,
+			calc(100% - var(--curl) * 0.2) calc(100% - var(--curl)),
+			97% calc(100% - var(--curl) * 0.76),
+			93% calc(100% - var(--curl) * 0.51),
+			88% calc(100% - var(--curl) * 0.31),
+			80% calc(100% - var(--curl) * 0.14),
+			68% 100%,
+			20% 100%,
+			7% 99%,
+			0 97%
+		);
 		background:
 			var(--paper-grain),
-			linear-gradient(to bottom, rgb(65 44 4 / 0.09), rgb(85 49 12 / 0.04) 17%, transparent 24%),
 			linear-gradient(
-				var(--light),
-				transparent 43%,
-				rgb(255 255 245 / 0.19) 68%,
-				rgb(109 69 16 / 0.035) 86%,
-				rgb(255 255 255 / 0.46)
+				to bottom,
+				rgb(99 70 10 / 0.08),
+				rgb(95 64 4 / 0.06) 15%,
+				rgb(119 86 18 / 0.085) 18%,
+				transparent 24%
 			),
+			linear-gradient(
+				var(--angle),
+				transparent 56%,
+				rgb(255 255 255 / 0.09) 69%,
+				rgb(83 54 4 / 0.095) 83%,
+				rgb(255 255 244 / 0.6) 95%,
+				rgb(255 255 255 / 0.78)
+			),
+			radial-gradient(ellipse 55% 70% at 0% 100%, rgb(255 255 247 / 0.32), transparent 68%),
 			var(--paper);
-		background-blend-mode: overlay, normal, normal, normal;
-		border-radius: inherit;
 		box-shadow:
-			inset 0 1px rgb(255 255 255 / 0.38),
-			inset 0 -1px rgb(105 65 4 / 0.12);
-		pointer-events: none;
+			inset 0 1px rgb(255 255 255 / 0.36),
+			inset 0 -1px rgb(134 93 25 / 0.12);
+	}
+	/* A narrow reflected edge on the upturned corner. */
+	.sheet::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 0 0;
+		height: calc(var(--curl) * 1.5);
+		border-radius: 0 0 38% 0 / 0 0 100% 0;
+		box-shadow:
+			0 1px rgb(255 255 255 / 0.72),
+			0 2px 2px rgb(96 65 14 / 0.18);
 	}
 	.portrait {
 		--turn: 8deg;
-		--light: 203deg;
-		--lift: -3deg;
-		--bend: 1px 1px 5% 60% / 1px 1px 1% 7%;
+		--flip: -1;
+		--curl: 0.36em;
+		--angle: 148deg;
 		padding: var(--space-3) var(--space-5) var(--space-4);
 		font-size: clamp(1.25rem, 2.1vw, 1.75rem);
 	}
 	.rack {
 		--turn: -5deg;
+		--curl: 0.49em;
+		--angle: 143deg;
+		--drop: 0.3em;
 		padding: var(--space-3);
 		max-width: min(39%, 8.5em);
 	}
@@ -121,28 +174,32 @@
 		--paper: var(--paper-blue);
 		width: min(100%, 10.5em);
 		--turn: 3.5deg;
-		--lift: -1.8deg;
-		--light: 216deg;
-		--bend: 1px 1px 15% 33% / 2px 1px 3% 8%;
+		--flip: -1;
+		--curl: 0.28em;
+		--angle: 161deg;
+		--drop: 0.16em;
 		padding: 0;
 	}
 	.aside {
-		--turn: -4.5deg;
+		--turn: var(--slant, -4.5deg);
+		--flip: var(--side, 1);
 		padding: var(--space-2) var(--space-4) var(--space-3);
 		max-width: min(100%, 11em);
 	}
 	.estimate {
 		--paper: var(--paper-pink);
 		--turn: -6deg;
-		--bend: 1px 2px 25% 20% / 1px 1px 13% 4%;
+		--curl: 0.23em;
+		--drop: 0.14em;
 		padding: var(--space-2) var(--space-3) var(--space-3);
 		font-size: clamp(1.16rem, 1.7vw, 1.55rem);
 		max-width: 45%;
 	}
 	.luck {
 		--turn: 6deg;
-		--lift: 4deg;
-		--bend: 1px 1px 58% 7% / 1px 1px 12% 3%;
+		--curl: 0.25em;
+		--angle: 140deg;
+		--drop: 0.12em;
 		padding: var(--space-1) var(--space-2);
 		width: min(30%, 3.65em);
 	}
@@ -177,13 +234,13 @@
 		}
 		60% {
 			opacity: 1;
-			translate: 0 0.32em;
+			translate: 0 calc(var(--drop) * 3.2);
 		}
 		78% {
-			translate: 0 -0.14em;
+			translate: 0 0.01em;
 		}
 		to {
-			translate: 0;
+			translate: 0 var(--drop);
 		}
 	}
 	@keyframes press {
@@ -205,7 +262,7 @@
 		}
 		to {
 			transform: perspective(600px) rotateX(0);
-			box-shadow: var(--paper-shadow);
+			box-shadow: none;
 		}
 	}
 	@media (max-width: 820px) {

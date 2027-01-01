@@ -655,7 +655,14 @@
 				rgb(255 255 255 / 0.25) 86%,
 				transparent 92%
 			),
-			rgb(239 229 194 / 0.64);
+			linear-gradient(
+				179deg,
+				transparent 38%,
+				rgb(134 115 73 / 0.095) 44%,
+				rgb(255 255 255 / 0.24) 46%,
+				transparent 50%
+			),
+			rgb(235 220 178 / 0.68);
 		border-block: 1px solid rgb(255 255 255 / 0.38);
 		backdrop-filter: blur(1px);
 		clip-path: polygon(
@@ -731,6 +738,13 @@
 	}
 	h3 {
 		font-size: var(--text-2xl);
+	}
+	#lgtm-studio .annotated {
+		--slant: 4deg;
+		--side: -1;
+	}
+	#alice .annotated {
+		--slant: -6deg;
 	}
 	article .annotated :global(.aside) {
 		max-width: 42%;
