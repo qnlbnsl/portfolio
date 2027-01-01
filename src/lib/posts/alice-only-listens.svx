@@ -1,6 +1,6 @@
 ---
-title: 'A voice assistant that only listens'
-description: 'My 2023 voice assistant stalled on three problems. All three belong to the reply. The new design removes the reply.'
+title: 'What if Alice just... listened?'
+description: 'I couldn’t get my voice assistant to figure out when to answer, who I was talking to or which device should reply. So I tried taking the reply out.'
 date: '2026-09-01'
 project: 'alice'
 kind: 'build'

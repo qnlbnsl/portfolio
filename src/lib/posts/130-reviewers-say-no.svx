@@ -1,6 +1,6 @@
 ---
-title: 'Codex builds it, then 130 reviewers say no'
-description: 'I let one vendor build a large piece of LGTM Studio and review its own work, with isolation standing in for a second opinion. 130 reviewer sessions later the verdict was "not cleared", and the worst bug sat in a setup I had chosen.'
+title: 'I asked for a second opinion. I should’ve been more specific.'
+description: '“100 reviewers?!?!?!?!?!” was my entire message to the agent running the code review. It stopped at 130. The worst bug it found was a decision I’d made.'
 date: '2026-11-04'
 project: 'lgtm-studio'
 kind: 'build'

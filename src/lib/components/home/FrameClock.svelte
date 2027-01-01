@@ -1,147 +1,229 @@
 <script>
 	import { sampleFrames } from '$lib/utils/frame-timing.js';
+	import { inview } from '$lib/utils/inview.js';
 
-	let tick = $state(3);
-	let delayed = $state(false);
-	const frame = $derived(sampleFrames(tick, delayed));
-	const lag = $derived(frame.time - frame.sources[0].captured);
+	// Slow down one illustrative deadline when two, one and zero pictures arrive.
+	const feeds = sampleFrames(6, false).sources.reverse();
+	const labels = ['No new frame', 'One new frame', 'Two new frames'];
+	let replay = $state(0);
 </script>
 
-<div class="clock-demo">
-	<div class="caption meta"><span>Simulated feeds</span><span>30 fps output</span></div>
-	<div class="feeds">
-		{#each frame.sources as source (source.rate)}
-			<div class:late={source.delay > 0}>
-				<span>{source.rate} fps</span>
-				<svg viewBox="-50 -50 100 100" aria-hidden="true">
+{#snippet picture(camera = 0, frame = 0)}
+	<svg viewBox="0 0 160 96" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+		{#if camera === 0}
+			<!-- A surgeon leaning over the table. -->
+			<rect width="160" height="96" fill="var(--color-panel-border)" />
+			<path
+				d="M14 0v96M22 0v96M127 0v96M136 0v96"
+				stroke="var(--color-panel-raised)"
+				stroke-width="4"
+			/>
+			<path d="M30 96q3-25 30-28l19-7 28 9q20 4 26 26" fill="var(--paper-blue)" />
+			<path d="M54 72l26 21 26-22" fill="var(--color-panel)" />
+			<g transform={'rotate(' + (frame - 10) * 5 + ' 80 72)'}>
+				<path d="M55 31Q52 72 80 79Q105 76 105 28Z" fill="var(--color-panel-accent)" />
+				<path
+					d="M53 37Q38 16 61 11Q87 -4 103 13Q118 20 105 36Q78 28 53 37"
+					fill="var(--paper-blue)"
+				/>
+				<path d="M53 35Q79 26 105 34" stroke="var(--color-panel)" fill="none" stroke-width="3" />
+				<path
+					d="M64 42l9 2m13 0 9-2"
+					stroke="var(--color-panel)"
+					stroke-linecap="round"
+					stroke-width="3"
+				/>
+				<path d="M55 49L80 44 104 49 98 69 80 79 60 69Z" fill="var(--color-on-panel)" />
+				<path d="M62 55h35m-33 6h31m-26 6h20" stroke="var(--paper-blue)" stroke-width="2" />
+			</g>
+		{:else if camera === 1}
+			<rect width="160" height="96" fill="var(--color-panel-raised)" />
+			<path d="M0 76L45 0M118 0l42 72" stroke="var(--color-panel-border)" stroke-width="5" />
+			<g transform={'translate(' + (80 + (frame - 6) * 8) + ' 49)'}>
+				<circle r="40" fill="var(--paper-blue)" />
+				<circle r="35" fill="var(--color-panel)" />
+				{#each Array(8).keys() as i (i)}
 					<circle
-						r="43"
-						pathLength={source.rate * 4}
-						stroke-dasharray="1 3"
-						stroke-width="5"
-						transform="rotate(-90)"
+						cy="-23"
+						transform={'rotate(' + i * 45 + ')'}
+						r="7"
+						fill="var(--color-on-panel)"
 					/>
-					<circle r="35" class="face" />
-					<g transform={'rotate(' + frame.time * 0.36 + ')'}>
-						<path d="M0 -38V-6" class="target" />
-					</g>
-					<g transform={'rotate(' + source.captured * 0.36 + ')'}>
-						<path d="M0 0V-30" stroke-width="2.5" />
-						<circle class="tip" cy="-30" r="3.5" />
-					</g>
-					<circle r="3" class="tip" />
-				</svg>
-				<span class="meta">{source.captured.toFixed(1)} ms</span>
-			</div>
-		{/each}
-	</div>
-	<label for="output-tick">Output frame {tick} <strong>{frame.time.toFixed(1)} ms</strong></label>
-	<input
-		id="output-tick"
-		type="range"
-		bind:value={tick}
-		min="1"
-		max="30"
-		step="1"
-		aria-label="Output frame"
-		aria-valuetext={'Frame ' + tick + ' at ' + frame.time.toFixed(1) + ' milliseconds'}
-	/>
-	<div class="actions">
-		<button onclick={() => (tick = (tick % 30) + 1)}
-			>{tick === 30 ? 'Start over' : 'Next frame'}</button
-		>
-		<button aria-pressed={delayed} onclick={() => (delayed = !delayed)}
-			>Delay 60 fps by 25 ms</button
-		>
-	</div>
-	<p aria-live="polite">
-		{#if delayed}
-			The fastest camera is now <strong
-				>{(frame.time - frame.sources[2].captured).toFixed(1)} ms behind</strong
-			>. Its newer pictures are still on their way.
-		{:else if lag > 0.01}
-			The 24 fps camera is <strong>{lag.toFixed(1)} ms behind</strong>. The other two have a picture
-			for this exact instant.
+				{/each}
+				<circle r="10" fill="var(--paper-yellow)" />
+			</g>
 		{:else}
-			All three cameras have a picture for this instant. That happens every fifth output frame.
+			<rect width="160" height="96" fill="var(--color-code-bg)" />
+			{#each Array(7).keys() as i (i)}
+				<path d={'M0 ' + i * 16 + 'h160M' + (i * 24 + 8) + ' 0v96'} stroke="var(--color-panel)" />
+			{/each}
+			<path
+				d="M0 51h20l7-7 6 7h12l6 9 8-39 9 54 7-24h11q7-17 15 0h19l7-7 6 7h27"
+				stroke="var(--color-panel-accent)"
+				stroke-width="3"
+				fill="none"
+				stroke-linejoin="round"
+			/>
 		{/if}
+	</svg>
+{/snippet}
+
+<div class="recording" use:inview>
+	<div class="meta">Three cameras · in slow motion</div>
+	{#key replay}
+		<div class="inputs">
+			{#each feeds as feed, camera (feed.rate)}
+				<div class:held={!feed.arrivals.length}>
+					<div class="pictures" aria-hidden="true">
+						{#each feed.arrivals as index, i (index)}
+							<div class="incoming" style:--step={i + 2 - feed.arrivals.length}>
+								{@render picture(camera, index)}
+							</div>
+						{:else}
+							<span>...</span>
+						{/each}
+					</div>
+					{labels[feed.arrivals.length]}
+				</div>
+			{/each}
+		</div>
+		<div class="captions">
+			<span>Take the newest</span>
+			<span class="held">Use the last one</span>
+		</div>
+		<div class="output" aria-hidden="true">
+			{#each feeds as feed, camera (feed.rate)}
+				<div class:held={!feed.arrivals.length}>{@render picture(camera, feed.index)}</div>
+			{/each}
+		</div>
+	{/key}
+	<div class="footer">
+		<span>One recording</span>
+		<button onclick={() => replay++}>Replay</button>
+	</div>
+	<p>
+		The third camera’s running late. I keep its last picture in a buffer so the other two don’t have
+		to wait.
 	</p>
 </div>
 
 <style>
-	.caption,
-	label,
-	.actions {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--space-2);
-		flex-wrap: wrap;
-	}
-	.feeds {
+	.inputs,
+	.captions {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		margin-block: var(--space-5);
-		border-block: 1px solid var(--color-panel-border);
+		gap: var(--space-2);
+		text-align: center;
+		font-size: var(--text-sm);
+		line-height: 1.2;
+		text-wrap: balance;
 	}
-	.feeds div {
+	.inputs {
+		margin-block: var(--space-5) var(--space-3);
+	}
+	.pictures {
+		position: relative;
+		margin: 0 var(--space-1) var(--space-2);
+		aspect-ratio: 5/3;
 		display: grid;
-		justify-items: center;
-		padding-block: var(--space-3);
-		font-variant-numeric: tabular-nums;
+		place-items: center;
 	}
-	.feeds div + div {
-		border-left: 1px solid var(--color-panel-border);
+	.incoming {
+		position: absolute;
+		inset: 0;
+		border: 1px solid var(--color-panel-muted);
 	}
-	.late {
-		background: var(--color-panel-raised);
-	}
-	strong,
-	.late span:first-child {
-		color: var(--color-panel-accent);
-	}
-	.feeds :global(.meta) {
-		letter-spacing: -0.05em;
+	.incoming:first-child:not(:last-child) {
+		translate: var(--space-1) calc(-1 * var(--space-1));
+		rotate: 3deg;
 	}
 	svg {
+		display: block;
 		width: 100%;
-		max-width: 8rem;
-		fill: none;
-		stroke: var(--color-panel-muted);
+		height: 100%;
 	}
-	.face {
-		stroke: var(--color-panel-border);
+	.held {
+		color: var(--color-panel-accent);
 	}
-	.tip {
-		fill: var(--color-panel-accent);
-		stroke: none;
+	.held .pictures {
+		border: 1px dashed currentColor;
+		font: var(--weight-medium) var(--text-xl) / 1 var(--font-mono);
+		padding-bottom: var(--space-3);
 	}
-	g path {
-		stroke: var(--color-panel-accent);
+	.captions {
+		align-items: start;
+		font-size: var(--text-xs);
+		color: var(--color-panel-muted);
+		margin-bottom: var(--space-2);
 	}
-	.target {
-		stroke: var(--color-on-panel);
-		stroke-dasharray: 2 2;
-		stroke-width: 2;
+	.captions span {
+		border-top: 1px solid;
+		padding-top: var(--space-2);
 	}
-	input {
-		width: 100%;
-		margin: 0;
-		min-height: var(--row);
-		accent-color: var(--color-panel-accent);
-		cursor: pointer;
+	.captions span:first-child {
+		grid-column: span 2;
 	}
-	.actions {
-		flex-wrap: nowrap;
+	.output {
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		grid-template-rows: 1fr 1fr;
+		aspect-ratio: 5/2;
+		gap: 2px;
+		outline: 1px solid var(--color-panel-muted);
+	}
+	.output div {
+		min-width: 0;
+		min-height: 0;
+	}
+	.output div:first-child {
+		grid-row: span 2;
+	}
+	.output .held {
+		outline: 2px solid;
+		outline-offset: -2px;
+	}
+	.footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-block: var(--space-2);
+	}
+	.footer span::before {
+		content: '';
+		display: inline-block;
+		width: var(--space-2);
+		height: var(--space-2);
+		background: var(--color-panel-accent);
+		border-radius: 50%;
+		margin-right: var(--space-2);
 	}
 	button {
-		flex: auto;
-		padding: var(--space-1);
+		padding-inline: var(--space-3);
 	}
-	p {
-		margin-top: var(--space-4);
-	}
-	:global(html:not([data-js])) :is(input, .actions) {
+	:global(html:not([data-js])) button {
 		display: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		button {
+			display: none;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.recording:global(.armed):not(:global(.in)) :is(.incoming, .output, .captions) {
+			opacity: 0;
+		}
+		.recording:global(.in) :is(.incoming, .output, .captions) {
+			animation: arrive var(--motion-enter) var(--ease) calc(var(--step, 2) * var(--motion-enter))
+				backwards;
+		}
+		.output {
+			--step: 3;
+		}
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(calc(-1 * var(--space-3)));
+		}
 	}
 </style>

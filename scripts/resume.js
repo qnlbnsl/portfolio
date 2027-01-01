@@ -58,7 +58,8 @@ try {
 			'99.9% uptime',
 			'three U.S. patents',
 			'over $2.5 million',
-			'130 in one pull request'
+			'editable designs and working previews',
+			'On the physical device'
 		]) {
 			assert.ok(profile.includes(outcome), outcome);
 		}

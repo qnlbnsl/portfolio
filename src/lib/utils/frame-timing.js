@@ -6,8 +6,13 @@
 export function sampleFrames(tick, delayed) {
 	const sources = [24, 30, 60].map((rate) => {
 		const delay = delayed && rate === 60 ? 25 : 0;
-		const index = Math.floor(((tick * 1000 - delay * 30) * rate) / 30000);
-		return { rate, index, captured: (index * 1000) / rate, delay };
+		/** @param {number} step */
+		const latest = (step) => Math.floor(((step * 1000 - delay * 30) * rate) / 30000);
+		const previous = Math.max(-1, latest(tick - 1));
+		const arrivals = Array.from({ length: latest(tick) - previous }, (_, i) => previous + i + 1);
+		// Keep the last picture in the buffer until a newer one arrives.
+		const index = arrivals.at(-1) ?? previous;
+		return { rate, index, arrivals, captured: (index * 1000) / rate, delay };
 	});
 	return { time: (tick * 1000) / 30, sources };
 }

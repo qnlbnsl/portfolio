@@ -11,13 +11,13 @@
 			{
 				id: 'builds',
 				title: 'Builds',
-				intro: 'Things I made, and what happened when I switched them on.',
+				intro: 'What happened when I actually used the thing.',
 				posts: data.builds
 			},
 			{
 				id: 'guides',
 				title: 'Guides',
-				intro: 'How to do something, step by step, written after doing it.',
+				intro: 'A few things I’d have liked to know going in.',
 				posts: data.guides
 			}
 		].filter((group) => group.posts.length)
@@ -26,13 +26,15 @@
 
 <Seo
 	title="Blog"
-	description="A few things Kunal Bansal built, and step-by-step guides for doing them yourself."
+	description="Notes from building a voice assistant, running teams of AI agents and finding the bugs that made it past my tests."
 />
 
 <header class="container page-head">
 	<p class="meta kicker">Blog</p>
-	<h1 class="display">Builds and guides.</h1>
-	<p class="lede">A few things I built, and how to do them yourself.</p>
+	<h1 class="display">Well... that was supposed to work.</h1>
+	<p class="lede">
+		I’d love to tell you I knew what I was doing the whole time. Unfortunately, I took notes.
+	</p>
 </header>
 
 {#each groups as group (group.id)}
@@ -52,9 +54,7 @@
 				<Icon name="chevron-right" size={20} />
 				<span>Earlier writing ({data.earlier.length})</span>
 			</summary>
-			<p class="muted">
-				Project write-ups from before this blog existed. They are kept so old links still work.
-			</p>
+			<p class="muted">A few earlier experiments, including my first attempt at Alice.</p>
 			<PostList posts={data.earlier} tag="project" />
 		</details>
 	</section>

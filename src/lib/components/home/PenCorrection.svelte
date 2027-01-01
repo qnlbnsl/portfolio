@@ -5,15 +5,21 @@
 <span class="edit" use:inview>
 	<s aria-hidden="true">expensive</s>
 	<span class="sr-only">extensive</span>
-	<svg class="strike" viewBox="0 0 120 14" aria-hidden="true">
-		<path pathLength="1" style="--at: 240ms; --speed: 210ms" d="M2 10C31 7 50 8 72 6S107 5 118 4" />
-		<path
-			pathLength="1"
-			style="--at: 455ms; --speed: 140ms"
-			stroke-width="1.8"
-			d="M117 5Q86 6 53 6.5T10 7"
-		/>
-	</svg>
+	<span class="baseline" aria-hidden="true">
+		<svg class="strike" viewBox="0 0 120 14" aria-hidden="true">
+			<path
+				pathLength="1"
+				style="--at: 240ms; --speed: 210ms"
+				d="M2 8.5C31 7 50 8 72 6.5S107 6 118 5.5"
+			/>
+			<path
+				pathLength="1"
+				style="--at: 455ms; --speed: 140ms"
+				stroke-width="1.8"
+				d="M117 6.5Q86 7 53 7.5T10 7"
+			/>
+		</svg>
+	</span>
 	<!-- Each continuous stroke gets its own clock. The writer returns to cross the t and dot the i. -->
 	<svg class="word" viewBox="0 0 164 43" aria-hidden="true">
 		<path
@@ -85,8 +91,18 @@
 <style>
 	.edit {
 		position: relative;
-		display: inline-block;
+		display: inline-grid;
+		align-items: baseline;
 		padding-top: 1.38em;
+	}
+	s,
+	.baseline {
+		grid-area: 1/1;
+	}
+	/* Anchor the pen half an x-height above the text baseline. */
+	.baseline {
+		position: relative;
+		height: 0;
 	}
 	s {
 		text-decoration: none;
@@ -103,7 +119,8 @@
 	.strike {
 		left: -3%;
 		width: 106%;
-		bottom: 0.58em;
+		bottom: 0.5ex;
+		transform: translateY(50%);
 	}
 	.word {
 		left: -9%;

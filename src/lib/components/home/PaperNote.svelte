@@ -1,33 +1,48 @@
 <script module>
-	import { reducedMotion } from '$lib/utils/inview.js';
-
 	/** Place notes in reading order even when several enter the viewport together.
 	 * @param {HTMLElement} root
 	 */
 	export function placeNotes(root) {
-		if (reducedMotion() || typeof IntersectionObserver === 'undefined') return;
-		const notes = root.querySelectorAll('.post-it');
+		if (typeof IntersectionObserver === 'undefined') return;
+		const pending = new Set(root.querySelectorAll('.post-it'));
 		let next = performance.now() + 320;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				const now = performance.now();
-				for (const entry of entries) {
-					if (entry.intersectionRatio < 0.7) continue;
-					const note = /** @type {HTMLElement} */ (entry.target);
-					observer.unobserve(note);
-					next = Math.max(next, now + 100);
-					note.style.setProperty('--place-delay', `${next - now}ms`);
-					note.classList.replace('waiting', 'landing');
-					next += 480;
-				}
-			},
-			{ threshold: 0.7 }
-		);
-		for (const note of notes) {
-			note.classList.add('waiting');
-			observer.observe(note);
+		/** @type {IntersectionObserver} */
+		let observer;
+
+		function disconnect() {
+			observer.disconnect();
+			window.removeEventListener('resize', observe);
 		}
-		return { destroy: () => observer.disconnect() };
+
+		/** @param {IntersectionObserverEntry[]} entries */
+		function place(entries) {
+			const now = performance.now();
+			for (const entry of entries) {
+				if (entry.intersectionRatio < 0.5 || !pending.delete(entry.target)) continue;
+				const note = /** @type {HTMLElement} */ (entry.target);
+				observer.unobserve(note);
+				next = Math.max(next, now + 100);
+				note.style.setProperty('--place-delay', `${next - now}ms`);
+				note.classList.replace('waiting', 'landing');
+				next += 480;
+			}
+			if (!pending.size) disconnect();
+		}
+
+		function observe() {
+			observer?.disconnect();
+			// The note sits beside its line or wraps below it. Wait for its midpoint
+			// to enter the top three quarters. Percentage root margins use width.
+			observer = new IntersectionObserver(place, {
+				rootMargin: `0px 0px -${Math.round(window.innerHeight / 4)}px 0px`,
+				threshold: 0.5
+			});
+			for (const note of pending) observer.observe(note);
+		}
+		for (const note of pending) note.classList.add('waiting');
+		observe();
+		window.addEventListener('resize', observe);
+		return { destroy: disconnect };
 	}
 </script>
 
@@ -228,14 +243,17 @@
 		padding: var(--space-2);
 		width: min(30%, 3.65em);
 	}
-	@media screen and (prefers-reduced-motion: no-preference) {
+	@media screen {
 		/* Hold the first paint until hydration. If the bundle fails, reveal the notes anyway. */
 		:global(html[data-js='true']) .post-it:not(:global(.waiting), :global(.landing)) {
 			animation: await-placement 0s 2s backwards;
 		}
 		.post-it:global(.waiting):not(:focus-within) {
 			opacity: 0;
+			pointer-events: none;
 		}
+	}
+	@media screen and (prefers-reduced-motion: no-preference) {
 		.post-it:global(.landing) {
 			animation: press var(--motion-note) ease-in-out var(--place-delay) backwards;
 		}

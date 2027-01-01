@@ -5,7 +5,7 @@
 	import FrameClock from '$lib/components/home/FrameClock.svelte';
 	import Experiment from '$lib/components/Experiment.svelte';
 	import AgentReplay from '$lib/components/home/AgentReplay.svelte';
-	import TurnTest from '$lib/components/home/TurnTest.svelte';
+	import VoiceFocus from '$lib/components/home/VoiceFocus.svelte';
 	import { publication } from '$lib/data/experience.js';
 	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
@@ -36,10 +36,11 @@
 	async function toggleSignature() {
 		signatureOpen = !signatureOpen;
 		await tick();
-		if (signatureOpen)
-			document
-				.getElementById('signature')
-				?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+		if (signatureOpen) {
+			const note = document.getElementById('signature');
+			const hidden = note?.closest('.waiting');
+			note?.scrollIntoView({ block: hidden ? 'center' : 'nearest', behavior: 'instant' });
+		}
 	}
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let advance;
@@ -217,79 +218,83 @@
 				>
 			</div>
 		</div>
-		<Experiment label="Step through a simulated video composite"><FrameClock /></Experiment>
+		<Experiment label="How a buffer keeps three camera views in one recording"
+			><FrameClock /></Experiment
+		>
 	</article>
 	<article id="lgtm-studio">
 		<div class="copy">
 			<p class="meta">LGTM Studio</p>
-			<h3>Can I build an engineering team out of AI agents?</h3>
+			<h3>What happens if we all edit the same thing?</h3>
 			<p>
-				If I have to go through 80 chat windows to figure out who’s waiting on me, I’ve probably
-				created more work for myself. So I’m building LGTM Studio to put those questions in one
-				place.
+				I asked LGTM Studio to turn an existing app into a set of designs I could edit. I picked an
+				app I knew reasonably well... LGTM Studio.
 			</p>
 			<p>
-				I split the work up so agents could build in parallel. For the engine, I had agents from a
-				different provider write the tests and review each builder’s work.
+				I had one team of AI agents work on the parts the screens share, three more work on the
+				screens in parallel, and separate agents check the results in a browser. Now I want to get
+				in there and change things while they’re still working.
 			</p>
 			<p>
-				In one round, 80 agents fixed 130 of 133 review items. We merged it all in one pull request.
-				All 5,762 tests passed.
+				Say one agent’s designing the shopping cart and another’s working on checkout. They both
+				need the same button. And I’ve just decided I don’t like what it says.
 			</p>
 			<div class="annotated">
-				<p class="emphasis">Then I opened the app and tried to send a message. It didn’t work.</p>
-				<PaperNote kind="aside"><Handwriting text="Well, shit..." /></PaperNote>
+				<p class="emphasis">If I hit Undo, whose work disappears?</p>
+				<PaperNote kind="aside"><Handwriting text="Hopefully just mine..." /></PaperNote>
 			</div>
 			<p>
-				Once I got an agent running, it answered in one word. My app needed three boxes to show it.
-			</p>
-			<p>
-				I had the agents write a browser test. Another agent caught something I’d missed. As long as
-				one box had the whole reply, the test would pass even if the pieces were still there.
+				I tried it with three editors sharing one drawing on my machine. Then I had another
+				question... what if a cat steps on Delete while somebody’s still editing the button?
 			</p>
 			<div class="links">
+				<a class="link-arrow" href="/blog/whose-undo"
+					>What the cat did <Icon name="arrow-right" /></a
+				>
 				<a class="link-arrow" href="/projects/lgtm-studio"
 					>Inside LGTM Studio <Icon name="arrow-right" /></a
 				>
-				<a class="link-arrow" href="/blog/tests-green-reply-in-pieces"
-					>What the tests missed <Icon name="arrow-right" /></a
-				>
 			</div>
 		</div>
-		<Experiment label="Replay the first agent reply"><AgentReplay /></Experiment>
+		<Experiment label="Undo one edit in a shared drawing"><AgentReplay /></Experiment>
 	</article>
 	<article id="alice">
 		<div class="copy">
 			<p class="meta">Alice · Hermes Satellite</p>
-			<h3>Can I build a better Alexa?</h3>
-			<p>
-				I started building Alice in 2023. Somewhere between wanting to talk to a computer and
-				actually talking to one, I ended up reading the same ten sentences 18 times to four
-				microphones.
-			</p>
-			<p>
-				The microphones are in Hermes Satellite, the little speaker I’m building to talk to my
-				agents in Hermes OS. To check whether it knew where I was, I needed to stand on all sides of
-				it.
-			</p>
+			<h3>I’d like to interrupt Alice.</h3>
 			<div class="annotated">
-				<p class="emphasis">It was up against a wall.</p>
-				<PaperNote kind="aside"><Handwriting text="Move the wall...?" /></PaperNote>
+				<p class="emphasis">I’d rather the TV couldn’t.</p>
+				<PaperNote kind="aside"><Handwriting text="It talks enough..." /></PaperNote>
 			</div>
 			<p>
-				So I turned the speaker. Now my phone can stay in one place and do the talking. I wrote a
-				test that has them chirp at each other to work out how far apart they are.
+				Alice started as a way to teach myself Python. Somehow I’m now writing firmware for the
+				audio chip in a speaker in my living room.
+			</p>
+			<p>
+				When I say “Alice”, I want the speaker to remember where I was sitting. Halfway through my
+				question, somebody on TV is going to be louder than me. That doesn’t make it their turn.
+			</p>
+			<p>
+				I put one team of AI agents on the XMOS chip and the software that tells it where to listen.
+				In parallel, another built a stand-in for the server so we could test a whole conversation
+				without waiting on it.
+			</p>
+			<p>
+				On the actual speaker, I could see the chip hold a direction and let go again. Whether I can
+				get a word in during a movie is a separate test.
 			</p>
 			<div class="links">
 				<a class="link-arrow" href="/projects/alice"
 					>From Alice to Satellite <Icon name="arrow-right" /></a
 				>
-				<a class="link-arrow" href="/projects/hermes"
-					>What’s on the other end <Icon name="arrow-right" /></a
+				<a class="link-arrow" href="/blog/making-room-on-the-voice-chip"
+					>Inside the chip <Icon name="arrow-right" /></a
 				>
 			</div>
 		</div>
-		<Experiment label="Turn Satellite toward a stationary phone"><TurnTest /></Experiment>
+		<Experiment label="Illustration of how Satellite picks a direction to listen"
+			><VoiceFocus /></Experiment
+		>
 	</article>
 	<a class="link-arrow" href="/projects">All projects <Icon name="arrow-right" /></a>
 </section>
@@ -347,7 +352,7 @@
 			The prototype has a “Pause all” button. Does that include the ads the marketing agent already
 			bought? Because I’m fairly certain the answer’s going to matter to the finance agent.
 		</p>
-		<p class="curiosity">
+		<p class="curiosity" id="curiosity">
 			Speaking of money, I have a rather <PenCorrection /> relationship with curiosity.
 		</p>
 		<div class="laundry">

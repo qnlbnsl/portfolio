@@ -1,6 +1,6 @@
 ---
-title: 'Does steering a microphone array help?'
-description: 'I read the same ten sentences eighteen times to find out whether steering four microphones toward a voice is worth building. It is, in exactly one situation.'
+title: 'Do I really need four microphones to hear one person?'
+description: 'I read the same ten sentences eighteen times. Sometimes the TV was on. Sometimes Alice was talking over me.'
 date: '2026-10-21'
 project: 'alice'
 kind: 'build'

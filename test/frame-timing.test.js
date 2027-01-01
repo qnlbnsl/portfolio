@@ -25,3 +25,16 @@ test('a 25 ms delay only affects the last feed and never shows a future frame', 
 		}
 	}
 });
+
+test('the three views keep recording when a camera has no new picture', () => {
+	const { sources } = sampleFrames(6, false);
+	assert.deepEqual(
+		sources.map((s) => s.arrivals),
+		[[], [6], [11, 12]]
+	);
+	assert.deepEqual(
+		sources.map((s) => s.index),
+		[4, 6, 12]
+	);
+	assert.equal(sources[0].index, sampleFrames(5, false).sources[0].index);
+});

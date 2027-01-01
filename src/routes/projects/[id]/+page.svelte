@@ -16,12 +16,13 @@
 	let more = $derived(project.media?.slice(1) ?? []);
 </script>
 
-<Seo title={project.name} description={project.tagline} />
+<Seo title={project.name + ' — ' + project.title} description={project.tagline} />
 
 <article class="container">
 	<header class="project-head">
 		<a class="link-arrow back" href="/projects"><Icon name="arrow-left" /> All projects</a>
-		<h1 class="display">{project.name}</h1>
+		<p class="meta project-name">{project.name}</p>
+		<h1 class="display">{project.title}</h1>
 		<p class="lede">{project.tagline}</p>
 	</header>
 
@@ -119,13 +120,16 @@
 						picture is due in about 33 milliseconds.
 					</p>
 					<p>
-						One camera has already sent two frames. Another hasn’t sent one. How long do I let a
-						picture sit in the compositor queue before I use it?
+						By then, one camera’s sent me two pictures. Another hasn’t sent me a thing. I could wait
+						for it... except now I’m holding up everybody else.
 					</p>
 					<p>
-						Even copying a frame gets interesting. I can ask the GPU to do it asynchronously. Great.
-						When can I reuse that buffer? And if I hold a mutex while I wait, who else is waiting on
-						me?
+						So I keep a few pictures from each camera in memory. That’s the buffer. The compositor
+						can put the next frame together while the cameras go right on doing their own thing.
+					</p>
+					<p>
+						Even copying a picture gets interesting. I can ask the graphics card to do it in the
+						background. Great. How do I know when it’s safe to write over the original?
 					</p>
 					<p>Anyway... we still have to record the audio.</p>
 					<p>
@@ -134,7 +138,9 @@
 					</p>
 				</div>
 			</div>
-			<Experiment label="Compare three simulated video feeds"><FrameClock /></Experiment>
+			<Experiment label="How a buffer keeps three camera views in one recording"
+				><FrameClock /></Experiment
+			>
 		</section>
 	{:else if project.id === 'alice'}
 		<section class="body feature" id="microphones" aria-labelledby="mic-title">
@@ -232,6 +238,14 @@
 	.back {
 		margin-bottom: var(--space-5);
 		color: var(--color-muted);
+	}
+	.project-name {
+		color: var(--color-accent);
+		margin-bottom: var(--space-3);
+	}
+	h1 {
+		max-width: 28ch;
+		text-wrap: balance;
 	}
 	.project-head .lede {
 		max-width: 52ch;

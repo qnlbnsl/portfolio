@@ -1,6 +1,6 @@
 ---
-title: 'A grey that failed contrast 239 times'
-description: 'The first real run of a visual test on Enkra found one colour failing accessibility across the whole app. Getting the test to tell the truth took more work than finding the colour.'
+title: 'Apparently, I’d picked the wrong grey. 239 times.'
+description: 'Enkra passed my contrast test in dark mode. Then I turned the lights on.'
 date: '2026-09-17'
 project: 'enkra'
 kind: 'build'

@@ -1,6 +1,6 @@
 ---
-title: 'The bug the fallback was hiding'
-description: 'A safety net in my model proxy quietly moved background calls from a flat-rate subscription to pay-per-token, and nothing turned red. How I proved the real failure underneath, and sent the fix to the project my fork came from.'
+title: 'Hang on... why am I paying by the token?'
+description: 'I had a flat-rate subscription. When a request failed, my proxy quietly sent it to the paid API. As far as the agent was concerned, everything worked.'
 date: '2026-09-29'
 project: 'hermes'
 kind: 'build'

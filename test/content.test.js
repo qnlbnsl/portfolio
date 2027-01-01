@@ -121,6 +121,7 @@ test('projects have unique addresses, a known group, and complete pages', () => 
 	for (const project of projects) {
 		assert.match(project.id, /^[a-z0-9][a-z0-9-]*$/);
 		assert.ok(groups.includes(project.group), project.id);
+		assert.ok(project.name && project.title && project.title !== project.name, project.id);
 		assert.ok(project.tagline && project.role && project.period && project.statusLabel, project.id);
 		assert.ok(project.summary.length && project.stack.length, project.id);
 		// A page says what the work taught, what was built, or both.

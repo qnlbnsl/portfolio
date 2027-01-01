@@ -1,6 +1,6 @@
 ---
-title: 'Exploring synthetic ultrasound imagery'
-description: 'A prototype exploring image generation and queued processing for synthetic ultrasound imagery.'
+title: 'Can I teach Stable Diffusion what an ultrasound looks like?'
+description: 'I was experimenting with synthetic ultrasound images. I also had to figure out what to do with the next request while the GPU was busy.'
 project: 'ultrasound'
 archive: true
 ---

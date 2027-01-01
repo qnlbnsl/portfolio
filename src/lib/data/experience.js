@@ -93,23 +93,23 @@ export const summary =
 export const sideProjects = [
 	{
 		name: 'LGTM Studio',
-		title: 'AI agent orchestration',
+		title: 'AI agent orchestration and product design',
 		href: '/projects/lgtm-studio',
 		story:
-			'I’m building a workspace for coding agents. I paired each agent building the engine with testers and reviewers from another AI provider. In one round, I split 133 review items among 80 Codex agents. They resolved 130 in one pull request.',
+			'I’m building a workspace for teams of AI agents. I used Studio to turn its own interface into editable designs and working previews. One team built shared components while three teams worked on screens in parallel.',
 		evidence:
-			'After 5,762 tests passed, I tried the chat. One reply appeared in three boxes. I had the agents add a live browser check before merging. An independent agent found the check could still pass with stray fragments, so we tightened it to require exactly one complete reply.',
-		post: '/blog/tests-green-reply-in-pieces'
+			'Independent reviewers checked the previews in a browser. When a fresh checkout failed to load the design, I traced it to two changed source files. Studio now keeps verified work and redraws affected screens.',
+		post: '/blog/whose-undo'
 	},
 	{
 		name: 'Alice',
-		title: 'Speech recognition on a Raspberry Pi and Jetson',
+		title: 'Voice assistant on Raspberry Pi and XMOS',
 		href: '/projects/alice',
 		story:
-			'I wanted to interrupt my voice assistant while it was talking. I modified the control software to capture four synchronized microphones and tested five processing methods on 18 recordings.',
+			'I directed parallel work on speaker firmware, a voice client and a simulated server for repeatable conversation tests. On the physical device, I verified that the audio chip could hold a listening direction and release it.',
 		evidence:
-			'With the speaker on, delay-and-sum beamforming cut word errors from 40.5 to 24.7 per 100 words compared with the audio chip. One quiet-room take still failed my regression test, going from one error to three.',
-		post: '/blog/four-microphones-one-voice'
+			'In a separate test with the speaker talking over me, aiming four microphones at my voice cut transcription errors from 40.5 to 24.7 per 100 words. One quiet recording still failed my acceptance test.',
+		post: '/blog/making-room-on-the-voice-chip'
 	}
 ];
 

@@ -16,8 +16,9 @@ import {
  * @typedef {object} Project
  * @property {string} id - The /projects/<id> address.
  * @property {string} name
+ * @property {string} title - The story headline.
  * @property {ProjectGroup} group
- * @property {string} tagline - One sentence: what it is.
+ * @property {string} tagline - Opening lines for the story.
  * @property {ProjectStatus} status - Drives the dot color on the status chip.
  * @property {string} statusLabel - What the chip says.
  * @property {string} period
@@ -46,8 +47,9 @@ export const projects = [
 		id: 'immertec',
 		name: 'Immertec',
 		group: 'work',
+		title: 'Where do you put a camera in an operating room?',
 		tagline:
-			'Bringing a live operating room to physicians in other places, through immersive video.',
+			'I need the doctor watching from a thousand miles away to see what the surgeon sees. I’d also like to stay out of the surgeon’s way.',
 		status: 'ongoing',
 		statusLabel: 'Day job',
 		period: '2018 — today',
@@ -82,7 +84,9 @@ export const projects = [
 		id: 'enkra',
 		name: 'Enkra',
 		group: 'personal',
-		tagline: 'A budgeting app for iPhone that locks your spending apps when a budget runs out.',
+		title: 'What if my budget could actually tell me no?',
+		tagline:
+			'I can ignore a spending alert. It’s a little harder to ignore an iPhone that won’t let me open the app I was about to spend money in.',
 		status: 'building',
 		statusLabel: 'Building',
 		period: '2026',
@@ -119,29 +123,26 @@ export const projects = [
 		id: 'lgtm-studio',
 		name: 'LGTM Studio',
 		group: 'personal',
-		tagline: 'A workspace for leading a team of coding agents instead of babysitting one.',
+		title: 'I asked LGTM Studio to draw itself.',
+		tagline:
+			'I wanted to redesign an app I’d already built. Could a team of AI agents give me a drawing I could edit and a working preview to compare it with?',
 		status: 'building',
 		statusLabel: 'Building',
 		period: '2026',
 		role: 'Product, design direction, and the engine.',
 		summary: [
-			'I run several coding agents in parallel most days. LGTM Studio is the app for following and steering a team of them: a repository holds projects, each project has one lead conversation, a board shows what the team is working on, and requests that need me arrive in one place.',
-			'The engine was built by agents from two vendors. Each unit had a builder, a test writer from the other vendor, and a review by the vendor that did not build it.',
-			'The product around the engine is being designed one rejected mock at a time.'
+			'I’m building LGTM Studio so I can take a product from an idea to something I can put in somebody’s hands. I tried it on Studio itself. One team of agents built the shared pieces. Three teams split up the screens. Other agents opened the previews in a browser and sent back anything that needed work.',
+			'I got an editable drawing and a working set of sample pages. Then I wanted to get in there and change things myself. I can split the code into separate pieces, give each agent its own copy and review the changes before we merge. Try doing that with a drawing. If I move a button while an agent changes the label, which copy do we keep?',
+			'So I tried sharing one drawing between three copies of the OpenPencil editor on my machine. Each could undo its own work. Getting agents and my desktop to do that together is the next part.'
 		],
 		learned: [
-			'5,762 passing tests said nothing about the first real reply, which arrived as “P”, “INE”, “APPLE”.',
-			'Cap the total number of reviewers, not only how many run at once.',
-			'Cards on cards on cards are easy to make. The working screen is a conversation and a list.'
-		],
-		figures: [
-			{ figure: '5,762', label: 'passing tests that missed the first real reply' },
-			{ figure: '130', label: 'reviewer agents on one build, and why that was too many' },
-			{ figure: '2', label: 'AI vendors checking each other’s work' }
+			'Two designers can pick different widths for the same button. All three editors can agree on the result and the button can still be the wrong size.',
+			'I asked Studio to turn its own screens into editable designs. When I opened the result in another checkout, the drawing was intact but Studio wouldn’t load it. Two files describing the design had changed.',
+			'When I have agents redraw an app, I want them to start with the pieces that show up everywhere. Otherwise I’ve got several agents figuring out the same button.'
 		],
 		built: [
-			'An engine that runs teams of coding agents over the Agent Client Protocol, as a plugin for the Herdr terminal workspace.',
-			'A build process where no vendor grades its own work: one builds a unit, the other writes its tests, and the one that did not build it reviews it.',
+			'Studio can start from an existing app, make sample pages and turn them into an editable design. When the app changes, it can keep the work that still checks out.',
+			'For the engine I paired builders from one AI provider with testers and reviewers from another. For the design work I wanted to see the actual screens, so the browser checks the saved version a reviewer will open.',
 			'The app around it: repositories that hold projects, one lead conversation per project, a board of what the team is doing, and one inbox for every request that needs me.'
 		],
 		stack: ['TypeScript', 'Agent Client Protocol'],
@@ -168,7 +169,9 @@ export const projects = [
 		id: 'hermes',
 		name: 'Hermes OS',
 		group: 'personal',
-		tagline: 'I gave my AI agents jobs. Then I had to figure out who could spend money.',
+		title: 'Should my AI agents be allowed to spend my money?',
+		tagline:
+			'An agent can finish its job in a minute and leave an ad running for a month. I’d like a say in that.',
 		status: 'ongoing',
 		statusLabel: 'Running',
 		period: '2026 — today',
@@ -198,8 +201,9 @@ export const projects = [
 		id: 'alice',
 		name: 'Alice',
 		group: 'personal',
+		title: 'Alice, I wasn’t talking to you.',
 		tagline:
-			'I wanted a voice assistant I could interrupt. I ended up building a test rig for my living room.',
+			'I want to interrupt my voice assistant without giving everybody on TV the same privilege.',
 		status: 'building',
 		statusLabel: 'Building',
 		period: '2023 — today',
@@ -207,24 +211,20 @@ export const projects = [
 		summary: [
 			'I taught myself Python building Alice in 2023. She had eight microphones, ran entirely at home and could look up a research paper. Working out whether I was talking to her in the first place was a little more complicated.',
 			'The next version became Hermes Satellite. It’s a Raspberry Pi with four microphones, a speaker and a ring of lights. On the bench I can press Enter, ask my agent in Hermes OS a question and hear the answer.',
-			'I wanted to know if the microphones could tell where a voice was coming from. My test required me to stand behind the device. There was a wall there.',
-			'So the phone stays put and I turn the device. A light tells me which side to point at the phone. Pressing the button starts a recording of someone else reading the sentences. I’ve done my share of that.'
-		],
-		figures: [
-			{ figure: '4', label: 'microphones recording together on Satellite' },
-			{ figure: '24', label: 'lights around the device to show direction' },
-			{ figure: '8', label: 'positions in the new turn test' }
+			'The TV and I both sound like people. So I decided that when I say “Alice”, the speaker should keep listening in the direction I spoke from until we’re done.',
+			'I split that work across teams of AI agents. One took the change from the XMOS firmware through to the voice app. Another built a stand-in server and a way to play out conversations. We could test what happens when I interrupt an answer, mute the microphones or lose the connection.',
+			'The real test started when the firmware went onto the Raspberry Pi’s audio board. The chip reported that it held the direction and released it. That tells me the switch works. It doesn’t tell me how many words Alice will get right with the TV on.'
 		],
 		built: [
 			'The original Alice used Whisper for transcription, Mixtral for replies and local text to speech. I added research paper retrieval with LlamaIndex and Qdrant.',
 			'I modified the firmware and control software so I could read all four microphones together and keep the lights working.',
-			'I built a way to estimate distance without a tape measure. The phone chirps, Satellite chirps back and both record the exchange. Comparing the gaps between the sounds lets me use two clocks that never agreed on the time.',
+			'I may have overengineered the part where I measure the distance to a phone. The phone chirps, Satellite chirps back and both record it. The timing math worked on simulated audio. I still need to try it with a real phone.',
 			'My contributions to the Satellite1 firmware, audio processing and documentation were merged upstream.'
 		],
 		learned: [
 			'When the device talked over me, a simple beam made fewer transcription errors than the more complicated adaptive one.',
 			'One quiet recording got worse by two words. That was enough to fail the rule I’d written before I started.',
-			'It’s much easier to turn a Raspberry Pi than to move a wall.'
+			'The original plan let the server decide when Alice should quiet down. The speaker already knows when it’s heard its name. Why wait for a round trip?'
 		],
 		stack: ['Raspberry Pi', 'XMOS', 'Whisper', 'Python', 'WebRTC'],
 		links: [
@@ -240,7 +240,9 @@ export const projects = [
 		id: 'homelab',
 		name: 'Homelab',
 		group: 'personal',
-		tagline: 'The rack at home that everything else runs on.',
+		title: 'The dryer had the outlet I needed.',
+		tagline:
+			'There’s a server rack in my laundry room. It runs my tests, my AI agents and, occasionally, an experiment that needs the same GPU as my media server.',
 		status: 'ongoing',
 		statusLabel: 'Running',
 		period: 'Ongoing',
@@ -277,7 +279,9 @@ export const projects = [
 		id: 'ultrasound',
 		name: 'Ultrasound portraits',
 		group: 'personal',
-		tagline: 'Turning a 4D ultrasound scan into a picture of what the baby might look like.',
+		title: 'Can I get a portrait out of a 4D ultrasound?',
+		tagline:
+			'I tried generating a picture of what a baby might look like from a scan. Then I had to figure out who was next in line for the GPU.',
 		status: 'rest',
 		statusLabel: 'Shelved',
 		period: 'Prototype',
@@ -299,8 +303,8 @@ export const projects = [
 		id: 'playwright-human',
 		name: 'playwright-human',
 		group: 'personal',
-		tagline:
-			'Human cadence for recorded browser demos: curved pointer travel, pauses, off-center clicks.',
+		title: 'Nobody moves a mouse like that.',
+		tagline: 'I was recording browser demos with Playwright. The cursor kept teleporting.',
 		status: 'rest',
 		statusLabel: 'Finished',
 		period: '2026',
@@ -327,7 +331,9 @@ export const projects = [
 		id: 'open-source',
 		name: 'Upstream fixes',
 		group: 'personal',
-		tagline: 'Fixes I’ve sent back to open-source projects I depend on.',
+		title: 'I had to fix it on my end anyway.',
+		tagline:
+			'A few changes I sent back to the people who make the voice board I use for Alice and the search software I work with.',
 		status: 'ongoing',
 		statusLabel: 'Ongoing',
 		period: 'Ongoing',
@@ -354,7 +360,9 @@ export const projects = [
 		id: 'lgtm-kitchen',
 		name: 'LGTM Kitchen',
 		group: 'personal',
-		tagline: 'A comedy cooking channel. Less measuring, more messing around.',
+		title: 'How much is “a little bit” exactly?',
+		tagline:
+			'I love cooking for people. I also have a few questions for the people writing the recipes. So I’m working on a cooking show.',
 		status: 'building',
 		statusLabel: 'Pre-production',
 		period: '2026',
@@ -379,12 +387,12 @@ export const projectGroups = [
 	{
 		id: 'work',
 		title: 'Work',
-		intro: 'The day job, since December 2018.'
+		intro: 'I started here as an unpaid intern in 2018.'
 	},
 	{
 		id: 'personal',
 		title: 'Personal projects',
-		intro: 'Things I build for myself.'
+		intro: 'Some of these I’d like to turn into businesses. One of them took the dryer’s spot.'
 	}
 ];
 

@@ -1,101 +1,145 @@
 <script>
 	import { inview } from '$lib/utils/inview.js';
-
-	const chunks = ['P', 'INE', 'APPLE'];
-	let fixed = $state(false);
+	let undone = $state(false);
 </script>
 
-<div use:inview class="replay">
-	<p class="meta">133 review items → 80 agents → 1 merge</p>
-	<svg class="workers" viewBox="0 0 420 90" aria-hidden="true">
-		{#each Array(4).keys() as row (row)}
-			<path
-				d={'M10 45 C45 45 36 ' +
-					(15 + 20 * row) +
-					' 72 ' +
-					(15 + 20 * row) +
-					' H348 C384 ' +
-					(15 + 20 * row) +
-					' 375 45 410 45'}
-			/>
-			{#each Array(20).keys() as column (column)}
-				<circle cx={77 + column * 14} cy={15 + row * 20} r="4.5" style:--order={column} />
-			{/each}
-		{/each}
-		<rect x="4" y="39" width="12" height="12" />
-		<path class="merge" d="M410 37l8 8-8 8-8-8Z" />
-	</svg>
-	<p>130 fixed · 3 open · 5,762 tests passed</p>
-	<div class="sample">
-		<p class="meta">First real reply · replay</p>
-		<div class="messages" aria-live="polite">
-			{#key fixed}
-				{#each fixed ? [chunks.join('')] : chunks as chunk, i (chunk)}
-					<span style:--order={i}>{chunk}</span>
-				{/each}
+{#snippet cursor(label = '')}
+	<span class="cursor">
+		<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2 18 15 10 15 5 22Z" /></svg>
+		<span>{label}</span>
+	</span>
+{/snippet}
+
+<div class="experiment" use:inview>
+	<p class="meta">One drawing · three editors</p>
+	<div class="stage">
+		<div class="layer">
+			{#key undone}
+				<span class="name">{undone ? 'Checkout' : 'Pay'}</span>
 			{/key}
+			<div class="width">{@render cursor('Wider')}</div>
+			<div class="height">{@render cursor('Taller')}</div>
+			<div class="mine" class:undone>{@render cursor('Me')}</div>
 		</div>
-		<p>
-			{fixed
-				? 'With the same ID on all three pieces, the page puts them back together. The test now requires exactly one new box with the whole reply.'
-				: 'The code that passed the reply from the agent to the engine dropped the message ID. The engine gave each piece a new one.'}
-		</p>
-		<button onclick={() => (fixed = !fixed)}
-			>{fixed ? 'Replay the bug' : 'Keep the message ID'}</button
-		>
 	</div>
+	<div class="action">
+		<button onclick={() => (undone = !undone)}>{undone ? 'Redo my edit' : 'Undo my edit'}</button>
+		<span class="meta">160 × 52</span>
+	</div>
+	<p aria-live="polite">
+		{undone
+			? '“Checkout” is back. The button’s still wider and taller. Both designers kept their work.'
+			: 'One designer made the button wider. Another made it taller. I changed “Checkout” to “Pay”.'}
+	</p>
 </div>
 
 <style>
-	.workers {
-		display: block;
-		width: 100%;
+	.stage {
+		display: grid;
+		place-items: center;
+		min-height: calc(var(--space-9) * 2 + var(--space-8));
 		margin-block: var(--space-3);
-		fill: var(--color-panel-accent);
+		background: radial-gradient(var(--color-panel-border) 1px, transparent 1px) center /
+			var(--space-4) var(--space-4) var(--color-panel);
+		border-block: 1px solid var(--color-panel-border);
 	}
-	.workers path:not(.merge) {
-		fill: none;
-		stroke: var(--color-panel-border);
-		stroke-width: 1.5;
-	}
-	.replay:global(.armed.in) .workers :is(circle, .merge) {
-		animation: resolve var(--motion-slow) var(--ease)
-			calc(var(--motion-fast) * var(--order, 21) / 3) backwards;
-		transform-box: fill-box;
-		transform-origin: center;
-	}
-	@keyframes resolve {
-		from {
-			opacity: 0.25;
-			transform: translateX(-50%) scale(0.6);
-		}
-	}
-	.sample {
-		border-top: 1px solid var(--color-panel-border);
-		margin-top: var(--space-5);
-		padding-top: var(--space-5);
-	}
-	.messages {
-		display: flex;
-		gap: var(--space-2);
-		margin-block: var(--space-4);
-	}
-	.messages span {
+	.layer {
+		display: grid;
+		position: relative;
+		place-items: center;
 		background: var(--color-on-panel);
+		border-radius: var(--radius-sm);
 		color: var(--color-panel);
-		border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 0;
-		font: var(--weight-medium) var(--text-lg) / 1.5 var(--font-mono);
-		padding: var(--space-2) var(--space-3);
+		width: min(10rem, 60%);
+		aspect-ratio: 160/52;
+		outline: 1px solid var(--paper-blue);
+		outline-offset: var(--space-1);
+		font-weight: var(--weight-medium);
 	}
-	.replay:global(.armed.in) .messages span {
-		animation: resolve var(--motion-slow) var(--ease) calc(var(--motion-fast) * var(--order))
-			backwards;
+	.width,
+	.height,
+	.mine {
+		position: absolute;
+		font-size: var(--text-xs);
+		line-height: 1.2;
+	}
+	.cursor {
+		display: block;
+		position: relative;
+		padding: var(--space-1) var(--space-2);
+		background: var(--ink);
+		border-radius: var(--space-1);
+	}
+	svg {
+		position: absolute;
+		width: var(--space-4);
+		height: auto;
+		fill: var(--ink);
+		stroke: var(--color-panel);
+		bottom: 100%;
+		right: 95%;
+	}
+	.width {
+		--ink: var(--paper-blue);
+		left: 90%;
+		bottom: calc(100% + var(--space-5));
+	}
+	.width svg {
+		bottom: auto;
+		top: 95%;
+		right: 60%;
+		rotate: -90deg;
+	}
+	.height {
+		--ink: var(--paper-yellow);
+		left: 22%;
+		top: calc(100% + var(--space-5));
+	}
+	.mine {
+		--ink: var(--color-panel-accent);
+		right: 79%;
+		bottom: calc(100% + var(--space-5));
+	}
+	.mine svg {
+		bottom: auto;
+		top: 95%;
+		left: 95%;
+		rotate: 165deg;
+	}
+	.undone {
+		opacity: 0;
+	}
+	.action {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: var(--space-3);
 	}
 	button {
-		margin-top: var(--space-3);
-		color: var(--color-panel-accent);
+		padding-inline: var(--space-3);
 	}
-	:global(html:not([data-js])) button {
+	:global(html:not([data-js])) .action {
 		display: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.experiment:global(.in) .cursor,
+		.name {
+			animation: place var(--motion-enter) var(--ease) backwards;
+		}
+		.height .cursor {
+			animation-delay: var(--motion-slow);
+		}
+		.mine .cursor {
+			animation-delay: var(--motion-enter);
+		}
+		.mine {
+			transition: opacity var(--motion-slow);
+		}
+	}
+	@keyframes place {
+		from {
+			opacity: 0;
+			transform: translateY(var(--space-2));
+		}
 	}
 </style>

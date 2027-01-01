@@ -71,7 +71,7 @@
 					<span></span>
 					<span class="track">
 						{#each company.timeline.years as tick (tick.year)}
-							<span class="tick meta" style="left: {tick.at}%">{tick.year}</span>
+							<span class="tick meta" style="--at: {tick.at}%">{tick.year}</span>
 						{/each}
 					</span>
 				</li>
@@ -363,7 +363,9 @@
 	.tick {
 		position: absolute;
 		top: 0;
-		padding-left: var(--space-2);
+		/* Keep each January inside its label, including a short final year. */
+		left: var(--at);
+		transform: translateX(calc(-1 * var(--at)));
 		line-height: 2rem;
 	}
 	.bar {

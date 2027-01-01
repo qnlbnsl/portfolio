@@ -1,0 +1,64 @@
+---
+title: 'If I hit Undo, whose work disappears?'
+description: 'Two designers and I are editing the same button. Then a cat steps on Delete. Apparently, I need a product decision about the cat.'
+date: '2026-12-31'
+project: 'lgtm-studio'
+kind: 'build'
+---
+
+<script>
+	import Experiment from '$lib/components/Experiment.svelte';
+	import AgentReplay from '$lib/components/home/AgentReplay.svelte';
+</script>
+
+I asked [LGTM Studio](/projects/lgtm-studio) to take an app apart and give me an editable drawing of the screens. The app I picked was LGTM Studio.
+
+One team of AI agents built the pieces that show up all over the app. Three other teams divided up the screens. Separate reviewers opened the results in a browser. That gave me a drawing I could change and sample pages I could click through.
+
+Which got me thinking. Say I’m building a store. I’d like to ask one agent to work on the shopping cart, ask another to work on checkout and keep messing with the design myself.
+
+I have absolutely no intention of waiting for either of them to finish before I touch something.
+
+And then all three of us touch the same thing.
+
+## I changed one word
+
+Say we have a button called “Checkout”. It’s 110 pixels wide and 48 pixels tall. One designer makes it wider. The other makes it a little taller. I come along and make my very important contribution to the design.
+
+“Pay”.
+
+Then I change my mind.
+
+<Experiment label="Try undoing just the name change"><AgentReplay /></Experiment>
+
+If I restore a copy of the button from before we started, I get the word “Checkout” back. I also get the original width and height back. I’ve just undone two decisions I didn’t make.
+
+So I tried this with three copies of the OpenPencil editor sharing one drawing in memory. Two played the designers. The third stood in for me. No AI agents or network connection involved. I wanted to know what the editor itself would do.
+
+Undo put “Checkout” back on a button 160 pixels wide and 52 pixels tall. All three editors agreed.
+
+## And then there’s the cat
+
+What happens if a cat steps on Delete while one of the designers is still editing the button?
+
+I’m aware I could’ve just asked what happens if I delete it.
+
+In the test, the desktop deleted the button at the same time as a designer changed its height from 52 to 55. The button disappeared for everybody. When the desktop undid the deletion, the button came back.
+
+How tall was it?
+
+52 pixels.
+
+That last edit to 55 didn’t come back with it. If I’d only checked whether the button was there, I’d have missed that entirely.
+
+## Should the agent put it back?
+
+Say I delete the shipping screen. There’s still a link to it from checkout. An agent notices the link is broken and puts the screen back.
+
+Excellent. Unless I’ve just decided we’re only doing local pickup.
+
+That’s the bit I’m working out for Studio. I’d like the agent to give me a second to hit Undo, check whether the screen moved and, if the link’s still broken, show me the part of checkout that leads nowhere.
+
+“Do you want the shipping screen back, or should I change where this goes?”
+
+I can answer that. I’d be a little annoyed if I had to delete the same screen twice.

@@ -1,6 +1,6 @@
 ---
-title: 'Making room on the voice chip'
-description: 'Direction finding would not fit in the memory of the audio chip. An unreleased voice library from XMOS made room, after a test told me it cancelled nothing at all.'
+title: 'How do I get Alice to listen to me instead of the TV?'
+description: 'The chip could tell when somebody was talking. Unfortunately, the people on TV qualified. I wanted to use the direction my voice came from, and I was out of memory.'
 date: '2026-10-23'
 project: 'alice'
 kind: 'build'
@@ -136,3 +136,21 @@ Every FFT in this firmware is 512 points, but the maths library shipped its look
 Then the echo canceller moved to all four microphones, against one speaker reference: the average of left and right, which is what the amplifier plays. Its state came out at 112,312 bytes, smaller than the two-microphone version it replaced.
 
 After that came four beams on the chip, each with its own copy of XMOS's interference canceller. It is built. The room test that will say whether it helps has not run yet.
+
+## Getting it out of the compiler and into the living room
+
+Say I’m asking Alice a question and I stop for a second to think. Somebody on TV keeps talking. I don’t want the microphones to wander off halfway through my sentence.
+
+So I wanted the speaker to hold on to the direction it heard “Alice” from. Once we’re done talking, it can listen around the room again.
+
+I split the work between agents. One took the change all the way from the XMOS firmware to the app that starts a conversation. In parallel, another built a stand-in for the other end of the conversation. That gave us a way to run the client through the same situations over and over without asking a language model to say the same thing twice.
+
+There’s one question I particularly like. What if the app crashes before it tells the chip we’re done talking?
+
+I’d have a very expensive microphone pointed at an empty chair.
+
+The app renews the hold while we’re talking. If the chip goes two minutes without hearing from it, the hold expires.
+
+On the Raspberry Pi, the chip reported that the hold took effect and then released when asked. We also ran the lights, sent commands, recorded audio and played a low hum for ten minutes together. That passed.
+
+I’d still like to see how much of my question survives an actual movie. That test needs a TV remote.

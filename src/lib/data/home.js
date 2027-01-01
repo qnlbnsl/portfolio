@@ -69,8 +69,8 @@ export const opening = {
 
 export const lessons = [
 	{
-		title: '5,762 passing tests can still mean absolutely nothing.',
-		href: '/blog/tests-green-reply-in-pieces',
+		title: 'I can spot a broken link. I can’t tell you why somebody deleted the page.',
+		href: '/blog/whose-undo',
 		subject: 'LGTM Studio'
 	},
 	{

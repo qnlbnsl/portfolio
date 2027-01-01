@@ -8,14 +8,15 @@
 
 <Seo
 	title="Projects"
-	description="Work and personal projects by Kunal Bansal: what each one is, where it stands, and what it taught him."
+	description="How I ended up in an operating room, built a voice assistant and put a server rack where my dryer should be."
 />
 
 <header class="container page-head">
 	<p class="meta kicker">Projects</p>
-	<h1 class="display">Things I’ve built, and what they taught me.</h1>
+	<h1 class="display">Can we just...</h1>
 	<p class="lede">
-		Every project here has a page: what it is, where it stands today, and the lessons I paid for.
+		...record the surgery? Get Alice to figure out who I’m talking to? Have one AI agent manage the
+		others?
 	</p>
 </header>
 

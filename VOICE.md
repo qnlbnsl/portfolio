@@ -42,7 +42,11 @@ Keep “I” for what I actually did. Give the team its “we.” When my part i
 - I’m building the recording and video editing pipelines. Keep work in progress in the present tense.
 - Give collaborators credit on patents, research and proposals. Keep measurements attached to what was tested and under which conditions.
 
-When writing about AI agents, say what I handed off, how I checked the result, and where the process broke. A message that arrived in pieces tells you more than an agent count alone.
+When writing about AI agents, say what I handed off, how I checked the result, and where the process broke. If I took the agent count and the test count out of the headline, would I still want to read the story? “If I hit Undo, whose work disappears?” gives me something to think about before I even know what you built.
+
+For work I split across teams of agents, start with what I wanted somebody to be able to do. Show how I divided the work, where the pieces met and what I could actually use afterward. Keep a bench result separate from a field test.
+
+When I show somebody how a project works, pick one moment they can follow without knowing the field. A camera’s late. Where did the recorder get that picture? Let the reader see it happen.
 
 ## Match the page
 
