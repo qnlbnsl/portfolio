@@ -19,7 +19,7 @@ In the main text, I’m the straight man. I tell you what I was trying to do and
 The Post-it is my sarcastic self talking back to me. He was there when I made the estimate. He also remembers how the last one went. Sometimes all he has to do is pick up on the one word I was hoping you’d skim past.
 
 - “Usually, I figure it shouldn’t take too long.” The note gets “Yeah, right........”
-- “Probably should’ve mentioned that sooner.” The note gets “So you knew...”
+- “I built myself an inbox in LGTM Studio so I can see every decision they’re waiting on me to make.” The note gets “Found the bottleneck...”
 - “I’d rather the TV couldn’t.” The note gets “It’s only a problem because you’re addicted to podcasts....”
 - “I have a rather expensive relationship with curiosity.” Cross out “expensive” and write “extensive” above it. Leave the first word legible.
 
@@ -45,7 +45,7 @@ Keep “I” for what I actually did. Give the team its “we.” When my part i
 - I’m building the recording and video editing pipelines. Keep work in progress in the present tense.
 - Give collaborators credit on patents, research and proposals. Keep measurements attached to what was tested and under which conditions.
 
-When writing about AI agents, say what I handed off, how I checked the result, and where the process broke. If I took the agent count and the test count out of the headline, would I still want to read the story? “If I hit Undo, whose work disappears?” gives me something to think about before I even know what you built.
+Call AI agents what they are from the start. Save the punchline for something that happened while working with them. When writing about agents, say what I handed off, how I checked the result, and where the process broke. If I took the agent count and the test count out of the headline, would I still want to read the story? “If I hit Undo, whose work disappears?” gives me something to think about before I even know what you built.
 
 For work I split across teams of agents, start with what I wanted somebody to be able to do. Show how I divided the work, where the pieces met and what I could actually use afterward. Keep a bench result separate from a field test.
 

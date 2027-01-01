@@ -3,40 +3,70 @@
 	import { inview } from '$lib/utils/inview.js';
 
 	// Slow down one illustrative deadline when two, one and zero pictures arrive.
-	const feeds = sampleFrames(6, false).sources.reverse();
-	const labels = ['No new frame', 'One new frame', 'Two new frames'];
+	const [monitor, lamp, surgeon] = sampleFrames(6, false).sources;
+	const examples = [
+		{ view: 'surgeon', feed: surgeon },
+		{ view: 'lamp', feed: lamp },
+		{ view: 'monitor', feed: monitor }
+	];
+	const overlays = [
+		{ view: 'lamp', feed: lamp },
+		{ view: 'scan' },
+		{ view: 'table' },
+		{ view: 'drip' },
+		{ view: 'tools' },
+		{ view: 'breath' },
+		{ view: 'xray' },
+		{ view: 'monitor', feed: monitor }
+	];
+	const labels = ['No new frame', 'One frame', 'Two frames'];
 	let replay = $state(0);
 </script>
 
-{#snippet picture(camera = 0, frame = 0)}
+{#snippet picture(view = 'surgeon', frame = 0, eye = 0)}
 	<svg viewBox="0 0 160 96" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-		{#if camera === 0}
+		{#if view === 'surgeon'}
 			<!-- A surgeon leaning over the table. -->
 			<rect width="160" height="96" fill="var(--color-panel-border)" />
 			<path
+				transform={'translate(' + -eye * 2 + ' 0)'}
 				d="M14 0v96M22 0v96M127 0v96M136 0v96"
 				stroke="var(--color-panel-raised)"
 				stroke-width="4"
 			/>
-			<path d="M30 96q3-25 30-28l19-7 28 9q20 4 26 26" fill="var(--paper-blue)" />
-			<path d="M54 72l26 21 26-22" fill="var(--color-panel)" />
-			<g transform={'rotate(' + (frame - 10) * 5 + ' 80 72)'}>
-				<path d="M55 31Q52 72 80 79Q105 76 105 28Z" fill="var(--color-panel-accent)" />
-				<path
-					d="M53 37Q38 16 61 11Q87 -4 103 13Q118 20 105 36Q78 28 53 37"
-					fill="var(--paper-blue)"
-				/>
-				<path d="M53 35Q79 26 105 34" stroke="var(--color-panel)" fill="none" stroke-width="3" />
-				<path
-					d="M64 42l9 2m13 0 9-2"
-					stroke="var(--color-panel)"
-					stroke-linecap="round"
-					stroke-width="3"
-				/>
-				<path d="M55 49L80 44 104 49 98 69 80 79 60 69Z" fill="var(--color-on-panel)" />
-				<path d="M62 55h35m-33 6h31m-26 6h20" stroke="var(--paper-blue)" stroke-width="2" />
-			</g>
-		{:else if camera === 1}
+			<g transform={'translate(' + eye * 2 + ' 0)'}>
+				<path d="M30 96q3-25 30-28l19-7 28 9q20 4 26 26" fill="var(--paper-blue)" />
+				<path d="M54 72l26 21 26-22" fill="var(--color-panel)" />
+				<g class="head"
+					><g transform={'rotate(' + (frame - 10) * 5 + ' 80 72)'}>
+						<path d="M55 31Q52 72 80 79Q105 76 105 28Z" fill="var(--color-panel-accent)" />
+						<path
+							d="M53 37Q38 16 61 11Q87 -4 103 13Q118 20 105 36Q78 28 53 37"
+							fill="var(--paper-blue)"
+						/>
+						<path
+							d="M53 35Q79 26 105 34"
+							stroke="var(--color-panel)"
+							fill="none"
+							stroke-width="3"
+						/>
+						<path
+							d="M64 42l9 2m13 0 9-2"
+							stroke="var(--color-panel)"
+							stroke-linecap="round"
+							stroke-width="3"
+						/>
+						<path d="M55 49L80 44 104 49 98 69 80 79 60 69Z" fill="var(--color-on-panel)" />
+						<path d="M62 55h35m-33 6h31m-26 6h20" stroke="var(--paper-blue)" stroke-width="2" />
+					</g>
+				</g></g
+			>
+			<path
+				transform={'translate(' + eye * 6 + ' 0)'}
+				d="M-8 86Q24 70 65 96H-8ZM115 96Q144 77 168 83V96Z"
+				fill="var(--color-panel-raised)"
+			/>
+		{:else if view === 'lamp'}
 			<rect width="160" height="96" fill="var(--color-panel-raised)" />
 			<path d="M0 76L45 0M118 0l42 72" stroke="var(--color-panel-border)" stroke-width="5" />
 			<g transform={'translate(' + (80 + (frame - 6) * 8) + ' 49)'}>
@@ -52,13 +82,75 @@
 				{/each}
 				<circle r="10" fill="var(--paper-yellow)" />
 			</g>
-		{:else}
+		{:else if view === 'drip'}
+			<rect width="160" height="96" fill="var(--color-panel-border)" />
+			<path d="M45 0v96M45 9h35v9" fill="none" stroke="var(--paper-blue)" stroke-width="4" />
+			<rect x="58" y="16" width="44" height="51" rx="8" fill="var(--color-on-panel)" />
+			<path d="M63 37q8-5 17 0t17 0v23H63Z" fill="var(--paper-blue)" />
+			<path d="M80 67v29" stroke="var(--color-on-panel)" stroke-width="4" />
+			<circle class="drop" cx="80" cy="86" r="5" fill="var(--paper-blue)" />
+		{:else if view === 'scan'}
+			<path d="M80 7 14 61Q80 119 146 61Z" fill="var(--color-panel-border)" />
+			<g fill="none" stroke="var(--paper-blue)" stroke-width="3">
+				<path d="M51 32Q80 57 109 32M25 53Q80 101 135 53" stroke-dasharray="3 4" />
+				<path d="M38 45q21 22 38 6t46-5M30 52q25 19 46 7t51-9" />
+			</g>
+			<path class="scan" d="M80 7v80" stroke="var(--color-on-panel)" stroke-width="2" />
+		{:else if view === 'tools'}
+			<rect
+				x="8"
+				y="10"
+				width="144"
+				height="76"
+				rx="10"
+				fill="var(--color-panel-raised)"
+				stroke="var(--paper-blue)"
+				stroke-width="3"
+			/>
+			<g stroke="var(--paper-blue)" stroke-width="4" fill="none">
+				<circle cx="36" cy="29" r="9" /><circle cx="36" cy="55" r="9" />
+				<path d="M45 29 129 54 100 40M45 55 129 30 100 43M32 71h92" />
+			</g>
+		{:else if view === 'breath'}
+			<path
+				d="M0 48h160M40 0v96M80 0v96M120 0v96"
+				stroke="var(--color-panel-raised)"
+				stroke-width="2"
+			/>
+			<path
+				class="wave"
+				d="M0 70q14 0 21-28t19-2 17 30h23q14 0 21-28t19-2 17 30h23q14 0 21-28t19-2 17 30h23"
+				fill="none"
+				stroke="var(--paper-blue)"
+				stroke-width="4"
+			/>
+		{:else if view === 'xray'}
+			<path d="M80 0v96" stroke="var(--color-panel-border)" stroke-width="11" />
+			<g stroke="var(--paper-blue)" stroke-width="4" fill="none">
+				{#each [1, -1] as side (side)}
+					<g transform={'translate(80 0) scale(' + side + ' 1)'}>
+						{#each [18, 30, 42, 54, 66] as y (y)}
+							<path d={'M3 ' + y + 'q40-13 44 5t-33 6'} />
+						{/each}
+					</g>
+				{/each}
+			</g>
+		{:else if view === 'table'}
+			<rect width="160" height="96" fill="var(--color-panel-border)" />
+			<rect x="15" y="23" width="130" height="50" rx="14" fill="var(--color-on-panel)" />
+			<circle cx="37" cy="48" r="14" fill="var(--color-panel-raised)" />
+			<rect x="53" y="26" width="88" height="44" rx="8" fill="var(--paper-blue)" />
+			<path d="M62 0l26 32M132 96l-20-32" stroke="var(--color-panel)" stroke-width="13" />
+			<circle cx="88" cy="32" r="9" fill="var(--paper-yellow)" />
+			<circle cx="112" cy="64" r="9" fill="var(--paper-yellow)" />
+		{:else if view === 'monitor'}
 			<rect width="160" height="96" fill="var(--color-code-bg)" />
 			{#each Array(7).keys() as i (i)}
 				<path d={'M0 ' + i * 16 + 'h160M' + (i * 24 + 8) + ' 0v96'} stroke="var(--color-panel)" />
 			{/each}
 			<path
-				d="M0 51h20l7-7 6 7h12l6 9 8-39 9 54 7-24h11q7-17 15 0h19l7-7 6 7h27"
+				transform={'translate(' + (frame % 8) * 4 + ' 0)'}
+				d="M-32 51h36l7-7 6 7h12l6 9 8-39 9 54 7-24h11q7-17 15 0h19l7-7 6 7h43"
 				stroke="var(--color-panel-accent)"
 				stroke-width="3"
 				fill="none"
@@ -69,15 +161,15 @@
 {/snippet}
 
 <div class="recording" use:inview>
-	<div class="meta">Three cameras · in slow motion</div>
+	<div class="meta">In 33 milliseconds...</div>
 	{#key replay}
 		<div class="inputs">
-			{#each feeds as feed, camera (feed.rate)}
+			{#each examples as { view, feed } (view)}
 				<div class:held={!feed.arrivals.length}>
 					<div class="pictures" aria-hidden="true">
 						{#each feed.arrivals as index, i (index)}
 							<div class="incoming" style:--step={i + 2 - feed.arrivals.length}>
-								{@render picture(camera, index)}
+								{@render picture(view, index)}
 							</div>
 						{:else}
 							<span>...</span>
@@ -87,29 +179,35 @@
 				</div>
 			{/each}
 		</div>
-		<div class="captions">
-			<span>Take the newest</span>
-			<span class="held">Use the last one</span>
-		</div>
 		<div class="output" aria-hidden="true">
-			{#each feeds as feed, camera (feed.rate)}
-				<div class:held={!feed.arrivals.length}>{@render picture(camera, feed.index)}</div>
+			{#each ['Left eye', 'Right eye'] as label, i (label)}
+				<div class="eye">
+					{@render picture('surgeon', surgeon.index, i ? -1 : 1)}
+					<span>{label}</span>
+				</div>
+			{/each}
+			{#each overlays as { view, feed }, i (view)}
+				<div class="overlay" class:held={feed?.arrivals.length === 0} style:--slot={i}>
+					{@render picture(view, feed?.index)}
+				</div>
 			{/each}
 		</div>
 	{/key}
 	<div class="footer">
-		<span>One recording</span>
+		<span class="meta">Stereoscopic video + 8 overlays</span>
 		<button onclick={() => replay++}>Replay</button>
 	</div>
 	<p>
-		The third camera’s running late. I keep its last picture in a buffer so the other two don’t have
-		to wait.
+		I take the newest frame from each feed. The heart monitor didn’t send one? I use its last frame
+		from the buffer and keep recording.
 	</p>
 </div>
 
 <style>
-	.inputs,
-	.captions {
+	.meta {
+		text-wrap: balance;
+	}
+	.inputs {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: var(--space-2);
@@ -117,9 +215,7 @@
 		font-size: var(--text-sm);
 		line-height: 1.2;
 		text-wrap: balance;
-	}
-	.inputs {
-		margin-block: var(--space-5) var(--space-3);
+		margin-block: var(--space-5) var(--space-4);
 	}
 	.pictures {
 		position: relative;
@@ -150,33 +246,31 @@
 		font: var(--weight-medium) var(--text-xl) / 1 var(--font-mono);
 		padding-bottom: var(--space-3);
 	}
-	.captions {
-		align-items: start;
-		font-size: var(--text-xs);
-		color: var(--color-panel-muted);
-		margin-bottom: var(--space-2);
-	}
-	.captions span {
-		border-top: 1px solid;
-		padding-top: var(--space-2);
-	}
-	.captions span:first-child {
-		grid-column: span 2;
-	}
 	.output {
 		display: grid;
-		grid-template-columns: 2fr 1fr;
-		grid-template-rows: 1fr 1fr;
-		aspect-ratio: 5/2;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-rows: 2fr 1fr 1fr;
+		aspect-ratio: 16/9;
 		gap: 2px;
+		margin-top: var(--space-2);
+		background: var(--color-code-bg);
 		outline: 1px solid var(--color-panel-muted);
 	}
-	.output div {
-		min-width: 0;
+	.output > div {
 		min-height: 0;
+		overflow: hidden;
 	}
-	.output div:first-child {
-		grid-row: span 2;
+	.eye {
+		grid-column: span 2;
+		position: relative;
+	}
+	.eye span {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		padding-inline: var(--space-1);
+		background: var(--color-code-bg);
+		font: var(--text-xs) / 1.3 var(--font-body);
 	}
 	.output .held {
 		outline: 2px solid;
@@ -186,19 +280,8 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--space-2);
 		margin-block: var(--space-2);
-	}
-	.footer span::before {
-		content: '';
-		display: inline-block;
-		width: var(--space-2);
-		height: var(--space-2);
-		background: var(--color-panel-accent);
-		border-radius: 50%;
-		margin-right: var(--space-2);
-	}
-	button {
-		padding-inline: var(--space-3);
 	}
 	:global(html:not([data-js])) button {
 		display: none;
@@ -209,15 +292,51 @@
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.recording:global(.armed):not(:global(.in)) :is(.incoming, .output, .captions) {
+		.recording:global(.armed):not(:global(.in)) :is(.incoming, .eye, .overlay) {
 			opacity: 0;
 		}
-		.recording:global(.in) :is(.incoming, .output, .captions) {
-			animation: arrive var(--motion-enter) var(--ease) calc(var(--step, 2) * var(--motion-enter))
+		.recording:global(.in) :is(.incoming, .eye, .overlay) {
+			animation: arrive var(--motion-enter) var(--ease) calc(var(--step) * var(--motion-enter))
 				backwards;
 		}
-		.output {
+		.eye {
 			--step: 3;
+		}
+		.overlay {
+			--step: calc(3.5 + var(--slot) / 6);
+		}
+		/* Both eyes sample the same motion. Only the viewpoint changes. */
+		.recording:global(.in) .eye .head {
+			transform-origin: 80px 72px;
+			animation: lean calc(4 * var(--motion-enter)) ease-in-out calc(3 * var(--motion-enter))
+				backwards;
+		}
+		.recording:global(.in) .overlay :is(.scan, .drop, .wave) {
+			animation: feed calc(3 * var(--motion-enter)) linear calc(4 * var(--motion-enter)) backwards;
+		}
+		.scan {
+			transform-origin: 80px 7px;
+			--start: rotate(-45deg);
+			transform: rotate(45deg);
+		}
+		.drop {
+			--start: translateY(-16px);
+		}
+		.wave {
+			transform: translateX(-80px);
+		}
+	}
+	@keyframes feed {
+		from {
+			transform: var(--start, none);
+		}
+	}
+	@keyframes lean {
+		0% {
+			transform: rotate(-5deg);
+		}
+		55% {
+			transform: rotate(-14deg);
 		}
 	}
 	@keyframes arrive {

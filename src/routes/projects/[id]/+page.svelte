@@ -138,7 +138,7 @@
 					</p>
 				</div>
 			</div>
-			<Experiment label="How a buffer keeps three camera views in one recording"
+			<Experiment label="How a buffer keeps stereoscopic video and eight overlays in one recording"
 				><FrameClock /></Experiment
 			>
 		</section>

@@ -12,6 +12,7 @@
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
 	import YearByYear from '$lib/components/variants/YearByYear.svelte';
 	import Handwriting from '$lib/components/home/Handwriting.svelte';
+	import InkSample from '$lib/components/home/InkSample.svelte';
 	import PenCorrection from '$lib/components/home/PenCorrection.svelte';
 	import PaperNote, { placeNotes } from '$lib/components/home/PaperNote.svelte';
 	import NoteSketch from '$lib/components/home/NoteSketch.svelte';
@@ -113,44 +114,44 @@
 			</div>
 			<p>{opening.hook}</p>
 			<p>{opening.examples}</p>
-			<div class="annotated confession">
-				<p>
-					The software engineers are artificial, by the way.<br /><em>Probably</em> should’ve mentioned
-					that sooner...
-				</p>
-				<PaperNote kind="aside"><Handwriting text="So you knew..." /></PaperNote>
+			<p>{opening.agents}</p>
+			<div class="annotated inbox">
+				<p>{opening.inbox}</p>
+				<PaperNote kind="aside"><Handwriting text="Found the bottleneck..." /></PaperNote>
 			</div>
 			<div class="links">
 				<a class="link-arrow" href="#work">See what I’m building <Icon name="arrow-right" /></a>
 				<a class="link-arrow" href="/resume.pdf" download>Résumé <Icon name="download" /></a>
 			</div>
 		</div>
-		<figure
-			class="photo"
+		<div
+			class="photo-area"
 			style="--rx: {rx}deg; --ry: {ry}deg"
 			onpointermove={tilt}
 			onpointerleave={() => ((rx = 0), (ry = 0))}
 		>
-			<span class="tape" aria-hidden="true"></span>
-			<picture>
-				<source
-					type="image/webp"
-					srcset="/images/portrait-480.webp 480w, /images/portrait-800.webp 800w, /images/portrait-1122.webp 1122w"
-					sizes="(max-width: 820px) 45vw, 360px"
-				/>
-				<img
-					src="/images/portrait-800.jpg"
-					alt="Kunal Bansal, smiling, in a navy suit"
-					width="800"
-					height="1000"
-					fetchpriority="high"
-				/>
-			</picture>
-			<figcaption>
-				<span class="photo-label"><Handwriting text="That’s me!!" /></span>
-				<PaperNote kind="portrait"><Handwriting text="Allegedly." /></PaperNote>
-			</figcaption>
-		</figure>
+			<figure class="photo">
+				<span class="tape" aria-hidden="true"></span>
+				<picture>
+					<source
+						type="image/webp"
+						srcset="/images/portrait-480.webp 480w, /images/portrait-800.webp 800w, /images/portrait-1122.webp 1122w"
+						sizes="(max-width: 820px) 45vw, 360px"
+					/>
+					<img
+						src="/images/portrait-800.jpg"
+						alt="Kunal Bansal, smiling, in a navy suit"
+						width="800"
+						height="1000"
+						fetchpriority="high"
+					/>
+				</picture>
+				<figcaption>
+					<span class="photo-label"><Handwriting text="That’s me!!" /></span>
+					<PaperNote kind="portrait"><Handwriting text="Allegedly." /></PaperNote>
+				</figcaption>
+			</figure>
+		</div>
 	</div>
 </section>
 
@@ -190,10 +191,12 @@
 					>
 						{#if signatureOpen}
 							<strong><Handwriting text="That’s my signature..." /></strong><br />
-							Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......
+							<Handwriting
+								text="Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......"
+							/>
 						{:else}
-							<Handwriting text="Neither of my degrees covered this..." />
-							<span class="stamp">fuck...</span>
+							<InkSample phrase="Neither of my degrees covered it" />
+							<span class="stamp"><InkSample phrase="fuck..." /></span>
 						{/if}
 					</button>
 				</PaperNote>
@@ -205,8 +208,18 @@
 			</p>
 			<p>
 				I built a C++ recorder that combines multiple video feeds into one 8K-wide canvas and
-				encodes it in real time. Each camera has its own timing and frame rate. Which picture from
-				each one belongs in the next frame?
+				encodes it in real time. And I needed to support hot-plugging cameras mid-recording...
+			</p>
+			<div class="annotated">
+				<p>
+					People trip over cables. The last thing I want is one of our cameras falling on somebody’s
+					head....
+				</p>
+				<PaperNote kind="aside"><InkSample phrase="The surgeon’s or the patient’s?" /></PaperNote>
+			</div>
+			<p>
+				Each camera has its own timing, frame rate, resolution, color space, and bit depth. So which
+				picture from each camera belongs in the next frame?
 			</p>
 			<div class="links">
 				<a href="/projects/immertec#recorder" class="link-arrow"
@@ -217,7 +230,7 @@
 				>
 			</div>
 		</div>
-		<Experiment label="How a buffer keeps three camera views in one recording"
+		<Experiment label="How a buffer keeps stereoscopic video and eight overlays in one recording"
 			><FrameClock /></Experiment
 		>
 	</article>
@@ -347,10 +360,9 @@
 		</p>
 		<p>
 			I’m designing <a href="/projects/hermes#business-studio">Business Studio</a> to replace the
-			way I run things in Hermes OS. Think <a href="/projects/lgtm-studio">LGTM Studio</a>, except
-			the people waiting on me are in marketing, finance and operations.
+			way I run things in Hermes OS. Think <a href="/projects/lgtm-studio">LGTM Studio</a> for the agents
+			I have working on marketing, finance and operations.
 		</p>
-		<p>Well... “people.”</p>
 		<p>
 			The prototype has a “Pause all” button. Does that include the ads the marketing agent already
 			bought? Because I’m fairly certain the answer’s going to matter to the finance agent.
@@ -359,10 +371,10 @@
 			Speaking of money, I have a rather <PenCorrection /> relationship with curiosity.
 		</p>
 		<div class="laundry">
+			<!-- When Kunal supplies the rack photo, give the photo its own Post-it: “But is it enough to run Crysis?” -->
 			<PaperNote kind="rack">
 				<NoteSketch kind="rack" />
-				<Handwriting text="I did ask for" /><br />
-				<Handwriting text="liquid cooling..." />
+				<Handwriting text="I did ask for liquid cooling..." />
 			</PaperNote>
 			<p>{opening.rack}</p>
 			<p>{opening.dryer}</p>
@@ -468,6 +480,7 @@
 	.laundry :global(.post-it) {
 		float: right;
 		margin: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+		text-wrap: balance;
 	}
 	.laundry p + p {
 		margin-top: var(--space-4);
@@ -486,8 +499,11 @@
 	.hospital p {
 		text-wrap: balance;
 	}
-	.confession {
-		align-items: end;
+	.inbox p {
+		flex: 1 1 15em;
+	}
+	.inbox :global(.aside) {
+		width: 7.5em;
 	}
 	.estimate {
 		padding-block: var(--space-1);
@@ -522,21 +538,17 @@
 		padding: var(--space-3) var(--space-2);
 		text-wrap: balance;
 	}
-	.signature[aria-pressed='false'] {
-		padding-bottom: var(--space-4);
-	}
 	.signature[aria-pressed='true'] {
 		font-size: 0.9em;
 	}
 	.stamp {
 		position: absolute;
-		bottom: -0.1em;
-		right: var(--space-1);
-		padding: var(--space-1) var(--space-3);
-		rotate: -15deg;
+		bottom: -0.35em;
+		right: calc(-1 * var(--space-1));
+		width: 42%;
+		padding: var(--space-1) var(--space-2);
+		rotate: -11deg;
 		color: var(--pen-red);
-		font: 900 var(--text-read) / 1 var(--font-display);
-		letter-spacing: 0.05em;
 		border: 2px solid;
 		border-radius: var(--space-1);
 		outline: 1px solid;
@@ -661,22 +673,24 @@
 		text-decoration-color: var(--color-accent);
 	}
 
-	.confession em {
-		font-weight: var(--weight-display);
-	}
-	/* Playful: the portrait as a taped-down print that leans toward the pointer. */
-	.photo {
-		position: relative;
+	/* Keep the pointer target still so tilting a corner can't trigger pointerleave. */
+	.photo-area {
 		width: min(100%, 338px);
 		justify-self: center;
 		margin: var(--space-4) 0 var(--space-6);
+		transform: rotate(-3deg);
+	}
+	.photo {
+		position: relative;
+		pointer-events: none;
+		margin: 0;
 		padding: var(--space-3) var(--space-3) 0;
 		border-radius: 6px;
 		background: var(--paper-white);
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.12),
 			0 18px 40px -12px rgb(0 0 0 / 0.3);
-		transform: perspective(900px) rotate(-3deg) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+		transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 		transition: transform 200ms var(--ease);
 	}
 	.photo img {
@@ -697,10 +711,14 @@
 		font: 550 clamp(1.25rem, 2.1vw, 1.75rem) / 1 var(--font-note);
 	}
 	.photo-label {
+		flex: none;
+		font-size: 0.83em;
 		white-space: nowrap;
 		rotate: 1deg;
 	}
 	.photo figcaption :global(.portrait) {
+		font-size: 0.84em;
+		padding-inline: 0.7em;
 		margin-inline-end: -8%;
 		top: var(--space-2);
 	}
@@ -798,6 +816,13 @@
 	}
 	h3 {
 		font-size: var(--text-2xl);
+	}
+	#immertec .annotated p {
+		flex: 1 1 12em;
+	}
+	#immertec .annotated :global(.aside) {
+		width: min(9em, 100%);
+		padding-inline: var(--space-2);
 	}
 	#lgtm-studio .annotated {
 		--slant: 4deg;
@@ -907,12 +932,14 @@
 			max-width: 40rem;
 			margin-inline: auto;
 		}
-		.photo {
+		.photo-area {
 			grid-row: 1;
 			width: min(45vw, 220px);
 			transform: translateX(-10%) rotate(-3deg);
+		}
+		.photo {
+			transform: none;
 			padding: var(--space-2) var(--space-2) 0;
-			margin-bottom: var(--space-6);
 		}
 		.photo figcaption {
 			padding-inline-start: var(--space-1);
@@ -936,12 +963,12 @@
 		.subject {
 			display: none;
 		}
-		.confession,
+		.inbox,
 		article .annotated {
 			row-gap: var(--space-2);
 			flex-wrap: wrap;
 		}
-		.confession :global(.aside),
+		.inbox :global(.aside),
 		article .annotated :global(.aside) {
 			margin-left: auto;
 			max-width: min(100%, 11em);

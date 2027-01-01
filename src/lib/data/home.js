@@ -52,7 +52,10 @@ export const intro = {
 export const opening = {
 	hook: 'I have a habit of getting involved in things that are technically none of my business.',
 	examples:
-		'That’s how a cybersecurity graduate ended up in an operating room at six in the morning, helped develop technology that became three patents, and eventually started building software to manage other software engineers.',
+		'That’s how a cybersecurity graduate ended up in an operating room at six in the morning and helped develop the technology behind three patents.',
+	agents: 'These days I build products with teams of AI agents working in parallel.',
+	inbox:
+		'I built myself an inbox in LGTM Studio so I can see every decision they’re waiting on me to make.',
 	rack: 'It’s why I tried to build a virtual reality headset in college. It’s also why there’s a server rack in my laundry room, right next to the water heater and all the plumbing.',
 	dryer: 'The washer and dryer lost that particular argument. I needed the 240\u00a0V outlet.',
 	degree:
