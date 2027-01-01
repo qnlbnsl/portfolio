@@ -147,9 +147,8 @@
 				/>
 			</picture>
 			<figcaption>
-				<PaperNote kind="portrait"
-					><Handwriting text="That’s me..." /><br /><Handwriting text="Allegedly." /></PaperNote
-				>
+				<span class="photo-label"><Handwriting text="That’s me!!" /></span>
+				<PaperNote kind="portrait"><Handwriting text="Allegedly." /></PaperNote>
 			</figcaption>
 		</figure>
 	</div>
@@ -671,7 +670,7 @@
 		width: min(100%, 338px);
 		justify-self: center;
 		margin: var(--space-4) 0 var(--space-6);
-		padding: var(--space-3) var(--space-3) var(--space-5);
+		padding: var(--space-3) var(--space-3) 0;
 		border-radius: 6px;
 		background: var(--paper-white);
 		box-shadow:
@@ -688,9 +687,22 @@
 		border-radius: 3px;
 	}
 	.photo figcaption {
-		position: absolute;
-		right: var(--space-3);
-		bottom: -1.7em;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		min-height: 2.2em;
+		padding-inline-start: var(--space-3);
+		color: var(--pen-ink);
+		font: 550 clamp(1.25rem, 2.1vw, 1.75rem) / 1 var(--font-note);
+	}
+	.photo-label {
+		white-space: nowrap;
+		rotate: 1deg;
+	}
+	.photo figcaption :global(.portrait) {
+		margin-inline-end: -8%;
+		top: var(--space-2);
 	}
 	:is(.hero, .chapter) :global(.tape) {
 		background:
@@ -899,12 +911,12 @@
 			grid-row: 1;
 			width: min(45vw, 220px);
 			transform: translateX(-10%) rotate(-3deg);
-			padding: var(--space-2) var(--space-2) var(--space-4);
+			padding: var(--space-2) var(--space-2) 0;
 			margin-bottom: var(--space-6);
 		}
 		.photo figcaption {
-			right: -25%;
-			bottom: -0.6em;
+			padding-inline-start: var(--space-1);
+			font-size: var(--text-lg);
 		}
 		.title-board p {
 			font-size: var(--text-read);
