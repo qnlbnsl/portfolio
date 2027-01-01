@@ -1,9 +1,9 @@
 <script>
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade, fly } from 'svelte/transition';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
-	import { reducedMotion } from '$lib/utils/inview.js';
 
 	/**
 	 * The jobs told one year at a time, to show the work piling up. A small
@@ -52,14 +52,12 @@
 	const step = $derived(steps[at]);
 	const now = $derived(held[at]);
 	const before = $derived(new Set(at > 0 ? held[at - 1] : []));
-	let still = $state(false);
-	const ms = (/** @type {number} */ n) => (still ? 0 : n);
+	const ms = (/** @type {number} */ n) => (prefersReducedMotion.current ? 0 : n);
 
 	/** @type {HTMLOListElement | undefined} */
 	let list = $state();
 
 	onMount(() => {
-		still = reducedMotion();
 		index = 0;
 		if (!list) return;
 		// The year shown is the one whose block holds the middle of the screen.

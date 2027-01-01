@@ -1,5 +1,6 @@
 <script>
 	import { onMount, tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import FrameClock from '$lib/components/home/FrameClock.svelte';
@@ -14,7 +15,7 @@
 	import PenCorrection from '$lib/components/home/PenCorrection.svelte';
 	import PaperNote, { placeNotes } from '$lib/components/home/PaperNote.svelte';
 	import NoteSketch from '$lib/components/home/NoteSketch.svelte';
-	import { inview, reducedMotion } from '$lib/utils/inview.js';
+	import { inview } from '$lib/utils/inview.js';
 	import {
 		titles,
 		intro,
@@ -62,11 +63,12 @@
 	onMount(() => {
 		tickClock();
 		const timer = setInterval(tickClock, 1000);
-		if (!reducedMotion()) index = 0;
-		return () => {
-			clearInterval(timer);
-			clearTimeout(advance);
-		};
+		return () => clearInterval(timer);
+	});
+
+	$effect(() => {
+		index = prefersReducedMotion.current ? last : 0;
+		return () => clearTimeout(advance);
 	});
 
 	// The photo leans toward the pointer.
@@ -74,7 +76,7 @@
 	let ry = $state(0);
 	/** @param {PointerEvent} event */
 	function tilt(event) {
-		if (reducedMotion() || event.pointerType !== 'mouse') return;
+		if (prefersReducedMotion.current || event.pointerType !== 'mouse') return;
 		const box = /** @type {HTMLElement} */ (event.currentTarget).getBoundingClientRect();
 		ry = ((event.clientX - box.left) / box.width - 0.5) * 16;
 		rx = -((event.clientY - box.top) / box.height - 0.5) * 16;

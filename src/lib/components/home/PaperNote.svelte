@@ -243,7 +243,7 @@
 		padding: var(--space-2);
 		width: min(30%, 3.65em);
 	}
-	@media screen {
+	@media screen and (prefers-reduced-motion: no-preference) {
 		/* Hold the first paint until hydration. If the bundle fails, reveal the notes anyway. */
 		:global(html[data-js='true']) .post-it:not(:global(.waiting), :global(.landing)) {
 			animation: await-placement 0s 2s backwards;
@@ -252,8 +252,6 @@
 			opacity: 0;
 			pointer-events: none;
 		}
-	}
-	@media screen and (prefers-reduced-motion: no-preference) {
 		.post-it:global(.landing) {
 			animation: press var(--motion-note) ease-in-out var(--place-delay) backwards;
 		}

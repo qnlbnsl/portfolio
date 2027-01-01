@@ -108,6 +108,20 @@ test('year by year: a role counts in a year it spans two months or more of', () 
 	assert.deepEqual(at(2026)?.ended, []);
 });
 
+test('year by year: ongoing roles stay visible in January while finished roles drop off', () => {
+	const steps = yearByYear(
+		[
+			{ id: 'then', title: 'Then', period: 'Jan 2025 - Jan 2027' },
+			{ id: 'now', title: 'Now', period: 'Oct 2025 - Present' }
+		],
+		new Date(Date.UTC(2027, 0, 1))
+	);
+	assert.deepEqual(
+		steps.at(-1)?.active.map((role) => role.id),
+		['now']
+	);
+});
+
 test('year by year on the real roles peaks at five at once, in 2025', () => {
 	const steps = yearByYear(experience[0].roles, today);
 	const peak = Math.max(...steps.map((s) => s.active.length));

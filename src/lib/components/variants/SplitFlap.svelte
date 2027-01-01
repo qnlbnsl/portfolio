@@ -1,6 +1,7 @@
 <script>
 	import { onMount, untrack } from 'svelte';
-	import { inview, reducedMotion } from '$lib/utils/inview.js';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { inview } from '$lib/utils/inview.js';
 
 	/**
 	 * A departures board: one tile per character. When the text changes, each
@@ -29,7 +30,6 @@
 
 	/** @param {string[]} target */
 	function flipTo(target) {
-		clearInterval(timer);
 		let current = shown ?? target.map(() => ' ');
 		timer = setInterval(() => {
 			let done = true;
@@ -51,16 +51,19 @@
 
 	// Whenever the text changes (and the board is live), flip to it.
 	$effect(() => {
+		if (prefersReducedMotion.current) {
+			shown = null;
+			return;
+		}
 		const target = pad(text);
 		// flipTo reads `shown`; untracked, so each step doesn't restart the flip.
 		if (armed) untrack(() => flipTo(target));
+		return () => clearInterval(timer);
 	});
 
 	onMount(() => {
-		if (reducedMotion()) return;
-		shown = pad('');
+		if (!prefersReducedMotion.current) shown = pad('');
 		if (now) armed = true;
-		return () => clearInterval(timer);
 	});
 </script>
 
