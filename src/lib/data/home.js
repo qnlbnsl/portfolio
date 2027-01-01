@@ -14,13 +14,25 @@ export function homeTimeline(today = new Date()) {
 }
 
 // The titles the opening line spins through, oldest first, landing on today's.
+// The indented ones are jokes: after the first, each answers the work above it. They stay
+// within the board's 25 flaps, and the last title is always the real one, since
+// it's all that shows without JavaScript or with reduced motion.
+// prettier-ignore
 export const titles = [
+		'overdressed intern', // the full suit and tie, Dec 2018
 	'network security engineer',
+		'password reset hotline',
 	'product manager',
+		'human tripod', // recording surgery in the OR
 	'full-stack developer',
+		'I blame Kunal',
 	'DevOps engineer',
+		'Terraform therapist',
 	'compliance officer',
+		'definitely not a lawyer', // contract review
 	'program manager',
+		'patent guru',
+		'AI babysitter', // teams of agents
 	'systems engineer'
 ];
 
