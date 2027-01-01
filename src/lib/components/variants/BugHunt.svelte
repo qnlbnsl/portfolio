@@ -620,12 +620,20 @@
 		// Size it now rather than waiting for the first resize report, which
 		// Safari can deliver late.
 		fit();
-		const observer = new ResizeObserver(fit);
+		// Changing the canvas height inside the observer re-sizes the same
+		// wrapper during delivery. WebKit reports this as a resize loop.
+		let resizeFrame = 0;
+		const observer = new ResizeObserver(() => {
+			if (wrap?.clientWidth === sized) return;
+			cancelAnimationFrame(resizeFrame);
+			resizeFrame = requestAnimationFrame(fit);
+		});
 		if (wrap) observer.observe(wrap);
 		const themes = new MutationObserver(() => (readColors(), draw()));
 		themes.observe(document.documentElement, { attributes: true });
 		return () => {
 			observer.disconnect();
+			cancelAnimationFrame(resizeFrame);
 			themes.disconnect();
 			cancelAnimationFrame(frame);
 		};
@@ -673,6 +681,7 @@
 	}
 	canvas {
 		display: block;
+		max-width: 100%;
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
 		cursor: crosshair;

@@ -1,6 +1,6 @@
 ---
-title: 'Immersive video research and patent work'
-description: 'Earlier research and patent-process work around immersive video at Immertec.'
+title: 'How do we explain what we just invented?'
+description: 'At Immertec I helped put our work on immersive video into words for a patent application. That meant explaining the same idea to people with very different questions.'
 project: 'immertec'
 archive: true
 ---

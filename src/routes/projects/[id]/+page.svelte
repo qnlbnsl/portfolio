@@ -1,4 +1,9 @@
 <script>
+	import Experiment from '$lib/components/Experiment.svelte';
+	import FrameClock from '$lib/components/home/FrameClock.svelte';
+	import VideoPath from '$lib/components/home/VideoPath.svelte';
+	import MicrophoneTest from '$lib/components/home/MicrophoneTest.svelte';
+	import PauseExample from '$lib/components/home/PauseExample.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Picture from '$lib/components/Picture.svelte';
 	import PostList from '$lib/components/PostList.svelte';
@@ -11,12 +16,13 @@
 	let more = $derived(project.media?.slice(1) ?? []);
 </script>
 
-<Seo title={project.name} description={project.tagline} />
+<Seo title={project.name + ' — ' + project.title} description={project.tagline} />
 
 <article class="container">
 	<header class="project-head">
 		<a class="link-arrow back" href="/projects"><Icon name="arrow-left" /> All projects</a>
-		<h1 class="display">{project.name}</h1>
+		<p class="meta project-name">{project.name}</p>
+		<h1 class="display">{project.title}</h1>
 		<p class="lede">{project.tagline}</p>
 	</header>
 
@@ -65,7 +71,7 @@
 		</figure>
 	{/if}
 
-	<div class="body">
+	<div class="body" class:stream={project.id === 'immertec'}>
 		<section aria-labelledby="about-title">
 			<h2 id="about-title">What it is</h2>
 			<div class="summary">
@@ -88,7 +94,9 @@
 			{/if}
 		</section>
 
-		{#if project.learned.length}
+		{#if project.id === 'immertec'}
+			<Experiment label="Explore the live video stream"><VideoPath /></Experiment>
+		{:else if project.learned.length}
 			<section aria-labelledby="learned-title">
 				<h2 id="learned-title">What it taught me</h2>
 				<ol class="learned">
@@ -98,9 +106,93 @@
 		{/if}
 	</div>
 
+	{#if project.id === 'immertec'}
+		<section class="body feature" id="recorder" aria-labelledby="recorder-title">
+			<div>
+				<h2 id="recorder-title">
+					I have a whole new respect for the people who build video compositors.
+				</h2>
+				<div class="summary">
+					<p>Encoding one 8K video turned out to be the easy part.</p>
+					<p>
+						I built a C++ recorder that takes pictures from several sources, fits them together on
+						one 8K-wide canvas and encodes the result in real time. At 30 frames a second, the next
+						picture is due in about 33 milliseconds.
+					</p>
+					<p>
+						By then, one camera’s sent me two pictures. Another hasn’t sent me a thing. I could wait
+						for it... except now I’m holding up everybody else.
+					</p>
+					<p>
+						So I keep a few pictures from each camera in memory. That’s the buffer. The compositor
+						can put the next frame together while the cameras go right on doing their own thing.
+					</p>
+					<p>
+						Even copying a picture gets interesting. I can ask the graphics card to do it in the
+						background. Great. How do I know when it’s safe to write over the original?
+					</p>
+					<p>Anyway... we still have to record the audio.</p>
+					<p>
+						One of my tests covers what happens if you pause the recording, unplug the microphone
+						and plug it back in.
+					</p>
+				</div>
+			</div>
+			<Experiment label="How a buffer keeps stereoscopic video and eight overlays in one recording"
+				><FrameClock /></Experiment
+			>
+		</section>
+	{:else if project.id === 'alice'}
+		<section class="body feature" id="microphones" aria-labelledby="mic-title">
+			<div>
+				<h2 id="mic-title">Can I get a word in?</h2>
+				<div class="summary">
+					<p>
+						Before I built the turn test, I read the same 79 words 18 times. In silence, with the TV
+						on and with the speaker talking over me.
+					</p>
+					<p>
+						When I interrupted the speaker, aiming the microphones at my voice brought the error
+						rate down from 40.5 to 24.7 words per hundred compared with the chip’s own audio.
+					</p>
+					<p>
+						I’d decided up front that two extra mistakes on any one recording would fail the test.
+						In a quiet room, one take went from one mistake to three.
+					</p>
+					<p>So... it failed.</p>
+				</div>
+				<a class="link-arrow" href="/blog/four-microphones-one-voice"
+					>Read the experiment <Icon name="arrow-right" /></a
+				>
+			</div>
+			<Experiment label="Compare measured microphone results"><MicrophoneTest /></Experiment>
+		</section>
+	{:else if project.id === 'hermes'}
+		<section class="body feature" id="business-studio" aria-labelledby="studio-title">
+			<div>
+				<h2 id="studio-title">What, exactly, does “Pause all” pause?</h2>
+				<div class="summary">
+					<p>
+						I’m designing Business Studio to replace the way I run things in Hermes and Slack. One
+						workspace per business, from “Is this idea worth pursuing?” to “Why are we still paying
+						for that?”
+					</p>
+					<p>
+						In the prototype I can see what each team is working on, how much time the agents have
+						spent on it and which decisions need me. There’s a button to pause every agent. Say I
+						just approved an ad and it’s running.
+					</p>
+					<p>I hit pause. The ad network has absolutely no idea I just pressed that button.</p>
+					<p>So I gave the campaign its own checkbox.</p>
+				</div>
+			</div>
+			<Experiment label="Simulate pausing the agents and the campaign"><PauseExample /></Experiment>
+		</section>
+	{/if}
+
 	{#if project.built?.length}
 		<section class="built" aria-labelledby="built-title">
-			<h2 id="built-title">What I built</h2>
+			<h2 id="built-title">{project.group === 'work' ? 'What we built' : 'What I built'}</h2>
 			<ul>
 				{#each project.built as line (line)}<li>{line}</li>{/each}
 			</ul>
@@ -146,6 +238,14 @@
 	.back {
 		margin-bottom: var(--space-5);
 		color: var(--color-muted);
+	}
+	.project-name {
+		color: var(--color-accent);
+		margin-bottom: var(--space-3);
+	}
+	h1 {
+		max-width: 28ch;
+		text-wrap: balance;
 	}
 	.project-head .lede {
 		max-width: 52ch;
@@ -207,6 +307,22 @@
 		grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
 		gap: var(--space-7) var(--space-8);
 		padding-block: var(--space-8);
+	}
+	.stream {
+		align-items: center;
+	}
+	.feature {
+		border-top: 1px solid var(--color-border);
+		align-items: center;
+	}
+	.feature h2 {
+		font-size: var(--text-2xl);
+	}
+	.feature .summary {
+		font-size: var(--text-read);
+	}
+	.feature .link-arrow {
+		margin-top: var(--space-3);
 	}
 	h2 {
 		margin-bottom: var(--space-5);

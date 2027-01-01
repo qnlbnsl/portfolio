@@ -95,7 +95,8 @@ export function createSound() {
 				const data = hiss.getChannelData(0);
 				for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 			}
-			if (audio.state === 'suspended') void audio.resume();
+			// A missing output device can reject asynchronously. Retry on the next gesture.
+			if (audio.state === 'suspended') void audio.resume().catch(() => {});
 		} catch {
 			// No sound on this device. The game plays the same without it.
 			audio = null;

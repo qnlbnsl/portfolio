@@ -1,6 +1,6 @@
 ---
-title: 'The first ALICE, from 2023'
-description: 'The first ALICE: local language models, document retrieval, and natural-language commands.'
+title: 'I taught myself Python by building a voice assistant'
+description: 'In 2023, I wanted to ask Alice a question about a paper and have her look it up on a computer in my house. Getting an answer turned out to be the easy part.'
 project: 'alice'
 archive: true
 ---
@@ -19,4 +19,4 @@ Keeping model execution local was a design choice intended to reduce reliance on
 
 The project was an early place to explore retrieval pipelines and the boundaries between a model, its tools, and its source material.
 
-It stalled on the reply: knowing when I had stopped speaking, whether I was talking to it, and which device should answer. The second attempt starts by removing the reply. That story is in [A voice assistant that only listens](/blog/alice-only-listens).
+It stalled on the reply: knowing when I had stopped speaking, whether I was talking to it, and which device should answer. The second attempt starts by removing the reply. That story is in [What if Alice just... listened?](/blog/alice-only-listens).

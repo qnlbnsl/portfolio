@@ -1,41 +1,53 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
-	import { site } from '$lib/site.js';
+	import FrameClock from '$lib/components/home/FrameClock.svelte';
+	import Experiment from '$lib/components/Experiment.svelte';
+	import AgentReplay from '$lib/components/home/AgentReplay.svelte';
+	import VoiceFocus from '$lib/components/home/VoiceFocus.svelte';
+	import { publication } from '$lib/data/experience.js';
 	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
 	import YearByYear from '$lib/components/variants/YearByYear.svelte';
-	import { reducedMotion } from '$lib/utils/inview.js';
+	import Handwriting from '$lib/components/home/Handwriting.svelte';
+	import InkSample from '$lib/components/home/InkSample.svelte';
+	import PenCorrection from '$lib/components/home/PenCorrection.svelte';
+	import PaperNote, { placeNotes } from '$lib/components/home/PaperNote.svelte';
+	import NoteSketch from '$lib/components/home/NoteSketch.svelte';
+	import { inview } from '$lib/utils/inview.js';
 	import {
 		titles,
-		captions,
 		intro,
+		opening,
 		jobs,
-		proof,
-		team,
-		beliefs,
-		more,
+		lessons,
 		closing,
 		started,
 		duties,
 		yearBeats
 	} from '$lib/data/home.js';
 
-	// Home: the mix of the instrument panel and the playful story (it began
-	// as /variants/mix). One rule decides which style each part takes:
-	// anything that shows data or status is the instrument panel (status bar,
-	// the title board, the proof board, the cursor); anything about me as a
-	// person is the playful story (the squiggle, the photo, the highlighter,
-	// the beliefs, the doors, the game). The seven jobs are told year by year.
-
 	let { data } = $props();
 
 	// The title board shows today's title on the server, then runs through them all.
 	const last = titles.length - 1;
 	let index = $state(last);
+	let signatureOpen = $state(false);
+	async function toggleSignature() {
+		signatureOpen = !signatureOpen;
+		await tick();
+		if (signatureOpen) {
+			const note = document.getElementById('signature');
+			const hidden = note?.closest('.waiting');
+			note?.scrollIntoView({ block: hidden ? 'center' : 'nearest', behavior: 'instant' });
+		}
+	}
+	/** @type {ReturnType<typeof setTimeout> | undefined} */
+	let advance;
 	function next() {
-		if (index < last) setTimeout(() => (index += 1), 1500);
+		if (index < last) advance = setTimeout(() => (index += 1), 1500);
 	}
 
 	// How long I've been at Immertec, ticking.
@@ -49,16 +61,15 @@
 		clock = `${y}Y ${String(d).padStart(3, '0')}D ${two(Math.floor(rest / 3600))}:${two(Math.floor((rest % 3600) / 60))}:${two(rest % 60)}`;
 	}
 
-	// The line under the photo, at random on each visit. Picked in the browser,
-	// because the page is built once and would otherwise always say the same thing.
-	let caption = $state('');
-
 	onMount(() => {
-		caption = captions[Math.floor(Math.random() * captions.length)];
 		tickClock();
 		const timer = setInterval(tickClock, 1000);
-		if (!reducedMotion()) index = 0;
 		return () => clearInterval(timer);
+	});
+
+	$effect(() => {
+		index = prefersReducedMotion.current ? last : 0;
+		return () => clearTimeout(advance);
 	});
 
 	// The photo leans toward the pointer.
@@ -66,17 +77,16 @@
 	let ry = $state(0);
 	/** @param {PointerEvent} event */
 	function tilt(event) {
-		if (reducedMotion() || event.pointerType !== 'mouse') return;
+		if (prefersReducedMotion.current || event.pointerType !== 'mouse') return;
 		const box = /** @type {HTMLElement} */ (event.currentTarget).getBoundingClientRect();
 		ry = ((event.clientX - box.left) / box.width - 0.5) * 16;
 		rx = -((event.clientY - box.top) / box.height - 0.5) * 16;
 	}
-
-	const board = [...proof, { ...team, text: '' }];
-	const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
 </script>
 
-<Seo description={site.description} />
+<Seo
+	description="I’m Kunal Bansal. I work on live surgical video at Immertec, build tools to coordinate teams of AI agents, and run experiments with a four-microphone voice assistant."
+/>
 
 <div class="status">
 	<div class="container status-inner meta">
@@ -86,127 +96,296 @@
 	</div>
 </div>
 
-<section class="hero container" aria-labelledby="hero-title">
-	<div class="hero-copy">
-		<h1 id="hero-title">
-			Hi. I’m <span class="nowrap"
-				><span class="name"
-					>Kunal<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"
-						><path d="M3 13 C 30 3, 50 19, 80 10 S 130 3, 160 11 S 190 14, 197 7" /></svg
-					></span
-				>.</span
-			> Welcome.
-		</h1>
-		<div class="title-board">
-			<p class="meta">Right now my job title says</p>
-			<SplitFlap text={titles[index]} cells={25} now tick={16} onsettle={next} />
+<section class="hero container" aria-labelledby="hero-title" use:placeNotes>
+	<div class="first">
+		<div class="copy">
+			<h1 id="hero-title">
+				Hi. I’m <span class="nowrap"
+					><span class="name"
+						>Kunal<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"
+							><path d="M3 13 C 30 3, 50 19, 80 10 S 130 3, 160 11 S 190 14, 197 7" /></svg
+						></span
+					>.</span
+				> Welcome.
+			</h1>
+			<div class="title-board">
+				<p>{intro.board}</p>
+				<SplitFlap text={titles[index]} cells={25} now tick={16} onsettle={next} />
+			</div>
+			<p>{opening.hook}</p>
+			<p>{opening.examples}</p>
+			<p>{opening.agents}</p>
+			<div class="annotated inbox">
+				<p>{opening.inbox}</p>
+				<PaperNote kind="aside"><Handwriting text="Found the bottleneck..." /></PaperNote>
+			</div>
+			<div class="links">
+				<a class="link-arrow" href="#work">See what I’m building <Icon name="arrow-right" /></a>
+				<a class="link-arrow" href="/resume.pdf" download>Résumé <Icon name="download" /></a>
+			</div>
 		</div>
-		<div class="intro">
-			<p>{intro.titles}</p>
-			<p class="jack">{intro.jack[0]}<s>{intro.jack[1]}</s>{intro.jack[2]}</p>
-			<p>{intro.notBest}</p>
-			<p class="thesis"><mark>{intro.thesis}</mark></p>
-			<p>{intro.execute}</p>
-		</div>
-		<div class="cta">
-			<p>{intro.cta}</p>
-			<a class="button" href="/contact">Let’s talk <Icon name="arrow-right" /></a>
+		<div
+			class="photo-area"
+			style="--rx: {rx}deg; --ry: {ry}deg"
+			onpointermove={tilt}
+			onpointerleave={() => ((rx = 0), (ry = 0))}
+		>
+			<figure class="photo">
+				<span class="tape" aria-hidden="true"></span>
+				<picture>
+					<source
+						type="image/webp"
+						srcset="/images/portrait-480.webp 480w, /images/portrait-800.webp 800w, /images/portrait-1122.webp 1122w"
+						sizes="(max-width: 820px) 45vw, 360px"
+					/>
+					<img
+						src="/images/portrait-800.jpg"
+						alt="Kunal Bansal, smiling, in a navy suit"
+						width="800"
+						height="1000"
+						fetchpriority="high"
+					/>
+				</picture>
+				<figcaption>
+					<span class="photo-label"><Handwriting text="That’s me!!" /></span>
+					<PaperNote kind="portrait"><Handwriting text="Allegedly." /></PaperNote>
+				</figcaption>
+			</figure>
 		</div>
 	</div>
-	<figure
-		class="photo"
-		style="--rx: {rx}deg; --ry: {ry}deg"
-		onpointermove={tilt}
-		onpointerleave={() => ((rx = 0), (ry = 0))}
-	>
-		<span class="tape" aria-hidden="true"></span>
-		<picture>
-			<source
-				type="image/webp"
-				srcset="/images/portrait-480.webp 480w, /images/portrait-800.webp 800w, /images/portrait-1122.webp 1122w"
-				sizes="(max-width: 820px) 100vw, 400px"
-			/>
-			<img
-				src="/images/portrait-800.jpg"
-				alt="Kunal Bansal, smiling, in a navy suit"
-				width="800"
-				height="1000"
-				fetchpriority="high"
-			/>
-		</picture>
-		<figcaption>
-			{#if caption}<span>{caption}</span>{/if}
-			<noscript>{captions[0]}</noscript>
-		</figcaption>
-	</figure>
 </section>
 
-<section class="container section rule-top" aria-labelledby="jobs-title">
+<section class="container chapter rule-top" id="work" aria-labelledby="work-title" use:placeNotes>
 	<p class="meta index">01 / 04</p>
-	<h2 class="heading" id="jobs-title">{jobs.title}</h2>
-	<div class="body">
-		{#each jobs.story as paragraph, i (i)}
-			<p>{paragraph}</p>
-		{/each}
+	<h2 class="heading" id="work-title">How hard could it be?</h2>
+	<div class="annotated estimate">
+		<p>{opening.estimate}</p>
+		<PaperNote kind="estimate"><Handwriting text="Yeah, right........" /></PaperNote>
+	</div>
+
+	<article id="immertec">
+		<div class="copy">
+			<p class="meta">Immertec</p>
+			<h3>Can we record the surgery, too?</h3>
+			<p>{opening.degree}</p>
+			<p>
+				<button
+					class="dots"
+					aria-expanded={signatureOpen}
+					aria-controls="signature"
+					onclick={toggleSignature}
+					>No<span>...</span><span class="sr-only"> Toggle my note about ellipses</span></button
+				>
+				{opening.link}
+			</p>
+			<p>{opening.surgery}</p>
+			<div class="hospital">
+				<p class="emphasis">{opening.punchline}</p>
+				<PaperNote kind="degree">
+					<button
+						id="signature"
+						class="signature"
+						aria-live="polite"
+						aria-pressed={signatureOpen}
+						onclick={toggleSignature}
+					>
+						{#if signatureOpen}
+							<strong><Handwriting text="That’s my signature..." /></strong><br />
+							<Handwriting
+								text="Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......"
+							/>
+						{:else}
+							<InkSample phrase="Neither of my degrees covered it" />
+							<span class="stamp"><InkSample phrase="fuck..." /></span>
+						{/if}
+					</button>
+				</PaperNote>
+			</div>
+
+			<p>
+				We built a way for doctors to watch a surgery from a thousand miles away and talk to the
+				surgeon. Recording it should be easy enough...
+			</p>
+			<p>
+				I built a C++ recorder that combines multiple video feeds into one 8K-wide canvas and
+				encodes it in real time. And I needed to support hot-plugging cameras mid-recording...
+			</p>
+			<div class="annotated">
+				<p>
+					People trip over cables. The last thing I want is one of our cameras falling on somebody’s
+					head....
+				</p>
+				<PaperNote kind="aside"><InkSample phrase="The surgeon’s or the patient’s?" /></PaperNote>
+			</div>
+			<p>
+				Each camera has its own timing, frame rate, resolution, color space, and bit depth. So which
+				picture from each camera belongs in the next frame?
+			</p>
+			<div class="links">
+				<a href="/projects/immertec#recorder" class="link-arrow"
+					>Inside the recorder <Icon name="arrow-right" /></a
+				>
+				<a href={publication.href} class="link-arrow"
+					>Our latency study <Icon name="arrow-up-right" /></a
+				>
+			</div>
+		</div>
+		<Experiment label="How a buffer keeps stereoscopic video and eight overlays in one recording"
+			><FrameClock /></Experiment
+		>
+	</article>
+	<article id="lgtm-studio">
+		<div class="copy">
+			<p class="meta">LGTM Studio</p>
+			<h3>What happens if we all edit the same thing?</h3>
+			<p>
+				I asked LGTM Studio to turn an existing app into a set of designs I could edit. I picked an
+				app I knew reasonably well... LGTM Studio.
+			</p>
+			<p>
+				I had one team of AI agents work on the parts the screens share, three more work on the
+				screens in parallel, and separate agents check the results in a browser. Now I want to get
+				in there and change things while they’re still working.
+			</p>
+			<p>
+				Say one agent’s designing the shopping cart and another’s working on checkout. They both
+				need the same button. And I’ve just decided I don’t like what it says.
+			</p>
+			<div class="annotated">
+				<p class="emphasis">If I hit Undo, whose work disappears?</p>
+				<PaperNote kind="aside"><Handwriting text="Hopefully just mine..." /></PaperNote>
+			</div>
+			<p>
+				I tried it with three editors sharing one drawing on my machine. Then I had another
+				question... what if a cat steps on Delete while somebody’s still editing the button?
+			</p>
+			<div class="links">
+				<a class="link-arrow" href="/blog/whose-undo"
+					>What the cat did <Icon name="arrow-right" /></a
+				>
+				<a class="link-arrow" href="/projects/lgtm-studio"
+					>Inside LGTM Studio <Icon name="arrow-right" /></a
+				>
+			</div>
+		</div>
+		<Experiment label="Undo one edit in a shared drawing"><AgentReplay /></Experiment>
+	</article>
+	<article id="alice">
+		<div class="copy">
+			<p class="meta">Alice · Hermes Satellite</p>
+			<h3>I’d like to interrupt Alice.</h3>
+			<div class="annotated">
+				<p class="emphasis">I’d rather the TV couldn’t.</p>
+				<PaperNote kind="aside"
+					><Handwriting
+						text="It’s only a problem because you’re addicted to podcasts...."
+					/></PaperNote
+				>
+			</div>
+			<p>
+				Alice started as a way to teach myself Python. Somehow I’m now writing firmware for the
+				audio chip in a speaker in my living room.
+			</p>
+			<p>
+				When I say “Alice”, I want the speaker to remember where I was sitting. Halfway through my
+				question, somebody on TV is going to be louder than me. That doesn’t make it their turn.
+			</p>
+			<p>
+				I put one team of AI agents on the XMOS chip and the software that tells it where to listen.
+				In parallel, another built a stand-in for the server so we could test a whole conversation
+				without waiting on it.
+			</p>
+			<p>
+				On the actual speaker, I could see the chip hold a direction and let go again. Whether I can
+				get a word in during a movie is a separate test.
+			</p>
+			<div class="links">
+				<a class="link-arrow" href="/projects/alice"
+					>From Alice to Satellite <Icon name="arrow-right" /></a
+				>
+				<a class="link-arrow" href="/blog/making-room-on-the-voice-chip"
+					>Inside the chip <Icon name="arrow-right" /></a
+				>
+			</div>
+		</div>
+		<Experiment label="Illustration of how Satellite picks a direction to listen"
+			><VoiceFocus /></Experiment
+		>
+	</article>
+	<a class="link-arrow" href="/projects">All projects <Icon name="arrow-right" /></a>
+</section>
+
+<section class="container chapter rule-top" aria-labelledby="jobs-title" id="timeline">
+	<div class="jobs-head">
+		<div>
+			<p class="meta index">02 / 04</p>
+			<h2 class="heading" id="jobs-title">{jobs.title}</h2>
+		</div>
+		<div class="body">
+			{#each jobs.story as paragraph, i (i)}
+				<p>{paragraph}</p>
+			{/each}
+		</div>
 	</div>
 
 	<YearByYear steps={data.years} {duties} beats={yearBeats} href={(id) => `/experience#${id}`} />
+	<a class="link-arrow" href="/experience">My work at Immertec <Icon name="arrow-right" /></a>
 </section>
 
-<section class="panel" aria-labelledby="proof-title">
-	<div class="container panel-inner">
-		<p class="meta index">02 / 04</p>
-		<h2 class="heading" id="proof-title">What that looks like.</h2>
-		<ol class="departures">
-			<li class="head meta" aria-hidden="true">
-				<span>Line</span><span>Reading</span><span>Detail</span>
-			</li>
-			{#each board as row, i (row.label)}
-				<li>
-					<span class="meta line">{pad(i + 1)} {row.label}</span>
-					<span class="reading"><SplitFlap text={row.figure} cells={13} /></span>
-					{#if row.text}
-						<p>{row.text}</p>
-					{:else}
-						<p>
-							Our engineering team peaked at eleven people. Today it’s me and twenty or thirty AI
-							agents, and every agent’s work is tested and reviewed by another in
-							<a href={team.href}>LGTM Studio</a>, which I built.
-						</p>
-					{/if}
-				</li>
-			{/each}
-		</ol>
-	</div>
-</section>
-
-<section class="container section" aria-labelledby="beliefs-title">
+<section class="container chapter rule-top" aria-labelledby="lessons-title">
 	<p class="meta index">03 / 04</p>
-	<h2 class="heading" id="beliefs-title">What I believe.</h2>
-	<ol class="beliefs">
-		{#each beliefs as belief, i (belief.title)}
+	<h2 class="heading" id="lessons-title">Things I’ve learned the expensive way.</h2>
+	<ol class="lessons">
+		{#each lessons as lesson, i (lesson.href)}
 			<li>
-				<span class="big-num" aria-hidden="true">{i + 1}</span>
-				<h3>{belief.title}</h3>
-				<p>{belief.text}</p>
+				<a href={lesson.href}>
+					<span class="meta">0{i + 1}</span>
+					<span>{lesson.title}</span>
+					<span class="meta subject">{lesson.subject}</span>
+					<Icon name="arrow-right" />
+				</a>
 			</li>
 		{/each}
 	</ol>
 </section>
 
-<section class="container section rule-top" aria-labelledby="more-title">
+<section class="container chapter rule-top" aria-labelledby="now-title" use:placeNotes>
 	<p class="meta index">04 / 04</p>
-	<h2 class="heading" id="more-title">If you want more.</h2>
-	<ul class="more">
-		{#each more as item (item.href)}
-			<li>
-				<a href={item.href}>
-					<span class="more-name">{item.name} <Icon name="arrow-right" size={20} /></span>
-					<span class="more-text">{item.text}</span>
-				</a>
-			</li>
-		{/each}
-	</ul>
+	<h2 class="heading" id="now-title">What I’m working on now.</h2>
+	<div class="story copy">
+		<p>
+			At <a href="/projects/immertec">Immertec</a>, I’m building the media engine for on-site
+			recording and a browser editor so staff can sync the feeds and redact sensitive details before
+			rendering the full-resolution video.
+		</p>
+		<p>
+			I’m designing <a href="/projects/hermes#business-studio">Business Studio</a> to replace the
+			way I run things in Hermes OS. Think <a href="/projects/lgtm-studio">LGTM Studio</a> for the agents
+			I have working on marketing, finance and operations.
+		</p>
+		<p>
+			The prototype has a “Pause all” button. Does that include the ads the marketing agent already
+			bought? Because I’m fairly certain the answer’s going to matter to the finance agent.
+		</p>
+		<p class="curiosity" id="curiosity">
+			Speaking of money, I have a rather <PenCorrection /> relationship with curiosity.
+		</p>
+		<div class="laundry">
+			<!-- When Kunal supplies the rack photo, give the photo its own Post-it: “But is it enough to run Crysis?” -->
+			<PaperNote kind="rack">
+				<NoteSketch kind="rack" />
+				<Handwriting text="I did ask for liquid cooling..." />
+			</PaperNote>
+			<p>{opening.rack}</p>
+			<p>{opening.dryer}</p>
+		</div>
+
+		<p>{opening.companies}</p>
+		<div class="annotated last">
+			<p class="thesis" use:inview><mark>{opening.closing}</mark></p>
+			<PaperNote kind="luck"><NoteSketch kind="luck" /></PaperNote>
+		</div>
+	</div>
 </section>
 
 <section class="container section game" aria-labelledby="game-title">
@@ -262,10 +441,146 @@
 	/* ---- The opening ---- */
 	.hero {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
-		gap: var(--space-7) var(--space-8);
+		grid-template-columns: minmax(0, 1fr);
+		overflow-wrap: anywhere;
+		gap: var(--space-4);
+		padding-block: var(--space-7);
+		font-size: var(--text-lg);
+		line-height: 1.55;
+	}
+	.first {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) min(32%, 380px);
+		column-gap: clamp(var(--space-6), 5vw, var(--space-8));
 		align-items: start;
-		padding-block: var(--space-7) var(--section-y);
+	}
+	.first .copy {
+		container-type: inline-size;
+	}
+	.copy {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+	.first .copy p,
+	.title-board {
+		max-width: 46rem;
+	}
+	.emphasis {
+		font-weight: 700;
+	}
+	.story {
+		margin-top: var(--space-5);
+		font-size: var(--text-lg);
+	}
+	.curiosity {
+		/* Leave room for the handwriting when the corrected word ends a line. */
+		padding-inline-end: 0.6em;
+	}
+	.laundry :global(.post-it) {
+		float: right;
+		margin: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+		text-wrap: balance;
+	}
+	.laundry p + p {
+		margin-top: var(--space-4);
+	}
+	.annotated,
+	.hospital {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		padding-inline-end: var(--space-2);
+	}
+	.annotated p,
+	.hospital p {
+		min-width: 0;
+	}
+	.hospital p {
+		text-wrap: balance;
+	}
+	.inbox p {
+		flex: 1 1 15em;
+	}
+	.inbox :global(.aside) {
+		width: 7.5em;
+	}
+	.estimate {
+		padding-block: var(--space-1);
+	}
+	.dots,
+	.signature {
+		border: none;
+		background: transparent;
+		padding: 0;
+	}
+	.dots span:first-child {
+		color: var(--color-accent);
+		letter-spacing: 0.08em;
+		font-weight: var(--weight-display);
+	}
+	.dots {
+		position: relative;
+	}
+	.dots::after {
+		content: '';
+		position: absolute;
+		inset: -0.25em;
+	}
+	.dots:is(:hover, :focus-visible, [aria-expanded='true']) {
+		text-decoration: underline wavy var(--color-accent) 1px;
+		text-underline-offset: 0.15em;
+	}
+	.signature {
+		position: relative;
+		width: 100%;
+		display: block;
+		padding: var(--space-3) var(--space-2);
+		text-wrap: balance;
+	}
+	.signature[aria-pressed='true'] {
+		font-size: 0.9em;
+	}
+	.stamp {
+		position: absolute;
+		bottom: -0.35em;
+		right: calc(-1 * var(--space-1));
+		width: 42%;
+		padding: var(--space-1) var(--space-2);
+		rotate: -11deg;
+		color: var(--pen-red);
+		border: 2px solid;
+		border-radius: var(--space-1);
+		outline: 1px solid;
+		outline-offset: -5px;
+		mask-image: url('/images/stamp-ink.svg');
+	}
+	@media screen and (prefers-reduced-motion: no-preference) {
+		:global(.landing) .stamp {
+			animation: imprint var(--motion-slow) var(--ease)
+				calc(var(--place-delay) + var(--motion-note)) backwards;
+		}
+	}
+	@keyframes imprint {
+		from {
+			opacity: 0;
+			transform: scale(1.6) rotate(7deg);
+		}
+		35% {
+			opacity: 1;
+			transform: scale(0.95);
+		}
+		60% {
+			transform: scale(1.03);
+		}
+	}
+	.signature:focus-visible {
+		outline-color: var(--pen-ink);
+	}
+	@media (hover: hover) {
+		.signature:hover {
+			background: rgb(255 255 255 / 0.16);
+		}
 	}
 	h1 {
 		font-size: var(--text-hero);
@@ -306,41 +621,19 @@
 	/* Instrument: the job title on a departures board. */
 	.title-board {
 		display: grid;
-		gap: var(--space-2);
-		margin-top: var(--space-6);
-		font-size: clamp(0.875rem, 0.6rem + 1.1vw, 1.375rem);
+		gap: var(--space-3);
+		margin-block: var(--space-3);
+		/* The 25 flaps and their gaps need just under 22em of the text column. */
+		font-size: min(clamp(0.875rem, 0.6rem + 1.1vw, 1.375rem), 4.54cqi);
 	}
-	.title-board .meta {
-		font-size: var(--text-xs);
-		color: var(--color-muted);
-	}
-	.intro {
-		display: grid;
-		gap: var(--space-4);
-		max-width: 40rem;
-		margin-top: var(--space-6);
+	.title-board p {
 		font-size: var(--text-lg);
-		line-height: 1.55;
 	}
-	/* Playful: the old saying, with its insult crossed out in red. */
-	.jack {
+	.curiosity {
 		font-size: var(--text-xl);
 		font-weight: var(--weight-display);
 		line-height: 1.35;
 		letter-spacing: var(--tracking-heading);
-	}
-	s {
-		text-decoration: none;
-		color: var(--color-muted);
-		background: linear-gradient(var(--color-accent), var(--color-accent)) 0 58% / 100% 3px no-repeat;
-		-webkit-box-decoration-break: clone;
-		box-decoration-break: clone;
-		animation: strike 600ms var(--ease) 600ms both;
-	}
-	@keyframes strike {
-		from {
-			background-size: 0% 3px;
-		}
 	}
 	/* Playful: a highlighter pass over the thesis. */
 	.thesis {
@@ -359,40 +652,45 @@
 			0 0 / 100% 100% no-repeat;
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
-		animation: highlight 1100ms var(--ease) 900ms both;
+	}
+	.thesis:global(.armed.in) mark {
+		animation: highlight 900ms var(--ease) both;
 	}
 	@keyframes highlight {
 		from {
 			background-size: 0% 100%;
 		}
 	}
-	.cta {
+	.links {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-4) var(--space-5);
-		max-width: 40rem;
-		margin-top: var(--space-6);
-		padding-top: var(--space-5);
-		border-top: 1px solid var(--color-border);
+		gap: 0 var(--space-5);
 	}
-	.cta p {
-		flex: 1 1 18rem;
-		font-size: var(--text-lg);
-		font-weight: var(--weight-medium);
-		line-height: 1.45;
+	.links .link-arrow,
+	.chapter > .link-arrow {
+		font-size: var(--text-md);
+		text-decoration-color: var(--color-accent);
 	}
-	/* Playful: the portrait as a taped-down print that leans toward the pointer. */
+
+	/* Keep the pointer target still so tilting a corner can't trigger pointerleave. */
+	.photo-area {
+		width: min(100%, 338px);
+		justify-self: center;
+		margin: var(--space-4) 0 var(--space-6);
+		transform: rotate(-3deg);
+	}
 	.photo {
 		position: relative;
-		margin: var(--space-4) 0 0;
+		pointer-events: none;
+		margin: 0;
 		padding: var(--space-3) var(--space-3) 0;
 		border-radius: 6px;
-		background: #fff;
+		background: var(--paper-white);
 		box-shadow:
 			0 1px 2px rgb(0 0 0 / 0.12),
 			0 18px 40px -12px rgb(0 0 0 / 0.3);
-		transform: perspective(900px) rotate(-3deg) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+		transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 		transition: transform 200ms var(--ease);
 	}
 	.photo img {
@@ -403,18 +701,71 @@
 		border-radius: 3px;
 	}
 	.photo figcaption {
-		display: grid;
-		align-content: center;
-		/* Room for the longest line, so the card keeps its size when one is picked. */
-		min-height: calc(2lh + var(--space-3) + var(--space-4));
-		padding: var(--space-3) 0 var(--space-4);
-		color: #1b2230;
-		font-size: var(--text-lg);
-		font-style: italic;
-		text-align: center;
-		text-wrap: balance;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		min-height: 2.2em;
+		padding-inline-start: var(--space-3);
+		color: var(--pen-ink);
+		font: 550 clamp(1.25rem, 2.1vw, 1.75rem) / 1 var(--font-note);
 	}
-	.tape {
+	.photo-label {
+		flex: none;
+		font-size: 0.83em;
+		white-space: nowrap;
+		rotate: 1deg;
+	}
+	.photo figcaption :global(.portrait) {
+		font-size: 0.84em;
+		padding-inline: 0.7em;
+		margin-inline-end: -8%;
+		top: var(--space-2);
+	}
+	:is(.hero, .chapter) :global(.tape) {
+		background:
+			var(--paper-grain),
+			linear-gradient(
+				90deg,
+				transparent 9%,
+				rgb(255 255 255 / 0.28) 12%,
+				transparent 14% 80%,
+				rgb(255 255 255 / 0.25) 86%,
+				transparent 92%
+			),
+			linear-gradient(
+				179deg,
+				transparent 38%,
+				rgb(134 115 73 / 0.095) 44%,
+				rgb(255 255 255 / 0.24) 46%,
+				transparent 50%
+			),
+			rgb(235 220 178 / 0.68);
+		border-block: 1px solid rgb(255 255 255 / 0.38);
+		backdrop-filter: blur(1px);
+		clip-path: polygon(
+			0 0,
+			100% 0,
+			99% 16%,
+			100% 24%,
+			98.7% 40%,
+			100% 48%,
+			99% 67%,
+			100% 78%,
+			99% 90%,
+			100% 100%,
+			0 100%,
+			1% 84%,
+			0 67%,
+			1.4% 54%,
+			0 43%,
+			1% 27%,
+			0 18%,
+			1% 9%
+		);
+		pointer-events: none;
+	}
+	.photo .tape {
 		position: absolute;
 		top: -14px;
 		left: 50%;
@@ -422,9 +773,6 @@
 		width: 120px;
 		height: 30px;
 		margin-left: -60px;
-		background: rgb(255 255 255 / 0.55);
-		box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-		backdrop-filter: blur(1px);
 		transform: rotate(4deg);
 	}
 
@@ -433,138 +781,86 @@
 		margin-bottom: var(--space-3);
 		color: var(--color-accent);
 	}
+	.jobs-head {
+		display: grid;
+		gap: var(--space-4);
+	}
 	.body {
 		display: grid;
-		gap: var(--space-4);
-		max-width: var(--measure);
-		margin-top: var(--space-5);
+		gap: var(--space-1);
 		font-size: var(--text-read);
 		line-height: var(--leading-body);
 	}
 
-	/* ---- Instrument: the proof as a departures board, the one dark panel ---- */
-	.panel {
-		background: var(--color-panel);
-		color: var(--color-on-panel);
-		--flap-bg: #151b27;
-		--flap-ink: #f7f8f9;
+	.chapter {
+		padding-block: var(--space-7);
 	}
-	.panel .index {
-		color: var(--color-panel-accent);
+	#work .estimate {
+		margin-block: var(--space-2) var(--space-5);
+		font-size: var(--text-read);
 	}
-	.panel-inner {
-		padding-block: var(--section-y);
-	}
-	/* One grid for the whole board, shared by every row, so the columns line up. */
-	.departures {
+	article {
 		display: grid;
-		grid-template-columns: 11rem auto minmax(0, 1fr);
-		margin-top: var(--space-7);
-		list-style: none;
-	}
-	.departures li {
-		display: grid;
-		grid-column: 1 / -1;
-		grid-template-columns: subgrid;
-		gap: var(--space-3) var(--space-6);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
 		align-items: center;
-		padding-block: var(--space-4);
-		border-bottom: 1px solid var(--color-panel-border);
+		gap: var(--space-7);
+		border-top: 1px solid var(--color-border);
+		padding-block: var(--space-7);
 	}
-	.departures .head {
-		padding-block: 0 var(--space-3);
-		color: var(--color-panel-muted);
+	article .copy {
+		font-size: var(--text-read);
+		line-height: 1.5;
 	}
-	.line {
-		color: var(--color-panel-accent);
-	}
-	.reading {
-		font-size: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
-	}
-	.departures p {
-		font-size: var(--text-md);
-		line-height: var(--leading-body);
-		color: var(--color-panel-muted);
-	}
-	.departures a {
-		color: var(--color-on-panel);
-		text-decoration-color: var(--color-panel-accent);
-	}
-
-	/* ---- Playful: hollow numbers that fill in when you hover their belief ---- */
-	.beliefs {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--space-7) var(--space-8);
-		margin-top: var(--space-7);
-		list-style: none;
-	}
-	.big-num {
-		display: block;
-		font-size: 5rem;
-		font-weight: var(--weight-display);
-		line-height: 0.9;
-		color: transparent;
-		-webkit-text-stroke: 2px var(--color-accent);
-		transition: color var(--motion-slow) var(--ease);
-	}
-	.beliefs li:hover .big-num {
+	article .copy > .meta {
 		color: var(--color-accent);
 	}
-	.beliefs h3 {
-		margin-top: var(--space-4);
-		font-size: var(--text-xl);
-		line-height: var(--leading-heading);
-		letter-spacing: var(--tracking-heading);
+	h3 {
+		font-size: var(--text-2xl);
 	}
-	.beliefs p {
-		margin-top: var(--space-3);
-		font-size: var(--text-read);
-		line-height: var(--leading-body);
+	#immertec .annotated p {
+		flex: 1 1 12em;
 	}
-
-	/* ---- Playful: four chunky doors that hop when you point at them ---- */
-	.more {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: var(--space-4);
-		margin-top: var(--space-6);
+	#immertec .annotated :global(.aside) {
+		width: min(9em, 100%);
+		padding-inline: var(--space-2);
+	}
+	#lgtm-studio .annotated {
+		--slant: 4deg;
+		--side: -1;
+	}
+	#alice .annotated {
+		--slant: -6deg;
+		flex-wrap: nowrap;
+		gap: var(--space-3);
+	}
+	#alice .annotated :global(.aside) {
+		max-width: min(55%, 11em);
+		padding-inline: var(--space-2);
+		text-wrap: balance;
+		margin-left: 0;
+	}
+	article .annotated :global(.aside) {
+		max-width: 42%;
+	}
+	.lessons {
+		margin-top: var(--space-5);
 		list-style: none;
 	}
-	.more a {
+	.lessons a {
 		display: grid;
-		gap: var(--space-2);
-		height: 100%;
-		padding: var(--space-5);
-		border: 2px solid var(--color-text);
-		border-radius: var(--radius-md);
-		text-decoration: none;
-		box-shadow: 4px 4px 0 var(--color-text);
-		transition:
-			transform var(--motion-fast) var(--ease),
-			box-shadow var(--motion-fast) var(--ease),
-			background var(--motion-fast) var(--ease);
-	}
-	.more a:hover {
-		background: var(--color-accent);
-		color: var(--color-primary-contrast);
-		transform: translate(-2px, -3px);
-		box-shadow: 6px 7px 0 var(--color-text);
-	}
-	.more a:active {
-		transform: translate(2px, 2px);
-		box-shadow: 1px 1px 0 var(--color-text);
-	}
-	.more-name {
-		display: flex;
+		grid-template-columns: auto 1fr auto auto;
 		align-items: center;
-		justify-content: space-between;
-		font-size: var(--text-xl);
-		font-weight: var(--weight-display);
+		gap: var(--space-4);
+		border-top: 1px solid var(--color-border);
+		padding-block: var(--space-5);
+		font-size: var(--text-lg);
+		line-height: 1.35;
+		font-weight: var(--weight-medium);
+		text-decoration: none;
 	}
-	.more-text {
-		font-size: var(--text-md);
-		line-height: 1.5;
+	.lessons a:hover,
+	.lessons .meta:first-child {
+		color: var(--color-accent);
 	}
 
 	.game {
@@ -603,34 +899,79 @@
 		.led,
 		.cursor,
 		.name path,
-		mark,
-		s {
+		mark {
 			animation: none;
 		}
 	}
 
+	@media (max-width: 25rem) {
+		.hero h1 {
+			font-size: min(var(--text-hero), 12vw);
+		}
+		.laundry :global(.post-it) {
+			margin-left: var(--space-3);
+		}
+	}
 	@media (max-width: 820px) {
 		.hero {
-			grid-template-columns: 1fr;
 			padding-top: var(--space-6);
+			max-width: 40rem;
+			font-size: var(--text-read);
+		}
+		.first {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-4);
+		}
+		.story {
+			font-size: var(--text-read);
+		}
+		.curiosity {
+			font-size: var(--text-lg);
+		}
+		.jobs-head {
+			max-width: 40rem;
+			margin-inline: auto;
+		}
+		.photo-area {
+			grid-row: 1;
+			width: min(45vw, 220px);
+			transform: translateX(-10%) rotate(-3deg);
 		}
 		.photo {
-			grid-row: 1;
-			width: min(100%, 300px);
-			justify-self: center;
+			transform: none;
+			padding: var(--space-2) var(--space-2) 0;
 		}
 		.photo figcaption {
-			min-height: calc(3lh + var(--space-3) + var(--space-4));
+			padding-inline-start: var(--space-1);
+			font-size: var(--text-lg);
 		}
-		.departures {
+		.title-board p {
+			font-size: var(--text-read);
+		}
+		.thesis {
+			font-size: clamp(1.2rem, 5.6vw, 1.5rem);
+		}
+		article {
 			grid-template-columns: minmax(0, 1fr);
+			gap: var(--space-4);
+			padding-block: var(--space-6);
 		}
-		.departures .head {
+		.lessons a {
+			grid-template-columns: auto 1fr auto;
+			font-size: var(--text-read);
+		}
+		.subject {
 			display: none;
 		}
-		.beliefs,
-		.more {
-			grid-template-columns: 1fr;
+		.inbox,
+		article .annotated {
+			row-gap: var(--space-2);
+			flex-wrap: wrap;
+		}
+		.inbox :global(.aside),
+		article .annotated :global(.aside) {
+			margin-left: auto;
+			max-width: min(100%, 11em);
 		}
 		.closing {
 			grid-template-columns: 1fr;

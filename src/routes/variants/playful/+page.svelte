@@ -70,12 +70,12 @@
 		</h1>
 		<div class="intro">
 			<p>
-				Right now my job title says <TitleRoll {titles} /><br />
+				{intro.board}
+				<TitleRoll {titles} /><br />
 				{intro.titles}
 			</p>
-			<p>{intro.notBest}</p>
+			<p>{intro.work}</p>
 			<p class="thesis"><mark>{intro.thesis}</mark></p>
-			<p>{intro.execute}</p>
 		</div>
 		<div class="cta">
 			<p>{intro.cta}</p>
@@ -160,8 +160,7 @@
 			<span class="meta">{team.label}</span>
 			<strong class="figure">{team.figure}</strong>
 			<p>
-				Our engineering team peaked at eleven people. Today it’s me and twenty or thirty AI agents,
-				and every agent’s work is tested and reviewed by another in
+				{team.leadIn}
 				<a href={team.href}>LGTM Studio</a>, which I built.
 			</p>
 		</li>

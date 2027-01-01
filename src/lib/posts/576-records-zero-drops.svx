@@ -1,6 +1,6 @@
 ---
-title: '576 records, 55 agents, zero drops'
-description: 'I had 55 AI agents write down, in parallel, everything my budgeting app is supposed to do, and built the checks that proved none of it got lost. Then I tested those records against the code, and 238 of them were broken.'
+title: 'I asked 55 agents what my app was supposed to do'
+description: 'They came back with 576 answers. I checked that every single one made it into the catalog. Of the 574 I checked against the code, 238 failed.'
 date: '2026-09-20'
 project: 'enkra'
 kind: 'build'

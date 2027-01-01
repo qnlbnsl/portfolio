@@ -1,6 +1,6 @@
 ---
-title: 'Moving CI onto a Proxmox container'
-description: 'One day of pull requests cost $15.80 and tripped my GitHub spending limit. This is how I moved the tests onto runners in a container on my own server, and everything that broke on the way.'
+title: 'I already own a server. Why am I paying GitHub to run my tests?'
+description: 'One day of pull requests cost me $15.80. Here’s how I moved my GitHub Actions runners into a Proxmox container in the laundry room.'
 date: '2026-08-31'
 project: 'homelab'
 kind: 'guide'

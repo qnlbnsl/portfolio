@@ -1,9 +1,10 @@
 ---
-title: '5,762 tests passed, and the reply said P, INE, APPLE'
-description: 'Every test was green the first time I used LGTM Studio with a real agent. A one-word reply came out in three separate boxes. This is why the tests could not see it, and what I changed so they can.'
+title: '5,762 tests passed. Then I tried to have a conversation.'
+description: 'The reply was supposed to be one word. I got “P”, “INE” and “APPLE” in three separate boxes. My fake agents had been a little too well behaved.'
 date: '2026-11-05'
 project: 'lgtm-studio'
 kind: 'build'
+archive: true
 ---
 
 LGTM Studio is the workspace I am building for leading a team of coding agents. A manager agent takes a goal and starts worker agents. They talk on a shared board, and I watch and steer from a web page. Each agent is driven over the Agent Client Protocol, an open standard for one program to run a coding agent and read what it does.

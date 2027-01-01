@@ -3,22 +3,23 @@
 	import Picture from './Picture.svelte';
 
 	/**
-	 * Projects as rows: the name, one sentence, a small picture when the
+	 * Projects as rows: the name, story headline and intro, a small picture when the
 	 * project has one, and where it stands. Home leaves the status out.
 	 * @type {{projects: import('$lib/data/projects.js').Project[], headingLevel?: 2 | 3, status?: boolean}}
 	 */
 	let { projects, headingLevel = 3, status = true } = $props();
-	// The picture column exists only when a project in this list has a picture.
-	let pictures = $derived(projects.some((project) => project.media?.length));
 </script>
 
-<ul class="rows" class:pictures>
+<ul class="rows">
 	{#each projects as project (project.id)}
-		<li class="project" class:plain={!status}>
-			<svelte:element this={`h${headingLevel}`} class="project-name">
-				<a href="/projects/{project.id}">{project.name}</a>
-			</svelte:element>
+		<li class="project" class:pictured={project.media?.length} class:plain={!status}>
+			<p class="project-name meta">{project.name}</p>
 			<div class="project-text">
+				<svelte:element this={`h${headingLevel}`} class="project-title">
+					<a href="/projects/{project.id}"
+						><span class="sr-only">{project.name} · </span>{project.title}</a
+					>
+				</svelte:element>
 				<p class="project-tagline muted">{project.tagline}</p>
 				{#if status && project.figures?.length}
 					<p class="project-figure">
@@ -27,17 +28,15 @@
 					</p>
 				{/if}
 			</div>
-			{#if pictures}
-				<div class="project-picture" class:none={!project.media?.length}>
-					{#if project.media?.length}
-						<!-- The page it leads to describes the picture; here it is decoration. -->
-						<Picture
-							id={project.media[0].id}
-							alt=""
-							sizes="(max-width: 820px) calc(100vw - 2.5rem), 240px"
-							crop="16 / 10"
-						/>
-					{/if}
+			{#if project.media?.length}
+				<div class="project-picture">
+					<!-- The page it leads to describes the picture; here it is decoration. -->
+					<Picture
+						id={project.media[0].id}
+						alt=""
+						sizes="(max-width: 820px) calc(100vw - 2.5rem), 240px"
+						crop="16 / 10"
+					/>
 				</div>
 			{/if}
 			{#if status}
@@ -52,35 +51,42 @@
 	.project {
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) auto auto;
-		gap: var(--space-3) var(--space-6);
+		grid-template-columns: min(12rem, 19%) minmax(0, 1fr) auto auto;
+		gap: var(--space-3) var(--space-4);
 		align-items: center;
 		min-height: 6.5rem;
 		padding-block: var(--space-5);
 	}
 	.project.plain {
-		grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) auto;
+		grid-template-columns: min(12rem, 19%) minmax(0, 1fr) auto;
 	}
-	.pictures .project {
-		grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 15rem auto auto;
+	.project.pictured {
+		grid-template-columns: min(12rem, 19%) minmax(0, 1fr) minmax(0, 20%) auto auto;
 	}
-	.pictures .project.plain {
-		grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 15rem auto;
+	.project.pictured.plain {
+		grid-template-columns: min(12rem, 19%) minmax(0, 1fr) minmax(0, 20%) auto;
 	}
 	.project-name {
-		font-size: var(--text-2xl);
-		line-height: 1.1;
+		color: var(--color-accent);
+		overflow-wrap: anywhere;
 	}
-	.project-name a {
+	.project-title {
+		font-size: var(--text-xl);
+		font-weight: var(--weight-medium);
+		line-height: 1.2;
+		margin-bottom: var(--space-2);
+	}
+	.project-title a {
 		text-decoration: none;
 	}
-	.project-name a::after {
+	.project-title a::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 	}
 	.project-tagline {
 		max-width: 56ch;
+		font-size: var(--text-sm);
 		line-height: 1.5;
 	}
 	.project-figure {
@@ -100,7 +106,7 @@
 		color: var(--color-muted);
 		transition: transform var(--motion-fast) var(--ease);
 	}
-	.project:hover .project-name a,
+	.project:hover .project-title a,
 	.project:hover .project-arrow {
 		color: var(--color-accent);
 	}
@@ -110,8 +116,8 @@
 	@media (max-width: 820px) {
 		.project,
 		.project.plain,
-		.pictures .project,
-		.pictures .project.plain {
+		.project.pictured,
+		.project.pictured.plain {
 			grid-template-columns: minmax(0, 1fr) auto;
 			align-items: start;
 		}
@@ -123,9 +129,6 @@
 		   A project without a picture gives up the row. */
 		.project-picture {
 			grid-column: 1 / -1;
-		}
-		.project-picture.none {
-			display: none;
 		}
 		.chip {
 			grid-column: 1;

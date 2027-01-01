@@ -167,7 +167,8 @@
 				</li>
 				<li>
 					<span class="meta">Résumé</span>
-					<a class="way" href="/experience">What I can do, ready to print</a>
+					<a class="way" href="/resume.pdf" data-sveltekit-reload>US Letter PDF</a>
+					<a class="way" href="/resume-a4.pdf" data-sveltekit-reload>A4 PDF</a>
 				</li>
 			</ul>
 		</aside>

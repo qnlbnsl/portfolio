@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="48" viewBox="0 0 100 48">
+  <!-- Uneven rubber-stamp contact. Only alpha affects the ink. -->
+  <filter id="wear" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".48 .72" numOctaves="3" seed="13"/>
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  8 0 0 0 -2.45"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#wear)"/>
+</svg>

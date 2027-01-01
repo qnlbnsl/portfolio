@@ -82,7 +82,9 @@ export function yearByYear(roles, today) {
 	for (let year = first; year <= last; year++) {
 		const from = year * 12;
 		const to = from + 12;
-		const held = spans.filter(({ start, end }) => {
+		const held = spans.filter(({ start, end, current }) => {
+			// In January an ongoing role has only one month on this year's axis.
+			if (current && year === last) return true;
 			const overlap = Math.min(end, to) - Math.max(start, from);
 			return overlap >= 2 || (overlap > 0 && start >= from && end <= to);
 		});

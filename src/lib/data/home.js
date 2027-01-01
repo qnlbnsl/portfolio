@@ -1,8 +1,6 @@
-// The words on Home, kept in one place so the Home page and its design
-// variants (/variants/*) all say exactly the same thing. The words are the
-// owner's, agreed on 2026-12-06.
-import { experience } from '$lib/data/experience.js';
-import { buildTimeline, yearByYear } from '$lib/utils/timeline.js';
+// The homepage and earlier design variants share the introduction and timeline.
+import { experience } from './experience.js';
+import { buildTimeline, yearByYear } from '../utils/timeline.js';
 
 /** The roles told one year at a time, oldest first. */
 export function homeYears(today = new Date()) {
@@ -34,37 +32,73 @@ export function years(period) {
 	return from === to ? from : `${from} — ${to}`;
 }
 
-/** The line under the photo on Home. One is picked at random on each visit. */
-export const captions = [
-	'Yes, that’s me. I also write code, but I understand if you stopped here.',
-	'Yes, that’s me. No, it’s not retouched. People ask.',
-	'Yes, that’s me. The rest of the site is also about me.',
-	'Yes, that’s me. I’d be distracted too. The work is below, whenever you’re ready.'
-];
-
 export const intro = {
 	greeting: 'Hi. I’m Kunal. Welcome.',
+	board:
+		'The following is a list of increasingly unsuccessful attempts to describe what I do for a living.',
 	titles:
-		'My titles have never really told anyone what I do… because the honest answer is: everything.',
+		'At Immertec, we built a way for doctors to watch a live surgery from thousands of miles away and talk to the surgeon as it happens.',
 	// The old saying, whole. Pages that animate it strike through the middle.
 	jack: [
 		'A jack of all trades is ',
 		'a master of none, but',
 		' oftentimes better than a master of one.'
 	],
-	notBest:
-		'I’m not the best software developer out there. I’m sure there are plenty better. I’m not the best researcher either.',
-	thesis: 'What I can do is keep a lot of very different things running at the same time.',
-	execute:
-		'At a brand-new company, when one person has to fill five roles, that’s the thing you need. Not the best of the best at one thing. Somebody who can execute.',
-	cta: 'Building something with live video, VR, healthcare, cloud infrastructure or AI agents?'
+	work: 'Some days I was in the operating room figuring out where the cameras should go. Other days I was working with our team on the software that carried the video, or working out how we’d pay for the research.',
+	thesis: 'Somewhere along the way, I stopped thinking about where my job ended.',
+	cta: 'Working on something interesting? I’d love to hear about it.'
 };
 
+export const opening = {
+	hook: 'I have a habit of getting involved in things that are technically none of my business.',
+	examples:
+		'That’s how a cybersecurity graduate ended up in an operating room at six in the morning and helped develop the technology behind three patents.',
+	agents: 'These days I build products with teams of AI agents working in parallel.',
+	inbox:
+		'I built myself an inbox in LGTM Studio so I can see every decision they’re waiting on me to make.',
+	rack: 'It’s why I tried to build a virtual reality headset in college. It’s also why there’s a server rack in my laundry room, right next to the water heater and all the plumbing.',
+	dryer: 'The washer and dryer lost that particular argument. I needed the 240\u00a0V outlet.',
+	degree:
+		'I somehow graduated with a double major in cybersecurity and management information systems. A few weeks later, I was in a hospital in Texas.',
+	link: 'it wasn’t because somebody clicked a link they shouldn’t have.',
+	surgery:
+		'I was standing in an operating room, watching a surgeon perform a cochlear implant while we streamed the whole thing live over the internet.',
+	punchline: 'I was there to make sure the link worked.',
+	estimate: 'Usually, I figure it shouldn’t take too long.',
+	companies:
+		'I’ve spent the last eight years helping build a company from the inside. Now I’m taking everything I’ve learned and building companies of my own.',
+	closing: 'We’ll see how that goes...'
+};
+
+export const lessons = [
+	{
+		title: 'I can spot a broken link. I can’t tell you why somebody deleted the page.',
+		href: '/blog/whose-undo',
+		subject: 'LGTM Studio'
+	},
+	{
+		title: 'An average can hide the one failure that matters.',
+		href: '/blog/four-microphones-one-voice',
+		subject: 'Alice'
+	},
+	{
+		title: 'A limit on concurrency isn’t a budget.',
+		href: '/blog/130-reviewers-say-no',
+		subject: 'LGTM Studio'
+	},
+	{
+		title: 'The best place to design a product is where somebody uses it.',
+		href: '/projects/immertec',
+		subject: 'Immertec'
+	}
+];
+
 export const jobs = {
-	title: 'Seven jobs, one company.',
+	title: 'Eight years building Immertec.',
 	story: [
-		'In December 2018 I showed up to an unpaid internship at a medical VR startup, in a full suit and tie. Everyone else was in jeans. That company is Immertec. We stream live surgery, so a surgeon can learn a procedure without flying across the country to watch it. I never left.',
-		'Nobody planned what happened next. It was a startup, things needed doing, and I said yes.'
+		'In December 2018, I showed up to an unpaid internship at a medical startup in a full suit and tie.',
+		'Everyone else was in jeans.',
+		'I never left.'
 	]
 };
 
@@ -74,19 +108,19 @@ export const proof = [
 	{
 		label: 'Compliance',
 		figure: 'SOC 2 Type II',
-		text: 'I took the company from no cloud at all to SOC 2 Type II and HIPAA-compliant production. We passed the audits in 2022 and 2024, with zero incidents.'
+		text: 'I handled the engineering side of our SOC 2 Type II audits. We passed in 2022 and 2024 with zero incidents.'
 	},
 	{
 		label: 'Cloud',
 		figure: '99.9%',
 		count: { to: 99.9, decimals: 1, suffix: '%' },
-		text: 'I moved everything we had from AWS to Google Cloud, on my own, in six months, and kept 99.9% uptime the whole way.'
+		text: 'I took over our move from AWS to Google Cloud partway through. I simplified the Terraform setup, filled in the gaps and finished the deployment. We kept 99.9% uptime across the six months.'
 	},
 	{
 		label: 'Funding',
 		figure: '$2.5M+',
 		count: { to: 2.5, decimals: 1, prefix: '$', suffix: 'M+' },
-		text: 'I co-wrote the NIH proposals that brought in more than $2.5 million, from the budget to the commercialization plan, and my technical work backed more than $30 million in fundraising.'
+		text: 'I co-wrote the NIH proposals that brought in more than $2.5 million for our research. Our technical work also supported Immertec’s fundraising across multiple rounds.'
 	},
 	{
 		label: 'Research',
@@ -97,7 +131,12 @@ export const proof = [
 ];
 
 // The team fact has a link in it, so each page writes its sentence itself.
-export const team = { label: 'Team', figure: '11 → 1', href: '/projects/lgtm-studio' };
+export const team = {
+	label: 'Engineering',
+	figure: 'Code review',
+	leadIn: 'Today I use AI agents to test and review each other’s changes in',
+	href: '/projects/lgtm-studio'
+};
 
 export const beliefs = [
 	{
@@ -124,7 +163,11 @@ export const more = [
 		name: 'My story',
 		text: 'How I got here, from a turtle on a school computer to an operating room at six in the morning.'
 	},
-	{ href: '/experience', name: 'Experience', text: 'Everything I’ve done, role by role.' },
+	{
+		href: '/experience',
+		name: 'Experience',
+		text: 'The product, the patents and the work of building a company.'
+	},
 	{
 		href: '/projects',
 		name: 'Projects',

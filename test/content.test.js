@@ -3,7 +3,18 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { compile } from 'mdsvex';
 import { projects, projectGroups } from '../src/lib/data/projects.js';
-import { experience } from '../src/lib/data/experience.js';
+import {
+	sideProjects,
+	areas,
+	cloudMigration,
+	experience,
+	localRecorder,
+	recording,
+	medopticCart,
+	platformMigration,
+	videoPipelines
+} from '../src/lib/data/experience.js';
+import { lessons } from '../src/lib/data/home.js';
 import { headingIds } from '../src/lib/utils/heading-ids.js';
 import { headingsOf } from '../src/lib/utils/posts.js';
 
@@ -67,7 +78,7 @@ test('every post has the fields the listings need, and no unknown ones', () => {
 	}
 });
 
-test('exactly one published post leads the home page', () => {
+test('exactly one published post is marked as featured', () => {
 	const featured = posts.filter(({ fields }) => fields.featured === 'true');
 	assert.equal(featured.length, 1);
 	assert.notEqual(featured[0].fields.archive, 'true');
@@ -110,6 +121,7 @@ test('projects have unique addresses, a known group, and complete pages', () => 
 	for (const project of projects) {
 		assert.match(project.id, /^[a-z0-9][a-z0-9-]*$/);
 		assert.ok(groups.includes(project.group), project.id);
+		assert.ok(project.name && project.title && project.title !== project.name, project.id);
 		assert.ok(project.tagline && project.role && project.period && project.statusLabel, project.id);
 		assert.ok(project.summary.length && project.stack.length, project.id);
 		// A page says what the work taught, what was built, or both.
@@ -119,7 +131,7 @@ test('projects have unique addresses, a known group, and complete pages', () => 
 	assert.ok(projects.some((project) => project.home));
 });
 
-test('every link from the résumé and the projects leads to something that exists', () => {
+test('lessons, résumé and project links lead to published pages', () => {
 	// A draft is absent from the published site, so nothing may link to one.
 	const addresses = new Set([
 		'/experience',
@@ -127,6 +139,8 @@ test('every link from the résumé and the projects leads to something that exis
 		...projectIds.map((id) => `/projects/${id}`)
 	]);
 	const links = [
+		...lessons.map(({ href }) => href),
+		...sideProjects.flatMap(({ href, post }) => [href, post]),
 		...experience.flatMap((company) => company.roles.map((role) => role.link)),
 		...projects.flatMap((project) => (project.links ?? []).map((link) => link.href)),
 		...published.flatMap(({ raw }) => [...raw.matchAll(/\]\((\/[^)#]*)/g)].map((m) => m[1]))
@@ -139,4 +153,36 @@ test('published text carries no network addresses from the notes it was written 
 	const address = /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/;
 	for (const { id, raw } of posts) assert.doesNotMatch(raw, address, id);
 	assert.doesNotMatch(JSON.stringify(projects), address);
+});
+
+test('Experience and Immertec share the same credit for each contribution', () => {
+	const project = projects.find((entry) => entry.id === 'immertec');
+	const work = [...recording.work, ...areas.flatMap((area) => area.work)];
+	for (const credit of [
+		medopticCart,
+		localRecorder,
+		videoPipelines,
+		platformMigration,
+		cloudMigration
+	]) {
+		assert.ok(work.includes(credit), credit);
+		assert.ok(project?.built?.includes(credit), credit);
+	}
+});
+
+test('both published résumé files have two pages at the chosen paper size', () => {
+	for (const [name, width, height] of [
+		['resume', 612, 792],
+		['resume-a4', 595, 842]
+	]) {
+		const pdf = readFileSync(new URL(`../static/${name}.pdf`, import.meta.url), 'latin1');
+		const pages = [...pdf.matchAll(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/g)];
+		assert.equal(pages.length, 2, name);
+		for (const [, w, h] of pages) {
+			assert.ok(
+				Math.abs(Number(w) - Number(width)) < 1 && Math.abs(Number(h) - Number(height)) < 1,
+				name
+			);
+		}
+	}
 });

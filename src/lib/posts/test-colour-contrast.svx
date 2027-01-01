@@ -1,6 +1,6 @@
 ---
-title: 'How to test colour contrast so you can trust the result'
-description: 'Measure contrast from the code, against every background the text really sits on, and make the screenshot test prove the screen drew. With the numbers from a grey that failed 239 times.'
+title: 'The text passed the contrast test. On what background?'
+description: 'I’ll show you where I measure the colours, how I check the layers underneath them and how to catch a screenshot test that’s perfectly happy with a blank screen.'
 date: '2026-12-09'
 project: 'enkra'
 kind: 'guide'

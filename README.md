@@ -2,6 +2,8 @@
 
 The public home of Kunal Bansal, systems engineer: who he is, what he does, his personal projects, and a short blog of builds and guides. It is a SvelteKit application deployed on Vercel.
 
+Read [the writing guide](VOICE.md) before editing site copy or the résumé.
+
 ## Run it
 
 Use the Node version in `.nvmrc`.
@@ -52,6 +54,12 @@ The contact form needs `TODOIST_API_KEY` and `TODOIST_PROJECT_ID`. Copy `.env.ex
 
 Every page except the contact form is built once at deploy time.
 
+## The homepage
+
+The three stories live in `src/routes/+page.svelte`. The interactive figures live in `src/lib/components/home/`. The video timing and Satellite turn test are illustrations. The Alice project page and the article use the recorded measurements in `src/lib/data/microphones.js`. The campaign controls on the Hermes OS page simulate a decision from the Business Studio prototype. They never contact a service.
+
+The opening, linked lessons and timeline copy live in `src/lib/data/home.js`. The homepage uses explicit project links so the order and the accompanying demonstrations stay together.
+
 ## The game
 
 `/play` is Kunal’s Life Simulator: a three-level first-person shooter where the enemies are things from the job. Home shows a moving preview of it and loads the game’s code only when that preview scrolls into view.
@@ -64,6 +72,12 @@ Every page except the contact form is built once at deploy time.
 | How something looks               | `src/lib/game/art/` (the art is drawn in code; no image files) |
 
 `yarn test` plays every map through and fails if one cannot be finished. The game has its own palette and does not use the site’s colour tokens; that is on purpose.
+
+## Generate the résumé PDFs
+
+The Experience and Contact pages open preformatted US Letter and A4 files. The PDFs preserve the page breaks even if a reader’s browser uses another default paper size.
+
+After editing the résumé or its source data, run `yarn resume` with the Playwright Chromium browser installed. This renders the Experience print layout on a temporary local server, checks that the two sheets fit and updates `static/resume.pdf` and `static/resume-a4.pdf`. Include both files with the edit. A normal build serves these files without requiring a browser on the deployment host.
 
 ## Add a blog post
 
@@ -86,7 +100,7 @@ kind: 'guide'
 | `kind`           | yes      | `'build'` for a thing that was made, `'guide'` for how to do a thing. It decides the blog section. |
 | `date`           | no       | The day the work happened, as `'YYYY-MM-DD'` in quotes. Leave it out when the day is not known.    |
 | `project`        | no       | The `id` of a project in `src/lib/data/projects.js`. The post then appears on that project’s page. |
-| `featured: true` | no       | Leads the blog section on Home. Exactly one post has it.                                           |
+| `featured: true` | no       | Marks the featured post. Exactly one post has it.                                                  |
 | `archive: true`  | no       | Earlier writing: kept reachable in a folded list, left out of the feed. Needs no `kind`.           |
 | `draft: true`    | no       | For a file in `src/lib/posts/drafts/`. Visible in `yarn dev`, absent from a production build.      |
 
@@ -100,7 +114,7 @@ Immertec and Enkra are covered by non-disclosure agreements. Posts and project p
 
 ## Add a project
 
-Add an object to `projects` in `src/lib/data/projects.js`. The typedef at the top of that file describes each field. `home: true` puts it in the list on Home.
+Add an object to `projects` in `src/lib/data/projects.js`. The typedef at the top of that file describes each field. The homepage stories are curated separately.
 
 ## Add a picture to a project
 

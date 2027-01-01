@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { areas, contract, experience, skills } from '../src/lib/data/experience.js';
+import { areas, experience, skills } from '../src/lib/data/experience.js';
 import { buildTimeline, monthIndex, parsePeriod, yearByYear } from '../src/lib/utils/timeline.js';
 
 const today = new Date(Date.UTC(2026, 10, 14));
@@ -56,7 +56,7 @@ test('every period in the résumé can be drawn', () => {
 test('every tool an area of work names comes from its résumé lines or the skills', () => {
 	const skilled = skills.map((group) => group.items.toLowerCase()).join(' ');
 	assert.equal(new Set(areas.map((area) => area.id)).size, areas.length);
-	for (const area of [...areas, { id: 'contract', ...contract }]) {
+	for (const area of areas) {
 		assert.ok(area.work.length > 0, `${area.id}: has work`);
 		const said = area.work.join(' ').toLowerCase();
 		for (const tool of area.tools) {
@@ -106,6 +106,20 @@ test('year by year: a role counts in a year it spans two months or more of', () 
 		['now']
 	);
 	assert.deepEqual(at(2026)?.ended, []);
+});
+
+test('year by year: ongoing roles stay visible in January while finished roles drop off', () => {
+	const steps = yearByYear(
+		[
+			{ id: 'then', title: 'Then', period: 'Jan 2025 - Jan 2027' },
+			{ id: 'now', title: 'Now', period: 'Oct 2025 - Present' }
+		],
+		new Date(Date.UTC(2027, 0, 1))
+	);
+	assert.deepEqual(
+		steps.at(-1)?.active.map((role) => role.id),
+		['now']
+	);
 });
 
 test('year by year on the real roles peaks at five at once, in 2025', () => {

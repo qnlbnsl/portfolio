@@ -1,6 +1,6 @@
 ---
-title: 'A refund that came undone'
-description: 'Two copies of one Apple renewal could undo a refund, and 8,042 passing tests did not notice. So before trusting the app again, I wrote down what “works” means: 134 outcomes, 18 journeys, and the money each one should show.'
+title: '8,042 tests passed. I could still undo a refund.'
+description: 'All it took was for an old renewal from Apple to show up again. So I wrote down what your balance should be at every step, including the steps Apple might repeat.'
 date: '2026-09-18'
 project: 'enkra'
 kind: 'build'

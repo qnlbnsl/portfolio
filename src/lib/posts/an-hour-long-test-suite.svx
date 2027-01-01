@@ -1,6 +1,6 @@
 ---
-title: 'An hour-long test suite running at three percent CPU'
-description: 'The test suite for Hermes took an hour per run while the processor sat almost idle. The time was going to the disk, about forty empty tables at a time.'
+title: 'An hour to run my tests... what’s the CPU doing?'
+description: 'About 3%, apparently. I went looking for the rest of that hour and found myself waiting on the disk, forty empty tables at a time.'
 date: '2026-09-11'
 project: 'hermes'
 kind: 'build'

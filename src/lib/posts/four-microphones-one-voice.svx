@@ -1,6 +1,6 @@
 ---
-title: 'Does steering a microphone array help?'
-description: 'I read the same ten sentences eighteen times to find out whether steering four microphones toward a voice is worth building. It is, in exactly one situation.'
+title: 'Do I really need four microphones to hear one person?'
+description: 'I read the same ten sentences eighteen times. Sometimes the TV was on. Sometimes Alice was talking over me.'
 date: '2026-10-21'
 project: 'alice'
 kind: 'build'
@@ -10,17 +10,7 @@ featured: true
 <script>
 	import Bars from '$lib/components/Bars.svelte';
 
-	const methods = ['Chip output', 'One microphone', 'Simple beam', 'Adaptive beam'];
-	/** @param {string} title @param {number[]} values */
-	const group = (title, values) => ({
-		title,
-		rows: methods.map((label, index) => ({ label, value: values[index] }))
-	});
-	const results = [
-		group('Device talking over me', [40.5, 32.7, 24.7, 28.5]),
-		group('Quiet room', [3.8, 1.9, 2.7, 1.7]),
-		group('All 18 takes', [16.7, 12.5, 10.0, 11.0])
-	];
+	import { results } from '$lib/data/microphones.js';
 </script>
 
 The room device for Alice, my voice assistant, is a Raspberry Pi with a voice board on top. The board has four microphones in a ring, a ring of lights, a speaker output and its own audio chip.

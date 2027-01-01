@@ -1,6 +1,6 @@
 ---
-title: 'How to make an AI investigate before it edits code'
-description: 'A small set of instructions that keeps an AI-assisted debugging session grounded in observations. Copy it, try it, and change what you need.'
+title: 'Can you show me the bug before you fix it?'
+description: 'Here’s what I give a coding agent when it has a very convincing explanation for a problem it hasn’t reproduced yet.'
 kind: 'guide'
 ---
 
