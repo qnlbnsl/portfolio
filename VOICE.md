@@ -12,15 +12,18 @@ Let a question lead to an experiment, a decision, or a business. Give me a reaso
 
 That only works if the very next thing is a specific example.
 
-## Leave room for the second voice
+## I play both parts of the gag
 
-The main voice can be quite serious. The handwriting is the part of me that was there when I made the estimate.
+In the main text, I’m the straight man. I tell you what I was trying to do and why it made perfect sense to me at the time.
+
+The Post-it is my sarcastic self talking back to me. He was there when I made the estimate. He also remembers how the last one went. Sometimes all he has to do is pick up on the one word I was hoping you’d skim past.
 
 - “Usually, I figure it shouldn’t take too long.” The note gets “Yeah, right........”
 - “Probably should’ve mentioned that sooner.” The note gets “So you knew...”
+- “I’d rather the TV couldn’t.” The note gets “It’s only a problem because you’re addicted to podcasts....”
 - “I have a rather expensive relationship with curiosity.” Cross out “expensive” and write “extensive” above it. Leave the first word legible.
 
-A joke usually works best at my expense. Give the reader a second to get it. Don’t add a sentence explaining why it’s funny. Some paragraphs deserve no joke at all.
+Read the line without the note. It should make sense on its own. Then give it a beat and read the note as a comeback. If both voices are trying to be funny, let the main one play it straight. Don’t explain the joke afterward. Some paragraphs deserve no note at all.
 
 ## The dots are doing work
 
