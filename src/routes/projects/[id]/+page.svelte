@@ -1,6 +1,7 @@
 <script>
 	import Experiment from '$lib/components/Experiment.svelte';
 	import FrameClock from '$lib/components/home/FrameClock.svelte';
+	import FrameBudget from '$lib/components/FrameBudget.svelte';
 	import VideoPath from '$lib/components/home/VideoPath.svelte';
 	import MicrophoneTest from '$lib/components/home/MicrophoneTest.svelte';
 	import PauseExample from '$lib/components/home/PauseExample.svelte';
@@ -115,32 +116,114 @@
 				<div class="summary">
 					<p>Encoding one 8K video turned out to be the easy part.</p>
 					<p>
-						I built a C++ recorder that takes pictures from several sources, fits them together on
-						one 8K-wide canvas and encodes the result in real time. At 30 frames a second, the next
-						picture is due in about 33 milliseconds.
+						I started with OBS. That didn’t work. So I tried FFmpeg on its own. Better. Then I had
+						FFmpeg put the pictures together on the graphics card using CUDA. Better... still pretty
+						shitty.
+					</p>
+					<p>Anyway, I’m writing a video recorder in C++ now.</p>
+					<p>
+						Every 33 milliseconds or so, I owe the encoder a picture. In that time, one camera’s
+						sent me two. Another hasn’t sent me a thing. And I need to fit all of them on the same
+						8K-wide canvas.
 					</p>
 					<p>
-						By then, one camera’s sent me two pictures. Another hasn’t sent me a thing. I could wait
-						for it... except now I’m holding up everybody else.
+						I gave each camera its own circular buffer. It can keep filling it up and writing over
+						the oldest frames while I’m busy with the others.
 					</p>
 					<p>
-						So I keep a few pictures from each camera in memory. That’s the buffer. The compositor
-						can put the next frame together while the cameras go right on doing their own thing.
-					</p>
-					<p>
-						Even copying a picture gets interesting. I can ask the graphics card to do it in the
-						background. Great. How do I know when it’s safe to write over the original?
-					</p>
-					<p>Anyway... we still have to record the audio.</p>
-					<p>
-						One of my tests covers what happens if you pause the recording, unplug the microphone
-						and plug it back in.
+						So I’ll just grab the latest frame from each camera, right? Well, if I picked up frame 5
+						and by the time I came back it was on 7, I’d skipped 6. You could see the stutter. Now I
+						ask for 6. If the camera’s already written over it, I jump ahead.
 					</p>
 				</div>
 			</div>
 			<Experiment label="How a buffer keeps stereoscopic video and eight overlays in one recording"
 				><FrameClock /></Experiment
 			>
+			<div class="summary">
+				<h3>It’s one more copy. How long could it take?</h3>
+				<p>
+					I’d like to see what I’m recording. Seems reasonable. Do I really want to bring an entire
+					8K canvas back into system memory so I can look at a much smaller picture?
+				</p>
+				<p>
+					Half the battle was getting all that video onto the graphics card in the first place. I
+					use several threads to copy frames in parallel into a second set of buffers. I pin that
+					memory in RAM so the graphics card can use direct memory access (DMA) to pull the frames
+					over.
+				</p>
+				<p>
+					Each feed gets its own CUDA stream. I can start converting one camera’s video while the
+					next camera’s frame is still on its way.
+				</p>
+				<p>
+					Once the compositor puts the pictures together, the full-size canvas stays on the graphics
+					card. For the preview, I make a copy on the card, then shrink it. A separate copy goes to
+					NVIDIA’s hardware encoder, NVENC. That sends compressed video back to the CPU.
+				</p>
+			</div>
+			<aside class="bandwidth" aria-label="Raw video in the example">
+				<p>Say I have a 4K camera for each eye and eight 1080p overlays, like in the drawing.</p>
+				<dl>
+					<div>
+						<dt>Two 4K views</dt>
+						<dd>2 × 3840 × 2160</dd>
+					</div>
+					<div>
+						<dt>Eight overlays</dt>
+						<dd>8 × 1920 × 1080</dd>
+					</div>
+					<div>
+						<dt>Pixels per frame</dt>
+						<dd>33,177,600</dd>
+					</div>
+				</dl>
+				<p>At two bytes per pixel and 30 frames a second, that’s almost</p>
+				<strong>2 GB/s</strong>
+				<p>just coming in. I haven’t even made a copy yet.</p>
+			</aside>
+			<div class="summary">
+				<h3>Where’d my 33 milliseconds go?</h3>
+				<p>
+					I’ve got a hundred things I’d like to do in that time. Say I spend all afternoon getting a
+					copy down from 5 milliseconds to 2. How much time did I save?
+				</p>
+				<p>Possibly none....</p>
+				<p>
+					If that copy was the last thing the compositor needed, I got 3 milliseconds back. If
+					another camera’s frame takes 6 milliseconds to convert and I started both at the same
+					time, I’m still waiting 6 milliseconds.
+				</p>
+				<p>I’d like my afternoon back.</p>
+				<p>
+					And if I’m 5 milliseconds late starting the next frame, I’ve got about 28 left. Give
+					myself a fresh 33 every time I’m late and I’ll slowly fall behind the surgery.
+				</p>
+				<p>
+					So the encoder keeps time. I calculate each deadline from the start of the recording. If
+					the next canvas isn’t ready, the encoder can use the previous one again.
+				</p>
+			</div>
+			<Experiment label="Time left until the next frame is due"><FrameBudget /></Experiment>
+			<div class="summary">
+				<h3>And now I’ve made it too fast....</h3>
+				<p>I started getting black flashes in the recording.</p>
+				<p>
+					I had three canvases to work with. The compositor could get through all three, come back
+					around and start drawing on the first one while the encoder was still copying it.
+				</p>
+				<p>
+					So after all that work to make the compositor faster, I had to make it wait for the
+					encoder to tell me it was done with the picture.
+				</p>
+			</div>
+			<div class="summary">
+				<h3>Anyway... we still have to record the audio.</h3>
+				<p>
+					One of my tests covers what happens if you pause the recording, unplug the microphone and
+					plug it back in.
+				</p>
+			</div>
 		</section>
 	{:else if project.id === 'alice'}
 		<section class="body feature" id="microphones" aria-labelledby="mic-title">
@@ -320,6 +403,38 @@
 	}
 	.feature .summary {
 		font-size: var(--text-read);
+	}
+	.feature h3 {
+		font-size: var(--text-xl);
+	}
+	#recorder > .summary:last-child {
+		align-self: start;
+	}
+	.bandwidth {
+		line-height: 1.6;
+		font-size: var(--text-read);
+	}
+	.bandwidth dl {
+		margin-block: var(--space-5);
+		border-top: 1px solid var(--color-border);
+	}
+	.bandwidth dl div {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: var(--space-1) var(--space-3);
+		padding-block: var(--space-2);
+		border-bottom: 1px solid var(--color-border);
+	}
+	.bandwidth dd {
+		margin: 0;
+		font: var(--text-sm) var(--font-mono);
+	}
+	.bandwidth strong {
+		display: block;
+		font-size: var(--text-3xl);
+		color: var(--color-accent);
 	}
 	.feature .link-arrow {
 		margin-top: var(--space-3);
