@@ -1,6 +1,7 @@
 <script>
 	import { onMount, tick } from 'svelte';
-	import { prefersReducedMotion } from 'svelte/motion';
+	import { prefersReducedMotion, Spring } from 'svelte/motion';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import FrameClock from '$lib/components/home/FrameClock.svelte';
@@ -72,15 +73,25 @@
 		return () => clearTimeout(advance);
 	});
 
-	// The photo leans toward the pointer.
-	let rx = $state(0);
-	let ry = $state(0);
+	// Retarget a single, fully damped motion instead of restarting a CSS transition per move.
+	const level = { x: 0, y: 0 };
+	const lean = new Spring(level, { stiffness: 0.3, damping: 1 });
+	const compact = new MediaQuery('(max-width: 820px)');
+	const canTilt = $derived(!compact.current && !prefersReducedMotion.current);
+	$effect(() => {
+		if (!canTilt) lean.set(level, { instant: true });
+	});
+	function resetTilt() {
+		lean.target = level;
+	}
 	/** @param {PointerEvent} event */
 	function tilt(event) {
-		if (prefersReducedMotion.current || event.pointerType !== 'mouse') return;
+		if (!canTilt || event.pointerType !== 'mouse') return;
 		const box = /** @type {HTMLElement} */ (event.currentTarget).getBoundingClientRect();
-		ry = ((event.clientX - box.left) / box.width - 0.5) * 16;
-		rx = -((event.clientY - box.top) / box.height - 0.5) * 16;
+		lean.target = {
+			x: (0.5 - (event.clientY - box.top) / box.height) * 16,
+			y: ((event.clientX - box.left) / box.width - 0.5) * 16
+		};
 	}
 </script>
 
@@ -129,11 +140,11 @@
 		</div>
 		<div
 			class="photo-area"
-			style="--rx: {rx}deg; --ry: {ry}deg"
 			onpointermove={tilt}
-			onpointerleave={() => ((rx = 0), (ry = 0))}
+			onpointerleave={resetTilt}
+			onpointercancel={resetTilt}
 		>
-			<figure class="photo">
+			<figure class="photo" style="--rx: {lean.current.x}deg; --ry: {lean.current.y}deg">
 				<span class="tape" aria-hidden="true"></span>
 				<picture>
 					<source
@@ -703,7 +714,6 @@
 			0 1px 2px rgb(0 0 0 / 0.12),
 			0 18px 40px -12px rgb(0 0 0 / 0.3);
 		transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-		transition: transform 200ms var(--ease);
 	}
 	.photo img {
 		display: block;
