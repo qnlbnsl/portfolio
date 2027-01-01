@@ -2,9 +2,10 @@
 	import { onMount, tick } from 'svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
-	import VideoPath from '$lib/components/home/VideoPath.svelte';
+	import FrameClock from '$lib/components/home/FrameClock.svelte';
+	import Experiment from '$lib/components/Experiment.svelte';
 	import AgentReplay from '$lib/components/home/AgentReplay.svelte';
-	import MicrophoneTest from '$lib/components/home/MicrophoneTest.svelte';
+	import TurnTest from '$lib/components/home/TurnTest.svelte';
 	import { publication } from '$lib/data/experience.js';
 	import PlayDoor from '$lib/components/home/PlayDoor.svelte';
 	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
@@ -162,7 +163,7 @@
 	<article id="immertec">
 		<div class="copy">
 			<p class="meta">Immertec</p>
-			<h3>Can you teach surgery from a thousand miles away?</h3>
+			<h3>Can we record the surgery, too?</h3>
 			<p>{opening.degree}</p>
 			<p>
 				<button
@@ -199,19 +200,24 @@
 			</div>
 
 			<p>
-				Now a physician can put on a headset, watch the operation and ask the surgeon a question
-				while it’s happening.
+				We built a way for doctors to watch a surgery from a thousand miles away and talk to the
+				surgeon. Recording it should be easy enough...
+			</p>
+			<p>
+				I built a C++ recorder that combines multiple video feeds into one 8K-wide canvas and
+				encodes it in real time. Each camera has its own timing and frame rate. Which picture from
+				each one belongs in the next frame?
 			</p>
 			<div class="links">
-				<a href="/projects/immertec" class="link-arrow"
-					>How we built it <Icon name="arrow-right" /></a
+				<a href="/projects/immertec#recorder" class="link-arrow"
+					>Inside the recorder <Icon name="arrow-right" /></a
 				>
 				<a href={publication.href} class="link-arrow"
 					>Our latency study <Icon name="arrow-up-right" /></a
 				>
 			</div>
 		</div>
-		<figure class="demo" aria-label="Follow a surgical video stream"><VideoPath /></figure>
+		<Experiment label="Step through a simulated video composite"><FrameClock /></Experiment>
 	</article>
 	<article id="lgtm-studio">
 		<div class="copy">
@@ -243,38 +249,40 @@
 				>
 			</div>
 		</div>
-		<figure class="demo" aria-label="Replay the first agent reply"><AgentReplay /></figure>
+		<Experiment label="Replay the first agent reply"><AgentReplay /></Experiment>
 	</article>
 	<article id="alice">
 		<div class="copy">
-			<p class="meta">Alice</p>
+			<p class="meta">Alice · Hermes Satellite</p>
 			<h3>Can I build a better Alexa?</h3>
-			<p>First, I’d like to be able to interrupt her.</p>
 			<p>
-				I got four microphones working in sync and read the same ten sentences 18 times. With the
-				speaker talking over me, aiming the microphones at my voice cut the errors from 40.5 to 24.7
-				per hundred words.
+				I started building Alice in 2023. Somewhere between wanting to talk to a computer and
+				actually talking to one, I ended up reading the same ten sentences 18 times to four
+				microphones.
 			</p>
 			<p>
-				I’d already decided that if a single recording got worse by two words, the whole thing
-				failed.
+				The microphones are in Hermes Satellite, the little speaker I’m building to talk to my
+				agents in Hermes OS. To check whether it knew where I was, I needed to stand on all sides of
+				it.
 			</p>
 			<div class="annotated">
-				<p class="emphasis">In a quiet room, one take went from one wrong word to three.</p>
-				<PaperNote kind="aside"
-					><Handwriting text="Apparently, averaging things hides problems..." /></PaperNote
-				>
+				<p class="emphasis">It was up against a wall.</p>
+				<PaperNote kind="aside"><Handwriting text="Move the wall...?" /></PaperNote>
 			</div>
+			<p>
+				So I turned the speaker. Now my phone can stay in one place and do the talking. I wrote a
+				test that has them chirp at each other to work out how far apart they are.
+			</p>
 			<div class="links">
-				<a class="link-arrow" href="/projects/alice">Meet Alice <Icon name="arrow-right" /></a>
-				<a class="link-arrow" href="/blog/four-microphones-one-voice"
-					>Read the experiment <Icon name="arrow-right" /></a
+				<a class="link-arrow" href="/projects/alice"
+					>From Alice to Satellite <Icon name="arrow-right" /></a
+				>
+				<a class="link-arrow" href="/projects/hermes"
+					>What’s on the other end <Icon name="arrow-right" /></a
 				>
 			</div>
 		</div>
-		<figure class="demo" aria-label="Illustration and results of the microphone experiment">
-			<MicrophoneTest />
-		</figure>
+		<Experiment label="Turn Satellite toward a stationary phone"><TurnTest /></Experiment>
 	</article>
 	<a class="link-arrow" href="/projects">All projects <Icon name="arrow-right" /></a>
 </section>
@@ -318,16 +326,23 @@
 	<h2 class="heading" id="now-title">What I’m working on now.</h2>
 	<div class="story copy">
 		<p>
-			At <a href="/experience">Immertec</a>, I built a local C++ recorder that combines camera feeds
-			in real time using CUDA. I’m building two pipelines now, one for recording surgery on site and
-			one for editing it in a browser. Staff will be able to sync the feeds and redact sensitive
-			details before rendering the full-resolution video.
+			At <a href="/projects/immertec">Immertec</a>, I’m building the media engine for on-site
+			recording and a browser editor so staff can sync the feeds and redact sensitive details before
+			rendering the full-resolution video.
 		</p>
 		<p>
-			At home, I’m building <a href="/projects/lgtm-studio">LGTM Studio</a> to keep track of my AI agents
-			and an iPhone app that locks me out of shopping apps when I’ve spent my budget.
+			I’m designing <a href="/projects/hermes#business-studio">Business Studio</a> to replace the
+			way I run things in Hermes OS. Think <a href="/projects/lgtm-studio">LGTM Studio</a>, except
+			the people waiting on me are in marketing, finance and operations.
 		</p>
-		<p class="curiosity">I also have a rather <PenCorrection /> relationship with curiosity.</p>
+		<p>Well... “people.”</p>
+		<p>
+			The prototype has a “Pause all” button. Does that include the ads the marketing agent already
+			bought? Because I’m fairly certain the answer’s going to matter to the finance agent.
+		</p>
+		<p class="curiosity">
+			Speaking of money, I have a rather <PenCorrection /> relationship with curiosity.
+		</p>
 		<div class="laundry">
 			<PaperNote kind="rack">
 				<NoteSketch kind="rack" />
@@ -711,7 +726,7 @@
 		font-size: var(--text-read);
 		line-height: 1.5;
 	}
-	article .meta {
+	article .copy > .meta {
 		color: var(--color-accent);
 	}
 	h3 {
@@ -719,36 +734,6 @@
 	}
 	article .annotated :global(.aside) {
 		max-width: 42%;
-	}
-	.demo {
-		--color-focus: var(--color-panel-accent);
-		margin: 0;
-		min-width: 0;
-		color: var(--color-on-panel);
-		background-color: var(--color-panel);
-		background-image: radial-gradient(
-			color-mix(in srgb, var(--color-panel-border) 50%, transparent) 0.8px,
-			transparent 1px
-		);
-		background-size: var(--space-4) var(--space-4);
-		padding: clamp(var(--space-4), 3vw, var(--space-6));
-		border-radius: var(--radius-md);
-	}
-	.demo :global(.meta) {
-		color: var(--color-panel-muted);
-	}
-	.demo :global(button) {
-		background: transparent;
-		border: none;
-		min-height: var(--row);
-		border-bottom: 2px solid var(--color-panel-border);
-		font-size: var(--text-sm);
-		font-weight: var(--weight-medium);
-	}
-	.demo :global(button:is(:hover, [aria-pressed='true'])) {
-		color: var(--color-panel-accent);
-		border-color: currentColor;
-		background: var(--color-panel-raised);
 	}
 	.lessons {
 		margin-top: var(--space-5);

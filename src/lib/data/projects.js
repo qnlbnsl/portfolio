@@ -53,7 +53,8 @@ export const projects = [
 		period: '2018 — today',
 		role: 'Systems engineer; program manager for R&D. Earlier: product, infrastructure, security.',
 		summary: [
-			'Immertec streams live surgical cases so physicians can learn from a procedure without traveling to it. I joined at the end of 2018 on the network and security side and have since worked across the product: the cart in the operating room, the software, the cloud platform, and the research program.',
+			'We built a way for physicians to watch a procedure live in a headset or on a screen, ask the surgeon a question and hear the answer while it’s still relevant.',
+			'I joined Immertec in 2018 to work on network security. Standing in the operating room, I got to see which views mattered to a physician and where a camera cart would get in everybody’s way.',
 			'One of my first jobs was to make sure the stream worked during surgery. Years later, I was co-writing proposals to study how much physicians learned from watching it.'
 		],
 		figures: [
@@ -73,11 +74,7 @@ export const projects = [
 			medopticCart,
 			'I’m a co-inventor on three granted patents. The proposals I co-wrote brought in more than $2.5 million from the NIH.'
 		],
-		learned: [
-			'Technology is easier to judge when you are standing in the room where it is used.',
-			'Each role started as a question the last one could not answer.',
-			'Security and privacy hold when they are part of the day-to-day systems, not a document beside them.'
-		],
+		learned: [],
 		stack: ['TypeScript', 'Go', 'C++', 'Python', 'Terraform', 'Google Cloud'],
 		links: [{ label: 'Experience and roles', href: '/experience' }]
 	},
@@ -169,33 +166,31 @@ export const projects = [
 	},
 	{
 		id: 'hermes',
-		name: 'Hermes',
+		name: 'Hermes OS',
 		group: 'personal',
-		tagline:
-			'An org chart made of agents: chiefs that own a function and delegate legwork to workers.',
+		tagline: 'I gave my AI agents jobs. Then I had to figure out who could spend money.',
 		status: 'ongoing',
 		statusLabel: 'Running',
-		period: '2026',
-		role: 'Operator and platform engineer.',
+		period: '2026 — today',
+		role: 'Product and engineering.',
 		summary: [
-			'Hermes is the self-hosted agent stack that runs errands for my projects. A chief owns one kind of work. Workers do bounded jobs for a chief: search, read a page, draft a reply.',
-			'Every worker has its own identity and budget, and every tool call is checked against the job it was given. Two jobs on the same worker cannot read each other’s links.',
-			'It runs on one box at home with real credentials and real dollar limits.'
-		],
-		figures: [
-			{ figure: '2,899', label: 'passing unit tests, while the workers had no tools' },
-			{ figure: '100%', label: 'of secrets rotated, through OpenBao' }
+			'In LGTM Studio, I can give an agent a piece of software to build. In Hermes OS, I can give one a job in marketing and another a job in finance. They run on a server in my house.',
+			'Say I ask for a little research. An agent can send a worker to read a page, ask another to compare alternatives and bring the result back to me. With the voice bridge, I can ask the question out loud and hear the answer when it’s ready.',
+			'The question I kept coming back to was what happens between “that looks good” and somebody actually spending my money.'
 		],
 		built: [
-			'Chiefs that own a function and workers that do bounded jobs for them, each worker with its own identity, budget and tool permissions.',
-			'A check on every tool call against the job it was given, so two jobs on one worker cannot see each other’s data.',
-			'Secrets in OpenBao, real TLS rotation, and a worker that can drive a real browser.',
-			'Watches that report to me, and chiefs that ask before they post anything in my name.'
+			'Agents responsible for a business function can delegate smaller jobs to workers with their own budgets and permissions.',
+			'A dashboard shows what the agents did and which decisions need my approval. I can pause an individual department, including its scheduled work.',
+			'A voice bridge lets my personal agent ask another agent a question and speak the answer. I connected a Raspberry Pi bench client to it.'
 		],
 		learned: [
-			'2,899 passing unit tests and the workers had zero tools, because two names for the same operation did not match.',
-			'Check the queue depth, not the health endpoint. The second process is the one nobody watches.',
-			'Audit the machine, not your own reports about the machine.'
+			'I once had 2,899 passing tests and workers with no tools. Two parts of the system had different names for the same operation.',
+			'An agent can finish its job in a minute and leave an ad running for a month.',
+			'When I ask what needs my attention, I’d like an answer that fits on one screen.'
+		],
+		links: [
+			{ label: 'How I built the room device', href: '/projects/alice' },
+			{ label: 'The software team in LGTM Studio', href: '/projects/lgtm-studio' }
 		],
 		stack: ['Python', 'Postgres', 'LiteLLM', 'Docker']
 	},
@@ -204,40 +199,37 @@ export const projects = [
 		name: 'Alice',
 		group: 'personal',
 		tagline:
-			'A room assistant for my house that listens first and only speaks when it has earned it.',
+			'I wanted a voice assistant I could interrupt. I ended up building a test rig for my living room.',
 		status: 'building',
 		statusLabel: 'Building',
 		period: '2023 — today',
-		role: 'Hardware, firmware, speech pipeline.',
+		role: 'Hardware, firmware and speech software.',
 		summary: [
-			'ALICE started in 2023 as a local voice assistant and stalled on the three problems every talking assistant hits: has he stopped speaking, is he talking to me, and which device should answer.',
-			'The second attempt removes the reply. Microphone arrays in each room record and transcribe; a search layer lets my agents ask what was said. The voice comes back later, behind a wake word, once listening is boring.',
-			'The room device is called Satellite: a Raspberry Pi under FutureProofHomes’ Satellite1 board, with four microphones and an XMOS audio chip. Most of the recent work has been at the bench: getting raw microphones and the LED ring at the same time, measuring whether steering the microphones is worth building, and moving the voice processing onto the chip itself.'
+			'I taught myself Python building Alice in 2023. She had eight microphones, ran entirely at home and could look up a research paper. Working out whether I was talking to her in the first place was a little more complicated.',
+			'The next version became Hermes Satellite. It’s a Raspberry Pi with four microphones, a speaker and a ring of lights. On the bench I can press Enter, ask my agent in Hermes OS a question and hear the answer.',
+			'I wanted to know if the microphones could tell where a voice was coming from. My test required me to stand behind the device. There was a wall there.',
+			'So the phone stays put and I turn the device. A light tells me which side to point at the phone. Pressing the button starts a recording of someone else reading the sentences. I’ve done my share of that.'
 		],
 		figures: [
-			{
-				figure: '38%',
-				label: 'fewer wrong words when I talk over the device, from steering the microphones'
-			},
-			{ figure: '0', label: 'cloud services: speech in, model, speech out, all at home' },
-			{ figure: '8', label: 'microphones on the first version’s array' }
+			{ figure: '4', label: 'microphones recording together on Satellite' },
+			{ figure: '24', label: 'lights around the device to show direction' },
+			{ figure: '8', label: 'positions in the new turn test' }
 		],
 		built: [
-			'The 2023 version: an eight-microphone array on a Raspberry Pi with WebRTC beamforming and voice detection, Whisper for speech to text on a GPU, Mixtral 8x7B for the replies, and neural text to speech. Fully local.',
-			'Retrieval with LlamaIndex and Qdrant, including fetching papers from arXiv to answer research questions.',
-			'Satellite, the room device: firmware and middleware for the Satellite1 board, a test of whether beam steering helps (18 takes of the same ten sentences), and a design for cancelling a TV it has no copy of.',
-			'Merged pull requests upstream to the Satellite1 ESPHome firmware, its XMOS audio pipeline and its documentation.',
-			'I taught myself Python building the first version.'
+			'The original Alice used Whisper for transcription, Mixtral for replies and local text to speech. I added research paper retrieval with LlamaIndex and Qdrant.',
+			'I modified the firmware and control software so I could read all four microphones together and keep the lights working.',
+			'I built a way to estimate distance without a tape measure. The phone chirps, Satellite chirps back and both record the exchange. Comparing the gaps between the sounds lets me use two clocks that never agreed on the time.',
+			'My contributions to the Satellite1 firmware, audio processing and documentation were merged upstream.'
 		],
 		learned: [
-			'Deleting the reply path deleted the three hardest problems.',
-			'Steering the microphones only pays when you interrupt the device mid-sentence: 38% fewer wrong words in that case, nothing in a quiet room.',
-			'Measure the GPU before planning around it. The model with “3B” in its name needed about 13 GB.'
+			'When the device talked over me, a simple beam made fewer transcription errors than the more complicated adaptive one.',
+			'One quiet recording got worse by two words. That was enough to fail the rule I’d written before I started.',
+			'It’s much easier to turn a Raspberry Pi than to move a wall.'
 		],
-		stack: ['Raspberry Pi', 'XMOS', 'Whisper', 'pyannote', 'Postgres + pgvector', 'Python'],
-		home: true,
+		stack: ['Raspberry Pi', 'XMOS', 'Whisper', 'Python', 'WebRTC'],
 		links: [
-			{ label: 'The 2023 ALICE on GitHub', href: 'https://github.com/qnlbnsl/A.L.I.C.E' },
+			{ label: 'The agents behind the voice', href: '/projects/hermes' },
+			{ label: 'The 2023 Alice on GitHub', href: 'https://github.com/qnlbnsl/A.L.I.C.E' },
 			{
 				label: 'My pull requests to Satellite1',
 				href: 'https://github.com/FutureProofHomes/Satellite1-ESPHome/pulls?q=author:qnlbnsl'
