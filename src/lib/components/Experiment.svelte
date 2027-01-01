@@ -24,14 +24,27 @@
 		color: var(--color-panel-muted);
 	}
 	.demo :global(button) {
-		background: transparent;
 		border: none;
-		min-height: var(--row);
-		border-bottom: 2px solid var(--color-panel-border);
 		font-size: var(--text-sm);
 		font-weight: var(--weight-medium);
 	}
-	.demo :global(button:is(:hover, [aria-pressed='true'])) {
+	.demo :global(button:not([aria-pressed])) {
+		min-height: var(--control);
+		padding-inline: var(--space-4);
+		border-radius: var(--radius-pill);
+		color: var(--color-panel);
+		background: var(--color-panel-accent);
+	}
+	.demo :global(button:not([aria-pressed]):is(:hover, :active)) {
+		background: var(--color-on-panel);
+	}
+	.demo :global(button[aria-pressed]) {
+		min-height: var(--row);
+		border-bottom: 2px solid var(--color-panel-border);
+		background: transparent;
+	}
+	.demo :global(button[aria-pressed]:hover),
+	.demo :global(button[aria-pressed='true']) {
 		color: var(--color-panel-accent);
 		border-color: currentColor;
 		background: var(--color-panel-raised);
