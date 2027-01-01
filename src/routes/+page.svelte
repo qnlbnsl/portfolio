@@ -262,7 +262,11 @@
 			<h3>I’d like to interrupt Alice.</h3>
 			<div class="annotated">
 				<p class="emphasis">I’d rather the TV couldn’t.</p>
-				<PaperNote kind="aside"><Handwriting text="It talks enough..." /></PaperNote>
+				<PaperNote kind="aside"
+					><Handwriting
+						text="It’s only a problem because you’re addicted to podcasts...."
+					/></PaperNote
+				>
 			</div>
 			<p>
 				Alice started as a way to teach myself Python. Somehow I’m now writing firmware for the
@@ -787,6 +791,14 @@
 	}
 	#alice .annotated {
 		--slant: -6deg;
+		flex-wrap: nowrap;
+		gap: var(--space-3);
+	}
+	#alice .annotated :global(.aside) {
+		max-width: min(55%, 11em);
+		padding-inline: var(--space-2);
+		text-wrap: balance;
+		margin-left: 0;
 	}
 	article .annotated :global(.aside) {
 		max-width: 42%;
