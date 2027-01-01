@@ -240,6 +240,13 @@
 				<p class="emphasis">Then I opened the app and tried to send a message. It didn’t work.</p>
 				<PaperNote kind="aside"><Handwriting text="Well, shit..." /></PaperNote>
 			</div>
+			<p>
+				Once I got an agent running, it answered in one word. My app needed three boxes to show it.
+			</p>
+			<p>
+				I had the agents write a browser test. Another agent caught something I’d missed. As long as
+				one box had the whole reply, the test would pass even if the pieces were still there.
+			</p>
 			<div class="links">
 				<a class="link-arrow" href="/projects/lgtm-studio"
 					>Inside LGTM Studio <Icon name="arrow-right" /></a

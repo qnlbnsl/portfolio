@@ -37,8 +37,8 @@
 		</div>
 		<p>
 			{fixed
-				? 'Keep the message ID with each piece and the page knows they belong together.'
-				: 'Once I got an agent running, the page gave each piece of its answer a separate box.'}
+				? 'With the same ID on all three pieces, the page puts them back together. The test now requires exactly one new box with the whole reply.'
+				: 'The code that passed the reply from the agent to the engine dropped the message ID. The engine gave each piece a new one.'}
 		</p>
 		<button onclick={() => (fixed = !fixed)}
 			>{fixed ? 'Replay the bug' : 'Keep the message ID'}</button
