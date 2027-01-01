@@ -47,15 +47,97 @@
 </script>
 
 <script>
-	/** @type {{ kind: 'portrait' | 'rack' | 'degree' | 'estimate' | 'luck' | 'aside', children: import('svelte').Snippet }} */
-	let { kind, children } = $props();
+	import { notePosition } from './note-position.js';
+	/** @type {{ kind: 'portrait' | 'rack' | 'degree' | 'estimate' | 'luck' | 'aside', children: import('svelte').Snippet, expanded?: boolean }} */
+	let { kind, children, expanded = $bindable(false) } = $props();
+	const id = $props.id();
+	let folded = $state(false);
+	let open = $state(false);
+	/** @type {HTMLButtonElement | undefined} */
+	let tab = $state();
+	/** @type {HTMLDivElement} */
+	let paper;
+
+	/** @param {HTMLElement} node */
+	function pin(node) {
+		if (kind === 'portrait' || !node.parentElement) return;
+		function fit() {
+			const { x, y, folded: needsTab } = notePosition(node);
+			node.style.left = x + 'px';
+			node.style.setProperty('--note-top', y + 'px');
+			folded = needsTab;
+			if (!folded) open = false;
+		}
+		const resize = new ResizeObserver(fit);
+		resize.observe(node);
+		resize.observe(node.parentElement);
+		resize.observe(document.documentElement);
+		document.fonts.addEventListener('loadingdone', fit);
+		fit();
+		return {
+			destroy() {
+				resize.disconnect();
+				document.fonts.removeEventListener('loadingdone', fit);
+			}
+		};
+	}
+
+	$effect(() => {
+		if (!open && !expanded) return;
+		/** @param {Event} event */
+		function dismiss(event) {
+			if (event instanceof KeyboardEvent) {
+				if (event.key !== 'Escape') return;
+				tab?.focus();
+			} else if (
+				event.target instanceof Node &&
+				(paper.contains(event.target) ||
+					tab?.contains(event.target) ||
+					(kind === 'degree' &&
+						event.target instanceof Element &&
+						event.target.closest('[aria-controls="signature"]')))
+			)
+				return;
+			open = false;
+			expanded = false;
+		}
+		document.addEventListener('keydown', dismiss);
+		document.addEventListener('pointerdown', dismiss);
+		document.addEventListener('focusin', dismiss);
+		return () => {
+			document.removeEventListener('keydown', dismiss);
+			document.removeEventListener('pointerdown', dismiss);
+			document.removeEventListener('focusin', dismiss);
+		};
+	});
 </script>
 
-<div class="post-it {kind}">
+<div
+	{id}
+	class="post-it {kind}"
+	class:folded
+	class:open={open || expanded}
+	bind:this={paper}
+	use:pin
+>
 	<span class="sheet" aria-hidden="true"></span>
 	<span class="tape" aria-hidden="true"></span>
 	{@render children()}
 </div>
+{#if folded}
+	<button
+		class="tab"
+		bind:this={tab}
+		aria-label="Handwritten note"
+		aria-controls={id}
+		aria-describedby={open || expanded ? id : undefined}
+		aria-expanded={open || expanded}
+		onclick={() => {
+			open = !(open || expanded);
+			expanded = false;
+		}}>...</button
+	>
+{/if}
 
 <style>
 	.post-it {
@@ -67,7 +149,7 @@
 		--paper: var(--paper-yellow);
 		position: relative;
 		isolation: isolate;
-		width: fit-content;
+		width: max-content;
 		max-width: 100%;
 		transform-origin: 50% 5%;
 		rotate: var(--turn);
@@ -77,6 +159,48 @@
 		flex: none;
 		text-align: center;
 		padding: var(--space-5);
+	}
+	:global(html[data-js]) .post-it:not(.portrait) {
+		position: absolute;
+		top: var(--note-top);
+		z-index: 1;
+	}
+	:global(html[data-js]) .post-it.folded:not(.open) {
+		visibility: hidden;
+	}
+	:global(html[data-js]) .post-it.open {
+		z-index: 4;
+	}
+	:global(html[data-js]) .post-it.folded.open {
+		top: calc(100% + var(--space-2));
+	}
+	.tab {
+		position: absolute;
+		right: max(-28px, -1 * var(--page-gutter));
+		bottom: 0;
+		width: 24px;
+		height: 28px;
+		padding: 0 0 var(--space-2) var(--space-1);
+		border: none;
+		color: var(--pen-ink);
+		background: transparent;
+		font: bold var(--text-read) / 1 var(--font-note);
+		z-index: 2;
+	}
+	.tab::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: var(--space-1) 1px var(--space-1) 5px;
+		background:
+			var(--paper-grain), linear-gradient(135deg, var(--paper-yellow) 82%, var(--paper-white) 83%);
+		box-shadow: 0 2px 4px var(--paper-shadow);
+		rotate: -6deg;
+	}
+	.tab:hover::before,
+	.tab[aria-expanded='true']::before {
+		rotate: 3deg;
+		scale: 1.12;
 	}
 	/* Mirror only the paper and its shadows. The ink always reads normally. */
 	.sheet,
@@ -170,12 +294,12 @@
 		font-size: clamp(1.25rem, 2.1vw, 1.75rem);
 	}
 	.rack {
-		--turn: -5deg;
+		--turn: -2deg;
 		--curl: 0.49em;
 		--angle: 143deg;
 		--drop: 0.3em;
-		padding: var(--space-3);
-		max-width: min(39%, 8.5em);
+		padding: var(--space-1) var(--space-3);
+		font-size: var(--text-read);
 	}
 	.tape {
 		position: absolute;
@@ -212,8 +336,8 @@
 	}
 	.degree {
 		--paper: var(--paper-blue);
-		width: min(46%, 9.5em);
-		--turn: 3.5deg;
+		width: min(100%, 9.5em);
+		--turn: 1deg;
 		--flip: -1;
 		--curl: 0.28em;
 		--angle: 161deg;
@@ -221,19 +345,19 @@
 		padding: 0;
 	}
 	.aside {
-		--turn: var(--slant, -4.5deg);
+		--turn: var(--slant, -2deg);
 		--flip: var(--side, 1);
-		padding: var(--space-3) var(--space-4);
-		max-width: min(100%, 11em);
+		padding: var(--space-1) var(--space-3);
+		font-size: clamp(1.1rem, 1.4vw, 1.25rem);
 	}
 	.estimate {
 		--paper: var(--paper-pink);
-		--turn: -6deg;
+		--turn: -3deg;
 		--curl: 0.23em;
 		--drop: 0.14em;
 		padding: var(--space-3);
 		font-size: clamp(1.16rem, 1.7vw, 1.55rem);
-		max-width: 45%;
+		max-width: 100%;
 	}
 	.luck {
 		--turn: 6deg;
@@ -248,9 +372,13 @@
 		:global(html[data-js='true']) .post-it:not(:global(.waiting), :global(.landing)) {
 			animation: await-placement 0s 2s backwards;
 		}
+		.post-it:global(.waiting) + .tab:not(:focus),
 		.post-it:global(.waiting):not(:focus-within) {
 			opacity: 0;
 			pointer-events: none;
+		}
+		.post-it:global(.landing) + .tab {
+			animation: press var(--motion-note) ease-in-out backwards;
 		}
 		.post-it:global(.landing) {
 			animation: press var(--motion-note) ease-in-out var(--place-delay) backwards;
@@ -324,9 +452,6 @@
 		}
 	}
 	@media (max-width: 820px) {
-		.rack {
-			padding: var(--space-2);
-		}
 		.estimate {
 			padding-inline: var(--space-2);
 		}

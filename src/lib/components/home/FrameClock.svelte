@@ -198,8 +198,8 @@
 		<button onclick={() => replay++}>Replay</button>
 	</div>
 	<p>
-		I take the newest frame from each feed. The heart monitor didn’t send one? I use its last frame
-		from the buffer and keep recording.
+		The heart monitor hasn’t sent a new picture. See the one in the bottom right? That’s the
+		previous one, still in the buffer.
 	</p>
 </div>
 

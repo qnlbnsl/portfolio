@@ -1,6 +1,6 @@
 ---
 title: 'If I hit Undo, whose work disappears?'
-description: 'Two designers and I are editing the same button. Then a cat steps on Delete. Apparently, I need a product decision about the cat.'
+description: 'The cat jumped on my laptop and hit Delete. That got me wondering... if someone’s still editing the button I just deleted, what does Undo bring back?'
 date: '2026-12-31'
 project: 'lgtm-studio'
 kind: 'build'
@@ -39,9 +39,9 @@ Undo put “Checkout” back on a button 160 pixels wide and 52 pixels tall. All
 
 ## And then there’s the cat
 
-What happens if a cat steps on Delete while one of the designers is still editing the button?
+What happens if the cat hits Delete while one of the designers is still editing the button?
 
-I’m aware I could’ve just asked what happens if I delete it.
+For the record, I asked that *after* the cat jumped on my laptop and hit Delete.
 
 In the test, the desktop deleted the button at the same time as a designer changed its height from 52 to 55. The button disappeared for everybody. When the desktop undid the deletion, the button came back.
 

@@ -112,7 +112,10 @@
 				<p>{intro.board}</p>
 				<SplitFlap text={titles[index]} cells={25} now tick={16} onsettle={next} />
 			</div>
-			<p>{opening.hook}</p>
+			<div class="annotated hook">
+				<p>{opening.hook}</p>
+				<PaperNote kind="aside"><Handwriting text="Yeah they really arent..." /></PaperNote>
+			</div>
 			<p>{opening.examples}</p>
 			<p>{opening.agents}</p>
 			<div class="annotated inbox">
@@ -179,9 +182,9 @@
 				{opening.link}
 			</p>
 			<p>{opening.surgery}</p>
-			<div class="hospital">
+			<div class="annotated hospital">
 				<p class="emphasis">{opening.punchline}</p>
-				<PaperNote kind="degree">
+				<PaperNote kind="degree" bind:expanded={signatureOpen}>
 					<button
 						id="signature"
 						class="signature"
@@ -255,13 +258,17 @@
 				<p class="emphasis">If I hit Undo, whose work disappears?</p>
 				<PaperNote kind="aside"><Handwriting text="Hopefully just mine..." /></PaperNote>
 			</div>
-			<p>
-				I tried it with three editors sharing one drawing on my machine. Then I had another
-				question... what if a cat steps on Delete while somebody’s still editing the button?
-			</p>
+			<div class="annotated cat">
+				<p>
+					I tried it with three editors sharing one drawing on my machine. Then the cat jumped on my
+					laptop and hit Delete.
+				</p>
+				<PaperNote kind="aside"><Handwriting text="Who gave it write access?" /></PaperNote>
+			</div>
+			<p>Which is when I asked... what if somebody’s still editing that button?</p>
 			<div class="links">
 				<a class="link-arrow" href="/blog/whose-undo"
-					>What the cat did <Icon name="arrow-right" /></a
+					>What Undo brought back <Icon name="arrow-right" /></a
 				>
 				<a class="link-arrow" href="/projects/lgtm-studio"
 					>Inside LGTM Studio <Icon name="arrow-right" /></a
@@ -315,16 +322,22 @@
 	<a class="link-arrow" href="/projects">All projects <Icon name="arrow-right" /></a>
 </section>
 
-<section class="container chapter rule-top" aria-labelledby="jobs-title" id="timeline">
+<section
+	class="container chapter rule-top"
+	aria-labelledby="jobs-title"
+	id="timeline"
+	use:placeNotes
+>
 	<div class="jobs-head">
 		<div>
 			<p class="meta index">02 / 04</p>
 			<h2 class="heading" id="jobs-title">{jobs.title}</h2>
 		</div>
-		<div class="body">
+		<div class="body annotated">
 			{#each jobs.story as paragraph, i (i)}
 				<p>{paragraph}</p>
 			{/each}
+			<PaperNote kind="aside"><Handwriting text="Still in the suit?" /></PaperNote>
 		</div>
 	</div>
 
@@ -370,14 +383,14 @@
 		<p class="curiosity" id="curiosity">
 			Speaking of money, I have a rather <PenCorrection /> relationship with curiosity.
 		</p>
-		<div class="laundry">
+		<div class="laundry annotated">
+			<p>{opening.rack}</p>
+			<p>{opening.dryer}</p>
 			<!-- When Kunal supplies the rack photo, give the photo its own Post-it: “But is it enough to run Crysis?” -->
 			<PaperNote kind="rack">
 				<NoteSketch kind="rack" />
-				<Handwriting text="I did ask for liquid cooling..." />
+				<span><Handwriting text="I did ask for liquid cooling..." /></span>
 			</PaperNote>
-			<p>{opening.rack}</p>
-			<p>{opening.dryer}</p>
 		</div>
 
 		<p>{opening.companies}</p>
@@ -477,33 +490,29 @@
 		/* Leave room for the handwriting when the corrected word ends a line. */
 		padding-inline-end: 0.6em;
 	}
+	.annotated {
+		position: relative;
+	}
 	.laundry :global(.post-it) {
-		float: right;
-		margin: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		max-width: min(100%, 14em);
 		text-wrap: balance;
 	}
 	.laundry p + p {
 		margin-top: var(--space-4);
 	}
-	.annotated,
-	.hospital {
-		display: flex;
-		align-items: center;
-		gap: var(--space-4);
-		padding-inline-end: var(--space-2);
-	}
-	.annotated p,
-	.hospital p {
-		min-width: 0;
-	}
 	.hospital p {
 		text-wrap: balance;
 	}
-	.inbox p {
-		flex: 1 1 15em;
+	.hook,
+	.cat {
+		--slant: 2deg;
 	}
-	.inbox :global(.aside) {
-		width: 7.5em;
+	.cat :global(.post-it) {
+		font-size: var(--text-read);
+		padding-inline: var(--space-2);
 	}
 	.estimate {
 		padding-block: var(--space-1);
@@ -538,14 +547,17 @@
 		padding: var(--space-3) var(--space-2);
 		text-wrap: balance;
 	}
+	.signature[aria-pressed='false'] {
+		padding: var(--space-1) 3.45em var(--space-1) var(--space-1);
+	}
 	.signature[aria-pressed='true'] {
 		font-size: 0.9em;
 	}
 	.stamp {
 		position: absolute;
-		bottom: -0.35em;
+		bottom: var(--space-1);
 		right: calc(-1 * var(--space-1));
-		width: 42%;
+		width: 36%;
 		padding: var(--space-1) var(--space-2);
 		rotate: -11deg;
 		color: var(--pen-red);
@@ -817,30 +829,18 @@
 	h3 {
 		font-size: var(--text-2xl);
 	}
-	#immertec .annotated p {
-		flex: 1 1 12em;
-	}
 	#immertec .annotated :global(.aside) {
-		width: min(9em, 100%);
-		padding-inline: var(--space-2);
+		width: min(14.5em, 100%);
+		padding-block: 2px;
+		--slant: -1deg;
 	}
-	#lgtm-studio .annotated {
-		--slant: 4deg;
+	#lgtm-studio .annotated:not(.cat) {
+		--slant: 3deg;
 		--side: -1;
 	}
-	#alice .annotated {
-		--slant: -6deg;
-		flex-wrap: nowrap;
-		gap: var(--space-3);
-	}
 	#alice .annotated :global(.aside) {
-		max-width: min(55%, 11em);
-		padding-inline: var(--space-2);
+		max-width: min(100%, 14em);
 		text-wrap: balance;
-		margin-left: 0;
-	}
-	article .annotated :global(.aside) {
-		max-width: 42%;
 	}
 	.lessons {
 		margin-top: var(--space-5);
@@ -908,9 +908,6 @@
 		.hero h1 {
 			font-size: min(var(--text-hero), 12vw);
 		}
-		.laundry :global(.post-it) {
-			margin-left: var(--space-3);
-		}
 	}
 	@media (max-width: 820px) {
 		.hero {
@@ -962,16 +959,6 @@
 		}
 		.subject {
 			display: none;
-		}
-		.inbox,
-		article .annotated {
-			row-gap: var(--space-2);
-			flex-wrap: wrap;
-		}
-		.inbox :global(.aside),
-		article .annotated :global(.aside) {
-			margin-left: auto;
-			max-width: min(100%, 11em);
 		}
 		.closing {
 			grid-template-columns: 1fr;
