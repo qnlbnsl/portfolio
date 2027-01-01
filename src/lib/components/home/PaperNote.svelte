@@ -38,7 +38,7 @@
 
 <div class="post-it {kind}">
 	<span class="sheet" aria-hidden="true"></span>
-	{#if kind === 'rack'}<span class="tape" aria-hidden="true"></span>{/if}
+	<span class="tape" aria-hidden="true"></span>
 	{@render children()}
 </div>
 
@@ -164,11 +164,36 @@
 	}
 	.tape {
 		position: absolute;
+		top: -0.39em;
+		left: 23%;
+		width: 48%;
+		height: 0.66em;
+		rotate: calc(var(--turn) * -0.6);
+	}
+	.portrait .tape {
+		left: 32%;
+		width: 42%;
+		rotate: -4deg;
+	}
+	.rack .tape {
 		top: -0.38em;
 		left: 25%;
 		width: 50%;
 		height: 0.82em;
 		rotate: 3deg;
+	}
+	.degree .tape {
+		left: 28%;
+		width: 37%;
+		rotate: -2deg;
+	}
+	.estimate .tape {
+		left: 32%;
+		width: 44%;
+	}
+	.luck .tape {
+		left: 20%;
+		width: 58%;
 	}
 	.degree {
 		--paper: var(--paper-blue);
@@ -183,7 +208,7 @@
 	.aside {
 		--turn: var(--slant, -4.5deg);
 		--flip: var(--side, 1);
-		padding: var(--space-2) var(--space-4) var(--space-3);
+		padding: var(--space-3) var(--space-4);
 		max-width: min(100%, 11em);
 	}
 	.estimate {
@@ -191,7 +216,7 @@
 		--turn: -6deg;
 		--curl: 0.23em;
 		--drop: 0.14em;
-		padding: var(--space-2) var(--space-3) var(--space-3);
+		padding: var(--space-3);
 		font-size: clamp(1.16rem, 1.7vw, 1.55rem);
 		max-width: 45%;
 	}
@@ -200,7 +225,7 @@
 		--curl: 0.25em;
 		--angle: 140deg;
 		--drop: 0.12em;
-		padding: var(--space-1) var(--space-2);
+		padding: var(--space-2);
 		width: min(30%, 3.65em);
 	}
 	@media screen and (prefers-reduced-motion: no-preference) {
@@ -217,6 +242,9 @@
 		.post-it:global(.landing)::before {
 			animation: settle var(--motion-note) ease-out var(--place-delay) backwards;
 		}
+		.post-it:global(.landing) .tape {
+			animation: stick var(--motion-note) var(--ease) var(--place-delay) backwards;
+		}
 		.post-it:focus-within {
 			opacity: 1 !important;
 			transform: none !important;
@@ -225,6 +253,20 @@
 	@keyframes await-placement {
 		from {
 			opacity: 0;
+		}
+	}
+	@keyframes stick {
+		0%,
+		55% {
+			opacity: 0;
+			transform: translateY(-0.5em) rotate(-10deg);
+		}
+		72% {
+			opacity: 1;
+			transform: translateY(0) rotate(-4deg);
+		}
+		to {
+			transform: none;
 		}
 	}
 	@keyframes settle {
