@@ -3,7 +3,7 @@
 	import { flip } from 'svelte/animate';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fade, fly } from 'svelte/transition';
-	import SplitFlap from '$lib/components/variants/SplitFlap.svelte';
+	import SplitFlap from '$lib/components/home/SplitFlap.svelte';
 
 	/**
 	 * The jobs told one year at a time, to show the work piling up. A small

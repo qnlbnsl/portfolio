@@ -37,6 +37,8 @@
 	main {
 		flex: 1;
 		min-width: 0;
+		/* A stamp lands oversized. Clip it here so a phone can't slide sideways. */
+		overflow-x: clip;
 	}
 	main:focus {
 		outline: none;
