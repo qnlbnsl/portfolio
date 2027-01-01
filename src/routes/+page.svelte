@@ -511,22 +511,26 @@
 		text-underline-offset: 0.15em;
 	}
 	.signature {
+		position: relative;
 		width: 100%;
 		display: block;
 		padding: var(--space-3) var(--space-2);
 		text-wrap: balance;
 	}
+	.signature[aria-pressed='false'] {
+		padding-bottom: var(--space-4);
+	}
 	.signature[aria-pressed='true'] {
 		font-size: 0.9em;
 	}
 	.stamp {
-		display: block;
-		width: fit-content;
-		margin: var(--space-2) var(--space-1) 0 auto;
+		position: absolute;
+		bottom: -0.1em;
+		right: var(--space-1);
 		padding: var(--space-1) var(--space-3);
-		rotate: -13deg;
+		rotate: -15deg;
 		color: var(--pen-red);
-		font: 900 var(--text-lg) / 1 var(--font-display);
+		font: 900 var(--text-read) / 1 var(--font-display);
 		letter-spacing: 0.05em;
 		border: 2px solid;
 		border-radius: var(--space-1);
