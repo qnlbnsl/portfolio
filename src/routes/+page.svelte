@@ -177,7 +177,7 @@
 				{opening.link}
 			</p>
 			<p>{opening.surgery}</p>
-			<div class="annotated hospital">
+			<div class="hospital">
 				<p class="emphasis">{opening.punchline}</p>
 				<PaperNote kind="degree">
 					<button
@@ -192,9 +192,7 @@
 							Irony? Confusion? Annoyance? Depends on the context... More dots, more emphasis......
 						{:else}
 							<Handwriting text="Neither of my degrees covered this..." />
-							<svg viewBox="0 0 116 11" aria-hidden="true"
-								><path d="M2 6Q37 1 94 4L113 5Q60 5 29 9" /></svg
-							>
+							<span class="stamp">fuck...</span>
 						{/if}
 					</button>
 				</PaperNote>
@@ -469,17 +467,19 @@
 	.laundry p + p {
 		margin-top: var(--space-4);
 	}
-	.annotated {
+	.annotated,
+	.hospital {
 		display: flex;
 		align-items: center;
 		gap: var(--space-4);
 		padding-inline-end: var(--space-2);
 	}
-	.annotated p {
+	.annotated p,
+	.hospital p {
 		min-width: 0;
 	}
-	.hospital {
-		flex-wrap: wrap;
+	.hospital p {
+		text-wrap: balance;
 	}
 	.confession {
 		align-items: end;
@@ -512,20 +512,46 @@
 	}
 	.signature {
 		width: 100%;
-		padding: var(--space-2) var(--space-3);
+		display: block;
+		padding: var(--space-3) var(--space-2);
 		text-wrap: balance;
 	}
 	.signature[aria-pressed='true'] {
 		font-size: 0.9em;
 	}
-	.signature svg {
+	.stamp {
 		display: block;
-		margin: 0.15em auto 0;
-		width: 4.5em;
-		stroke-linecap: round;
-		stroke-width: 2;
-		stroke: var(--pen-red);
-		fill: none;
+		width: fit-content;
+		margin: var(--space-2) var(--space-1) 0 auto;
+		padding: var(--space-1) var(--space-3);
+		rotate: -13deg;
+		color: var(--pen-red);
+		font: 900 var(--text-lg) / 1 var(--font-display);
+		letter-spacing: 0.05em;
+		border: 2px solid;
+		border-radius: var(--space-1);
+		outline: 1px solid;
+		outline-offset: -5px;
+		mask-image: url('/images/stamp-ink.svg');
+	}
+	@media screen and (prefers-reduced-motion: no-preference) {
+		:global(.landing) .stamp {
+			animation: imprint var(--motion-slow) var(--ease)
+				calc(var(--place-delay) + var(--motion-note)) backwards;
+		}
+	}
+	@keyframes imprint {
+		from {
+			opacity: 0;
+			transform: scale(1.6) rotate(7deg);
+		}
+		35% {
+			opacity: 1;
+			transform: scale(0.95);
+		}
+		60% {
+			transform: scale(1.03);
+		}
 	}
 	.signature:focus-visible {
 		outline-color: var(--pen-ink);
@@ -867,12 +893,6 @@
 		}
 		.thesis {
 			font-size: clamp(1.2rem, 5.6vw, 1.5rem);
-		}
-		.hospital {
-			row-gap: var(--space-2);
-		}
-		.hospital :global(.post-it) {
-			margin-left: auto;
 		}
 		article {
 			grid-template-columns: minmax(0, 1fr);

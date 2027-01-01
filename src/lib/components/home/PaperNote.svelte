@@ -212,7 +212,7 @@
 	}
 	.degree {
 		--paper: var(--paper-blue);
-		width: min(100%, 10.5em);
+		width: min(46%, 9.5em);
 		--turn: 3.5deg;
 		--flip: -1;
 		--curl: 0.28em;
