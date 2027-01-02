@@ -50,7 +50,7 @@ export const opening = {
 	surgery:
 		'I was standing in an operating room, watching a surgeon perform a cochlear implant while we streamed the whole thing live over the internet.',
 	punchline: 'I was there to make sure the link worked.',
-	estimate: 'Usually, I figure it shouldn’t take too long.',
+	estimate: 'Answer: Usually, I figure it shouldn’t take too long.',
 	products:
 		'I’ve spent the last eight years helping build a company from the inside. On the side, I’m taking everything I’ve learned and building products of my own.',
 	closing: 'We’ll see how that goes...'

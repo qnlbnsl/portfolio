@@ -18,7 +18,7 @@ In the main text, I’m the straight man. I tell you what I was trying to do and
 
 The Post-it is my sarcastic self talking back to me. He was there when I made the estimate. He also remembers how the last one went. Sometimes all he has to do is pick up on the one word I was hoping you’d skim past.
 
-- “Usually, I figure it shouldn’t take too long.” The note gets “Yeah, right........”
+- “Usually, I figure it shouldn’t take too long.” The note gets “Yeah, right.... keep reading...”
 - “I built myself an inbox in LGTM Studio so I can see every decision they’re waiting on me to make.” The note gets “Found the bottleneck...”
 - “I’d rather the TV couldn’t.” The note gets “It’s only a problem because you’re addicted to podcasts....”
 - “I have a rather expensive relationship with curiosity.” Cross out “expensive” and write “extensive” above it. Leave the first word legible.

@@ -313,8 +313,9 @@
 		--turn: -3deg;
 		--curl: 0.23em;
 		--drop: 0.14em;
-		padding: var(--space-3);
-		font-size: clamp(1.16rem, 1.7vw, 1.55rem);
+		--small: var(--text-read);
+		padding: var(--space-2) var(--space-3);
+		font-size: clamp(1.2rem, 1.7vw, 1.5rem);
 		max-width: 100%;
 	}
 	.luck {
