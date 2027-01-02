@@ -174,7 +174,9 @@
 	<h2 class="heading" id="work-title">How hard could it be?</h2>
 	<div class="annotated estimate">
 		<p>{opening.estimate}</p>
-		<PaperNote kind="estimate"><Handwriting text="Yeah, right........" /></PaperNote>
+		<PaperNote kind="estimate">
+			<Handwriting text="Yeah, right...." /><br /><Handwriting text="keep reading..." />
+		</PaperNote>
 	</div>
 
 	<article id="immertec">
@@ -848,9 +850,11 @@
 	.chapter {
 		padding-block: var(--space-7);
 	}
+	/* The estimate leads into the first story, so no rule comes between them. */
 	#work .estimate {
-		margin-block: var(--space-2) var(--space-5);
-		font-size: var(--text-read);
+		margin-top: var(--space-3);
+		font-size: var(--text-2xl);
+		line-height: 1.35;
 	}
 	article {
 		display: grid;
@@ -859,6 +863,10 @@
 		gap: var(--space-7);
 		border-top: 1px solid var(--color-border);
 		padding-block: var(--space-7);
+	}
+	#immertec {
+		border-top: none;
+		padding-top: var(--space-6);
 	}
 	article .copy {
 		font-size: var(--text-read);
